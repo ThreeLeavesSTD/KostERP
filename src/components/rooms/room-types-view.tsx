@@ -22,6 +22,9 @@ import { notify } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RoomTypeModal } from "./room-type-modal";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CommandPopover } from "@/components/ui/command-popover";
+import { triggerHaptic } from "@/lib/fluid-motion";
 
 interface RoomTypesViewProps {
   currentRole?: UserRole;
@@ -108,106 +111,121 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
   const totalAvailable = roomTypes.reduce((acc, curr) => acc + (curr.available_rooms || 0), 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header Utama */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Kategori & Showcase Kamar
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
+              Kategori & Showcase
             </h2>
-            <Badge className="bg-[#D9FF43] text-[#0A0A0A] font-black hover:bg-[#D9FF43]">
-              Landing Page Sync
-            </Badge>
+            <span className="app-count-pill">
+              Landing Sync
+            </span>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-1 max-w-2xl leading-relaxed">
-            Kelola jenis kamar (Deluxe, Standard, VIP, dll.), tarif acuan, fasilitas standar, deskripsi publik, dan galeri foto. Data ini langsung terbaca oleh landing page publik via Supabase anon key.
+          <p className="app-page-subtitle mt-1 max-w-2xl">
+            Kelola jenis kamar, tarif acuan, fasilitas standar, deskripsi publik, dan galeri foto landing page.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {onNavigateTab && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigateTab("rooms")}
-              className="gap-2 rounded-2xl text-xs font-bold border-neutral-200 dark:border-white/10"
-            >
-              <DoorClosed className="h-4 w-4" />
-              <span>Lihat Unit Kamar</span>
-            </Button>
-          )}
-
+        <div className="flex w-full items-center gap-2 sm:w-auto shrink-0">
           <Button
-            onClick={handleOpenAdd}
-            className="gap-2 rounded-2xl px-5 py-2.5 text-xs font-black shadow-spatial bg-[#0A0A0A] text-white hover:bg-neutral-800 dark:bg-white dark:text-[#0A0A0A] transition-transform active:scale-95"
+            onClick={() => {
+              triggerHaptic(6);
+              handleOpenAdd();
+            }}
+            variant="lime"
+            className="flex-1 sm:flex-none gap-2 text-xs font-black shadow-lime-glow"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Tipe Kamar</span>
           </Button>
+
+          {onNavigateTab && (
+            <div className="sm:hidden shrink-0">
+              <CommandPopover
+                triggerLabel="Navigasi kamar"
+                items={[
+                  {
+                    id: "rooms",
+                    title: `Lihat Unit Kamar (${totalUnits})`,
+                    subtitle: "Kelola ketersediaan per nomor unit",
+                    icon: <DoorClosed className="h-4 w-4" />,
+                    onSelect: () => onNavigateTab("rooms"),
+                  },
+                ]}
+              />
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Sub-Navigation Switcher between Units and Showcase Categories */}
+      {/* Gliding Sub-Navigation Switcher between Units and Showcase Categories */}
       {onNavigateTab && (
-        <div className="flex items-center gap-2 p-1 bg-neutral-100 dark:bg-neutral-900 rounded-2xl w-fit border border-neutral-200/80 dark:border-white/5">
-          <button
-            type="button"
-            onClick={() => onNavigateTab("rooms")}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
-          >
-            <DoorClosed className="h-4 w-4 text-neutral-500" />
-            <span>Unit Kamar ({totalUnits})</span>
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black bg-white dark:bg-[#18181B] text-neutral-900 dark:text-white shadow-xs"
-          >
-            <Layers className="h-4 w-4 text-emerald-500" />
-            <span>Kategori & Showcase Landing Page</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#D9FF43] text-[#0A0A0A] font-black">Sync Web</span>
-          </button>
-        </div>
+        <SegmentedControl
+          ariaLabel="Mode tampilan kamar"
+          shape="rounded"
+          tone="surface"
+          value="room-types"
+          onChange={(val) => {
+            if (val === "rooms") onNavigateTab("rooms");
+          }}
+          className="sm:max-w-md"
+          options={[
+            {
+              value: "rooms",
+              label: "Unit Kamar",
+              badge: totalUnits,
+              icon: <DoorClosed className="h-3.5 w-3.5" />,
+            },
+            {
+              value: "room-types",
+              label: "Showcase Web",
+              badge: "Sync",
+              icon: <Layers className="h-3.5 w-3.5 text-emerald-500" />,
+            },
+          ]}
+        />
       )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+        <div className="app-surface-card p-4">
+          <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)]">
             Total Kategori
           </p>
-          <p className="text-2xl font-black text-neutral-900 dark:text-white mt-0.5">
-            {totalTypes} Jenis
+          <p className="text-xl sm:text-2xl font-black tabular-nums text-[var(--app-ink-strong)] mt-0.5">
+            {totalTypes} <span className="text-xs font-semibold text-[var(--app-ink-muted)]">Jenis</span>
           </p>
         </div>
 
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-            Total Unit Terhubung
+        <div className="app-surface-card p-4">
+          <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)]">
+            Unit Terhubung
           </p>
-          <p className="text-2xl font-black text-neutral-900 dark:text-white mt-0.5">
-            {totalUnits} Unit
-          </p>
-        </div>
-
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#254600] dark:text-[#D9FF43]">
-            Kamar Siap Huni
-          </p>
-          <p className="text-2xl font-black text-[#254600] dark:text-[#D9FF43] mt-0.5">
-            {totalAvailable} Kamar
+          <p className="text-xl sm:text-2xl font-black tabular-nums text-[var(--app-ink-strong)] mt-0.5">
+            {totalUnits} <span className="text-xs font-semibold text-[var(--app-ink-muted)]">Unit</span>
           </p>
         </div>
 
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10 flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-            <Globe className="h-3.5 w-3.5" />
-            <span>Status Sinkronisasi</span>
+        <div className="app-surface-card p-4">
+          <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[#254600] dark:text-[#D9FF43]">
+            Siap Huni
+          </p>
+          <p className="text-xl sm:text-2xl font-black tabular-nums text-[#254600] dark:text-[#D9FF43] mt-0.5">
+            {totalAvailable} <span className="text-xs font-semibold opacity-75">Kamar</span>
+          </p>
+        </div>
+
+        <div className="app-surface-card p-4 flex flex-col justify-between">
+          <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+            <Globe className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Sinkronisasi Web</span>
           </div>
           <div className="flex items-center gap-1.5 mt-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-black text-neutral-900 dark:text-white">
-              Publik Anon Aktif
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-black text-[var(--app-ink-strong)] truncate">
+              Publik Aktif
             </span>
           </div>
         </div>
@@ -216,15 +234,15 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
       {/* Bento Grid Kategori Kamar */}
       {isLoading ? (
         <div className="flex items-center justify-center min-h-[300px]">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-neutral-900 border-t-transparent dark:border-white" />
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[var(--app-ink-strong)] border-t-transparent" />
         </div>
       ) : roomTypes.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-neutral-300 p-12 text-center bg-white/50 dark:bg-neutral-900/50">
-          <Layers className="mx-auto h-12 w-12 text-neutral-400" />
-          <h3 className="mt-2 text-sm font-bold text-neutral-900 dark:text-white">
+        <div className="rounded-[24px] border border-dashed border-[var(--app-border)] p-12 text-center bg-[var(--app-surface)]">
+          <Layers className="mx-auto h-12 w-12 text-[var(--app-ink-subtle)]" />
+          <h3 className="mt-2 text-sm font-bold text-[var(--app-ink-strong)]">
             Belum Ada Kategori Kamar
           </h3>
-          <p className="mt-1 text-xs text-neutral-500 max-w-sm mx-auto">
+          <p className="mt-1 text-xs text-[var(--app-ink-muted)] max-w-sm mx-auto">
             Buat tipe kamar pertama Anda untuk mengatur showcase fasilitas, tarif, dan galeri foto di landing page.
           </p>
           <Button
@@ -237,7 +255,7 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {roomTypes.map((rt) => {
             const hasPhotos = rt.photos && rt.photos.length > 0;
             const mainPhoto = hasPhotos ? rt.photos![0] : null;
@@ -245,11 +263,11 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
             return (
               <div
                 key={rt.id}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/80 bg-white p-5 shadow-spatial transition-all duration-300 hover:shadow-spatial-lg hover:border-neutral-300 dark:bg-[#18181B] dark:border-white/10"
+                className="app-surface-card group relative flex flex-col justify-between overflow-hidden rounded-[24px] p-5 hover:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-border))]"
               >
                 <div>
                   {/* Photo Showcase Banner */}
-                  <div className="relative -mx-5 -mt-5 mb-4 h-44 overflow-hidden rounded-t-3xl bg-neutral-100 dark:bg-neutral-800">
+                  <div className="relative mb-4 h-44 overflow-hidden rounded-[18px] bg-[var(--app-surface-subtle)] border border-[var(--app-border-soft)]">
                     {mainPhoto ? (
                       <img
                         src={mainPhoto}
@@ -257,61 +275,61 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-neutral-400">
+                      <div className="flex h-full w-full items-center justify-center text-[var(--app-ink-subtle)]">
                         <ImageIcon className="h-10 w-10 stroke-1" />
                       </div>
                     )}
 
                     {/* Photo Count Pill */}
                     {hasPhotos && (
-                      <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/65 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
-                        {rt.photos!.length} Foto Showcase
+                      <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/70 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-white shadow-xs whitespace-nowrap">
+                        {rt.photos!.length} Foto
                       </span>
                     )}
 
                     {/* Status Pill */}
                     <span
-                      className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                      className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${
                         rt.is_active !== false
                           ? "bg-[#D9FF43] text-[#0A0A0A] shadow-xs"
-                          : "bg-neutral-800/80 text-white"
+                          : "bg-neutral-900/85 text-white"
                       }`}
                     >
-                      {rt.is_active !== false ? "Tampil di Landing" : "Disembunyikan"}
+                      {rt.is_active !== false ? "Tampil di Web" : "Tersembunyi"}
                     </span>
                   </div>
 
                   {/* Title & Size */}
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-xl font-black tracking-tight text-neutral-900 dark:text-white">
+                    <div className="min-w-0">
+                      <h3 className="text-lg sm:text-xl font-black tracking-tight text-[var(--app-ink-strong)] truncate">
                         {rt.name}
                       </h3>
                       {rt.room_size && (
-                        <p className="text-xs font-semibold text-neutral-500 flex items-center gap-1 mt-0.5">
-                          <Maximize2 className="h-3 w-3" />
-                          <span>Ukuran: {rt.room_size}</span>
+                        <p className="text-xs font-semibold text-[var(--app-ink-muted)] flex items-center gap-1 mt-0.5 tabular-nums">
+                          <Maximize2 className="h-3 w-3 shrink-0" />
+                          <span>{rt.room_size}</span>
                         </p>
                       )}
                     </div>
 
-                    <div className="text-right">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
+                    <div className="text-right shrink-0">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] block">
                         Tarif Acuan
                       </span>
-                      <span className="text-base font-black text-neutral-900 dark:text-white">
+                      <span className="text-base font-black tabular-nums text-[var(--app-ink-strong)]">
                         {formatRupiah(rt.base_price)}
                       </span>
-                      <span className="text-[10px] text-neutral-400">/bln</span>
+                      <span className="text-[10px] text-[var(--app-ink-muted)]">/bln</span>
                     </div>
                   </div>
 
                   {/* Public Description (Landing Page) */}
                   {rt.description && (
-                    <div className="mt-3 rounded-2xl bg-neutral-50 p-3 text-xs text-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300 border border-neutral-100 dark:border-white/5">
-                      <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-neutral-400 mb-1">
+                    <div className="mt-3 rounded-2xl bg-[var(--app-surface-subtle)] p-3 text-xs text-[var(--app-ink)] border border-[var(--app-border-soft)]">
+                      <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.06em] text-[var(--app-ink-muted)] mb-1">
                         <Globe className="h-3 w-3 text-emerald-500" />
-                        <span>Keterangan Landing Page</span>
+                        <span>Keterangan Web</span>
                       </div>
                       <p className="text-[11px] font-medium leading-relaxed line-clamp-3">
                         {rt.description}
@@ -325,14 +343,14 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
                       {rt.facilities.slice(0, 4).map((f) => (
                         <span
                           key={f}
-                          className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[10px] font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                          className="rounded-full bg-[var(--app-surface-subtle)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--app-ink-muted)]"
                         >
                           {f}
                         </span>
                       ))}
                       {rt.facilities.length > 4 && (
-                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-500 dark:bg-neutral-800">
-                          +{rt.facilities.length - 4} lagi
+                        <span className="rounded-full bg-[var(--app-surface-subtle)] px-2 py-0.5 text-[10px] font-bold text-[var(--app-ink-subtle)] tabular-nums">
+                          +{rt.facilities.length - 4}
                         </span>
                       )}
                     </div>
@@ -340,34 +358,41 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
                 </div>
 
                 {/* Footer: Units Availability & Actions */}
-                <div className="mt-5 pt-3.5 border-t border-neutral-100 dark:border-white/5 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
+                <div className="mt-5 pt-3.5 border-t border-[var(--app-border-soft)] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 tabular-nums min-w-0">
                     <span
-                      className={`h-2 w-2 rounded-full ${
-                        (rt.available_rooms || 0) > 0 ? "bg-emerald-500" : "bg-neutral-300 dark:bg-neutral-700"
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        (rt.available_rooms || 0) > 0 ? "bg-emerald-500" : "bg-neutral-400"
                       }`}
                     />
-                    <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                    <span className="text-xs font-bold text-[var(--app-ink-strong)] whitespace-nowrap">
                       {rt.total_rooms || 0} Unit
                     </span>
-                    <span className="text-neutral-300 dark:text-neutral-700">•</span>
-                    <span className="text-xs font-semibold text-neutral-500">
-                      {rt.available_rooms || 0} Siap Huni
+                    <span className="text-[var(--app-ink-subtle)]">·</span>
+                    <span className="text-xs font-semibold text-[var(--app-ink-muted)] whitespace-nowrap">
+                      {rt.available_rooms || 0} Siap
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
-                      onClick={() => handleOpenEdit(rt)}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(5);
+                        handleOpenEdit(rt);
+                      }}
                       title="Edit Tipe Kamar"
-                      className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-300 transition-colors"
+                      aria-label={`Edit tipe ${rt.name}`}
+                      className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--app-border)] bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)] transition-all active:scale-90"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDelete(rt)}
                       title="Hapus Tipe Kamar"
-                      className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 dark:text-rose-400 transition-colors"
+                      aria-label={`Hapus tipe ${rt.name}`}
+                      className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-all active:scale-90"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

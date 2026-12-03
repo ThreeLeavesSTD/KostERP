@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useId } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { FinanceWallet, Invoice } from "@/types";
 import { FinanceApi } from "@/lib/finance-api";
 import { invoicePaymentSummary, walletCategoryLabel } from "@/lib/finance";
@@ -11,7 +12,7 @@ import {
   WhatsAppTemplates,
   sendWebhookToN8n,
 } from "@/lib/n8n/webhook-client";
-import { CheckCircle2, UploadCloud, Send, Copy, Check } from "lucide-react";
+import { CheckCircle2, UploadCloud, Copy, Check } from "lucide-react";
 
 interface PaymentVerificationModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export function PaymentVerificationModal({
   invoice,
   onSuccess,
 }: PaymentVerificationModalProps) {
+  const formId = useId();
   const [verifiedBy, setVerifiedBy] = useState("Admin Kost");
   const [proofUrl, setProofUrl] = useState(
     "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400&auto=format&fit=crop&q=80"
@@ -129,119 +131,186 @@ export function PaymentVerificationModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Verifikasi Pembayaran: ${invoice.invoice_number}`}
-      description="Catat nominal yang benar-benar diterima ke wallet yang sesuai. Pembayaran dapat dilakukan sebagian."
+      title={`Verifikasi: ${invoice.invoice_number}`}
+      description="Catat nominal yang diterima ke wallet. Pembayaran dapat dicicil sebagian."
       maxWidth="md"
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose} className="shrink-0 font-bold">
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={loadingWallets || isSaving || !wallets.length || summary.outstanding <= 0}
+            variant="lime"
+            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-lime-glow"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            <span>
+              {isSaving
+                ? "Menyimpan..."
+                : amount >= summary.outstanding
+                ? "Catat & Lunas"
+                : "Catat Pembayaran"}
+            </span>
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleVerify} className="space-y-4">
+      <form id={formId} onSubmit={handleVerify} className="space-y-4">
         {/* Invoice Summary */}
-        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-4 text-xs dark:bg-neutral-800/60 dark:border-white/10">
+        <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-4 text-xs">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-neutral-500 font-medium">Penyewa & kamar</span>
-            <span className="text-right font-extrabold text-neutral-900 dark:text-white">{invoice.tenant_name || "Penghuni"} · {invoice.room_number || "—"}</span>
+            <span className="font-medium text-[var(--app-ink-muted)]">Penyewa & Kamar</span>
+            <span className="text-right font-extrabold text-[var(--app-ink-strong)]">
+              {invoice.tenant_name || "Penghuni"} · {invoice.room_number || "—"}
+            </span>
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-2 border-t border-neutral-200/80 pt-2 text-[11px] dark:border-white/10">
-            <div><span className="block text-neutral-500">Tagihan</span><strong className="mt-1 block text-neutral-900 dark:text-white">{formatRupiah(invoice.total_amount)}</strong></div>
-            <div><span className="block text-neutral-500">Sudah dibayar</span><strong className="mt-1 block text-neutral-900 dark:text-white">{formatRupiah(summary.paid)}</strong></div>
-            <div><span className="block text-neutral-500">Sisa</span><strong className="mt-1 block text-neutral-900 dark:text-[#D9FF43]">{formatRupiah(summary.outstanding)}</strong></div>
+          <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-[var(--app-border-soft)] pt-2.5 text-[11px] tabular-nums">
+            <div>
+              <span className="block text-[var(--app-ink-muted)]">Tagihan</span>
+              <strong className="mt-1 block font-extrabold text-[var(--app-ink-strong)]">
+                {formatRupiah(invoice.total_amount)}
+              </strong>
+            </div>
+            <div>
+              <span className="block text-[var(--app-ink-muted)]">Terbayar</span>
+              <strong className="mt-1 block font-extrabold text-[var(--app-ink-strong)]">
+                {formatRupiah(summary.paid)}
+              </strong>
+            </div>
+            <div>
+              <span className="block text-[var(--app-ink-muted)]">Sisa</span>
+              <strong className="mt-1 block font-black text-emerald-700 dark:text-[#D9FF43]">
+                {formatRupiah(summary.outstanding)}
+              </strong>
+            </div>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">Nominal diterima <span className="text-rose-500">*</span>
-            <input required type="text" inputMode="numeric" maxLength={20} value={formatRupiahInput(amount)} onChange={(event) => setAmount(parseRupiahInput(event.target.value))} className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white" />
-            <span className="mt-1 block font-normal text-neutral-500">Boleh dicicil · maksimum {formatRupiah(summary.outstanding)}</span>
-          </label>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">Masuk ke wallet <span className="text-rose-500">*</span>
-            <select required value={walletId} disabled={loadingWallets || !wallets.length} onChange={(event) => setWalletId(event.target.value)} className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-amount`}>Nominal Diterima (Rp) *</label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                Rp
+              </span>
+              <input
+                id={`${formId}-amount`}
+                required
+                type="text"
+                inputMode="numeric"
+                maxLength={20}
+                value={formatRupiahInput(amount)}
+                onChange={(event) => setAmount(parseRupiahInput(event.target.value))}
+                className="app-input pl-10 tabular-nums"
+              />
+            </div>
+            <span className="text-[11px] font-medium tabular-nums text-[var(--app-ink-muted)]">
+              Maksimum {formatRupiah(summary.outstanding)}
+            </span>
+          </div>
+
+          <div className="app-field">
+            <label htmlFor={`${formId}-wallet`}>Masuk ke Wallet *</label>
+            <select
+              id={`${formId}-wallet`}
+              required
+              value={walletId}
+              disabled={loadingWallets || !wallets.length}
+              onChange={(event) => setWalletId(event.target.value)}
+              className="app-select"
+            >
               <option value="">{loadingWallets ? "Memuat wallet..." : "Pilih wallet / rekening"}</option>
-              {wallets.map((wallet) => <option key={wallet.id} value={wallet.id}>{walletCategoryLabel(wallet)} · {wallet.name}</option>)}
+              {wallets.map((wallet) => (
+                <option key={wallet.id} value={wallet.id}>
+                  {walletCategoryLabel(wallet)} · {wallet.name}
+                </option>
+              ))}
             </select>
-          </label>
+          </div>
         </div>
-        {!wallets.length && !loadingWallets && <p className="rounded-xl border border-orange-300/20 bg-orange-300/5 p-3 text-xs text-orange-700 dark:text-orange-200">Belum ada wallet kas untuk properti ini. Tambahkan wallet di Keuangan → Transaksi → Rekening & Kas.</p>}
+
+        {!wallets.length && !loadingWallets && (
+          <p className="rounded-[14px] border border-orange-400/25 bg-orange-400/10 p-3 text-xs font-medium text-orange-700 dark:text-orange-200">
+            Belum ada wallet kas untuk properti ini. Tambahkan wallet di Keuangan → Transaksi → Rekening & Kas.
+          </p>
+        )}
 
         {/* Proof of Payment Preview */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-            Bukti Struk Transfer / Kuitansi
-          </label>
-          <div className="mt-1 flex items-center gap-2">
+        <div className="app-field">
+          <span className="app-label">Bukti Struk Transfer / Kuitansi</span>
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleSimulateProofUpload}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-2.5 text-xs font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 transition-colors"
+              className="flex min-h-[44px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[13px] border border-dashed border-[var(--app-border)] bg-[var(--app-surface-subtle)] px-3.5 py-2.5 text-xs font-bold text-[var(--app-ink-strong)] transition-colors active:scale-[0.98] hover:bg-[var(--app-surface)]"
             >
-              <UploadCloud className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
+              <UploadCloud className="h-4 w-4 text-[var(--app-ink)]" />
               <span>{proofUrl ? "Bukti Terlampir (Demo)" : "Upload Bukti Transfer"}</span>
             </button>
             {proofUrl && (
-              <span className="flex items-center gap-1 text-xs font-bold text-neutral-900 dark:text-[#D9FF43]">
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Terlampir</span>
-              </span>
+              <Badge variant="success" className="gap-1 text-[10px]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Terlampir
+              </Badge>
             )}
           </div>
         </div>
 
         {/* Verified By & Notes */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Diverifikasi Oleh
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-verifier`}>Diverifikasi Oleh</label>
             <input
+              id={`${formId}-verifier`}
               type="text"
               value={verifiedBy}
               onChange={(e) => setVerifiedBy(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2 text-xs font-medium dark:bg-neutral-800 dark:border-neutral-700 dark:text-white focus:outline-none"
+              className="app-input"
             />
           </div>
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Catatan Internal
-            </label>
+
+          <div className="app-field">
+            <label htmlFor={`${formId}-notes`}>Catatan Internal</label>
             <input
+              id={`${formId}-notes`}
               type="text"
               placeholder="Sesuai mutasi bank"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2 text-xs font-medium dark:bg-neutral-800 dark:border-neutral-700 dark:text-white focus:outline-none"
+              className="app-input"
             />
           </div>
         </div>
 
         {/* WhatsApp Receipt Preview */}
-        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-3.5 text-xs dark:bg-neutral-800/50 dark:border-white/10">
-          <div className="flex items-center justify-between">
-            <span className="font-bold text-neutral-900 dark:text-white">
-              Format Kuitansi Digital WA:
+        <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-[var(--app-ink-strong)]">
+              Format Kuitansi Digital WA
             </span>
             <button
               type="button"
+              data-compact-target="true"
               onClick={handleCopyReceipt}
-              className="flex items-center gap-1 font-bold text-neutral-900 hover:underline text-[11px] dark:text-[#D9FF43]"
+              className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[var(--app-ink-strong)] hover:underline dark:text-[#D9FF43]"
             >
-              {isCopied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+              {isCopied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
               <span>{isCopied ? "Tersalin!" : "Salin Kuitansi"}</span>
             </button>
           </div>
-          <p className="mt-1.5 text-[11px] font-mono text-neutral-500 whitespace-pre-wrap dark:text-neutral-400">
+          <p className="mt-1.5 whitespace-pre-wrap font-mono text-[11px] text-[var(--app-ink-muted)]">
             {receiptMessage.slice(0, 150)}...
           </p>
         </div>
 
-        {error && <p role="alert" className="text-xs text-rose-600 dark:text-rose-300">{error}</p>}
-
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-4 dark:border-white/10">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Batal
-          </Button>
-          <Button type="submit" disabled={loadingWallets || isSaving || !wallets.length || summary.outstanding <= 0} variant="lime" className="gap-1.5 font-bold shadow-lime-glow">
-            <CheckCircle2 className="h-4 w-4" />
-            <span>{isSaving ? "Menyimpan..." : amount >= summary.outstanding ? "Catat & Lunas" : "Catat Pembayaran"}</span>
-          </Button>
-        </div>
+        {error && (
+          <p role="alert" className="text-xs font-semibold text-rose-500">
+            {error}
+          </p>
+        )}
       </form>
     </Modal>
   );

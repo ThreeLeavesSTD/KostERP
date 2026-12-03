@@ -25,6 +25,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { TokenPurchaseModal } from "./token-purchase-modal";
 import { TokenDispatchDialog } from "./token-dispatch-dialog";
+import { triggerHaptic } from "@/lib/fluid-motion";
+import { ChevronDown } from "lucide-react";
 
 export function ElectricityView() {
   const [transactions, setTransactions] = useState<ElectricityTransaction[]>(() => {
@@ -35,6 +37,7 @@ export function ElectricityView() {
   const [selectedTxForDispatch, setSelectedTxForDispatch] =
     useState<ElectricityTransaction | null>(null);
   const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null);
+  const [expandedTxId, setExpandedTxId] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -79,27 +82,30 @@ export function ElectricityView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Header & Action */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Distribusi Token Listrik PLN
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
+              Token Listrik PLN
             </h2>
-            <span className="rounded-full bg-[#D9FF43] px-2.5 py-0.5 text-xs font-bold text-[#0A0A0A]">
+            <span className="app-count-pill">
               Margin +{formatRupiah(totalProfit)}
             </span>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Manajemen 20 digit kode token PLN, laba penjualan otomatis, dan webhook n8n broadcast ke WhatsApp.
+          <p className="app-page-subtitle mt-1">
+            Manajemen 20 digit kode token PLN, laba penjualan otomatis, dan broadcast ke WhatsApp.
           </p>
         </div>
 
         <Button
-          onClick={() => setIsPurchaseModalOpen(true)}
+          onClick={() => {
+            triggerHaptic(6);
+            setIsPurchaseModalOpen(true);
+          }}
           variant="lime"
-          className="gap-2 shadow-spatial text-xs font-bold"
+          className="w-full sm:w-auto gap-2 shadow-lime-glow text-xs font-black shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>Input Token PLN</span>
@@ -172,18 +178,139 @@ export function ElectricityView() {
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-subtle)]" />
         <input
           type="text"
-          placeholder="Cari transaksi berdasarkan nomor kamar, nama penghuni, atau kode token..."
+          aria-label="Cari transaksi token listrik"
+          placeholder="Cari nomor kamar, penghuni, atau kode token..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-full border border-white/80 bg-white py-3 pl-11 pr-4 text-xs font-medium shadow-spatial focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-[#18181B] dark:border-white/10 dark:text-white"
+          className="app-input !rounded-full !pl-10 !text-sm shadow-spatial"
         />
       </div>
 
-      {/* Transactions Table */}
-      <div className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-spatial dark:bg-[#18181B] dark:border-white/10">
+      {/* Mobile Native Grouped Token Feed (eliminates 7-column horizontal table scrolling) */}
+      <div className="space-y-2 sm:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 text-center text-sm text-[var(--app-ink-muted)]">
+            Belum ada transaksi token listrik tercatat.
+          </div>
+        ) : (
+          <div className="app-feed-group app-feed-divider">
+            {filtered.map((tx) => {
+              const paymentInfo = getTokenPaymentStatusInfo(tx.payment_status);
+              const isExpanded = expandedTxId === tx.id;
+              return (
+                <article key={tx.id} className="p-4">
+                  <button
+                    type="button"
+                    data-compact-target="true"
+                    aria-expanded={isExpanded}
+                    onClick={() => {
+                      triggerHaptic(5);
+                      setExpandedTxId(isExpanded ? null : tx.id);
+                    }}
+                    className="flex w-full items-start justify-between gap-2 text-left transition-transform active:scale-[0.99]"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-black text-[var(--app-ink-strong)]">
+                          Kamar {tx.room_number}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold whitespace-nowrap ${paymentInfo.color}`}
+                        >
+                          {paymentInfo.label}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs font-semibold text-[var(--app-ink-muted)]">
+                        {tx.tenant_name} · {formatDateIndo(tx.created_at)}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5 text-right">
+                      <div>
+                        <p className="text-sm font-black tabular-nums text-[var(--app-ink-strong)]">
+                          {formatRupiah(tx.selling_price)}
+                        </p>
+                        <p className="text-[10px] font-black tabular-nums text-[#65A30D] dark:text-[#D9FF43]">
+                          +{formatRupiah(tx.profit_margin)}
+                        </p>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[var(--app-ink-subtle)] transition-transform duration-200 ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </div>
+                  </button>
+
+                  {/* Copyable 20-digit Token Pill */}
+                  <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[var(--app-border-soft)] bg-[var(--app-surface-subtle)] p-2.5">
+                    <code className="min-w-0 truncate font-mono text-xs font-black tracking-wider text-[var(--app-ink-strong)] tabular-nums">
+                      {formatTokenPLN(tx.token_code)}
+                    </code>
+                    <button
+                      type="button"
+                      data-compact-target="true"
+                      onClick={() => {
+                        triggerHaptic(6);
+                        handleCopySingleToken(tx.id, tx.token_code);
+                      }}
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 text-[11px] font-bold text-[var(--app-ink-strong)] active:scale-95"
+                    >
+                      {copiedTokenId === tx.id ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-500" />
+                          <span>Tersalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>Salin</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {isExpanded && (
+                    <dl className="mt-3 space-y-1.5 border-t border-[var(--app-border-soft)] pt-2.5 text-xs tabular-nums animate-in fade-in slide-in-from-top-1 duration-150">
+                      <div className="flex justify-between">
+                        <dt className="text-[var(--app-ink-muted)]">Nominal Token</dt>
+                        <dd className="font-bold text-[var(--app-ink-strong)]">
+                          {formatRupiah(tx.nominal_amount)} {tx.kwh_units ? `(~${tx.kwh_units} kWh)` : ""}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-[var(--app-ink-muted)]">Harga Beli Modal</dt>
+                        <dd className="font-semibold text-[var(--app-ink-muted)]">{formatRupiah(tx.cost_price)}</dd>
+                      </div>
+                    </dl>
+                  )}
+
+                  <div className="mt-3 flex">
+                    <Button
+                      size="sm"
+                      variant={tx.sent_at ? "outline" : "lime"}
+                      onClick={() => {
+                        triggerHaptic(6);
+                        setSelectedTxForDispatch(tx);
+                      }}
+                      className="h-10 w-full gap-1.5 text-xs font-black"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>{tx.sent_at ? "Kirim Ulang ke WhatsApp" : "Kirim Token via WhatsApp"}</span>
+                    </Button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Transactions Table */}
+      <div className="hidden sm:block overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] shadow-spatial">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:bg-neutral-800/60 dark:border-white/10">

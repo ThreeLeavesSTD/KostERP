@@ -60,22 +60,22 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "relative flex flex-col justify-between overflow-hidden rounded-3xl border p-5 transition-all duration-300 hover:shadow-spatial",
+        "relative flex flex-col justify-between overflow-hidden rounded-[22px] border p-5 transition-all duration-300 active:scale-[0.99]",
         style.cardBg,
         style.border,
         className
       )}
     >
       <div className="flex items-center justify-between">
-        <p className={cn("text-[11px] font-bold uppercase tracking-wider", isDark ? "text-neutral-400" : "text-neutral-500 dark:text-neutral-400")}>
+        <p className={cn("text-[11px] font-bold uppercase tracking-[0.06em]", isDark ? "text-neutral-400" : "text-neutral-500 dark:text-neutral-400")}>
           {title}
         </p>
-        <div className={cn("rounded-2xl p-2.5 transition-transform hover:scale-105", style.bg)}>
+        <div className={cn("rounded-[13px] p-2.5", style.bg)}>
           <Icon className="h-4 w-4" />
         </div>
       </div>
       <div className="mt-4">
-        <h3 className={cn("text-2xl font-extrabold tracking-tight", isDark ? "text-white" : "text-neutral-900 dark:text-white")}>
+        <h3 className={cn("text-2xl font-extrabold tracking-tight tabular-nums", isDark ? "text-white" : "text-neutral-900 dark:text-white")}>
           {value}
         </h3>
         {subtitle && (

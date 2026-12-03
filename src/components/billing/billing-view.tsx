@@ -36,6 +36,8 @@ import { BroadcastReminderModal } from "./broadcast-reminder-modal";
 import { InvoiceMobileList } from "./invoice-mobile-list";
 import { FinancePropertyPicker, useFinanceWorkspace } from "@/lib/finance-workspace-context";
 import { invoicePaymentSummary } from "@/lib/finance";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CommandPopover } from "@/components/ui/command-popover";
 
 function normalizedInvoice(invoice: Invoice): Invoice {
   const summary = invoicePaymentSummary(invoice);
@@ -183,28 +185,28 @@ export function BillingView() {
   return (
     <div className="space-y-6">
       {/* Top Header & Actions */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
+      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Penagihan Sewa & Invoice Digital
+            <h2 className="app-page-title">
+              Penagihan & Invoice
             </h2>
-            <span className="rounded-full bg-[#D9FF43] px-2.5 py-0.5 text-xs font-bold text-[#0A0A0A]">
+            <span className="app-count-pill">
               {invoices.length} Faktur
             </span>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Sistem penagihan otomatis, multi-tier pengingat WhatsApp n8n (H-3, Hari-H, Jatuh Tempo), dan kwitansi digital.
+          <p className="app-page-subtitle mt-1">
+            Sistem penagihan otomatis, multi-tier pengingat WhatsApp n8n, dan kwitansi digital.
           </p>
         </div>
 
-        <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <div className="flex flex-wrap items-center gap-2">
           <FinancePropertyPicker className="w-full sm:w-auto" />
           {unpaidInvoices.length > 0 && (
             <Button
               onClick={() => setIsBroadcastModalOpen(true)}
               variant="outline"
-              className="gap-2 shadow-spatial text-xs font-bold border-amber-500/40 text-amber-900 dark:text-amber-300 bg-white dark:bg-[#18181B] hover:bg-amber-50"
+              className="hidden sm:inline-flex gap-2 shadow-spatial text-xs font-bold border-amber-500/40 text-amber-900 dark:text-amber-300 bg-white dark:bg-[#18181B] hover:bg-amber-50"
             >
               <BellRing className="h-4 w-4 text-amber-600 dark:text-[#D9FF43]" />
               <span>Broadcast Pengingat ({unpaidInvoices.length})</span>
@@ -214,119 +216,142 @@ export function BillingView() {
           <Button
             onClick={handleBatchGenerateInvoices}
             variant="outline"
-            className="gap-2 shadow-spatial text-xs font-bold"
+            className="hidden sm:inline-flex gap-2 shadow-spatial text-xs font-bold"
           >
             <Zap className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
             <span>Generate Bulanan Otomatis</span>
           </Button>
 
-          <Button
-            onClick={() => {
-              setInvoiceToEdit(null);
-              setIsFormModalOpen(true);
-            }}
-            variant="lime"
-            className="gap-2 font-black text-xs shadow-lime-glow"
-          >
-            <Plus className="h-4 w-4" />
-            <span>+ Buat Invoice Baru</span>
-          </Button>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <Button
+              onClick={() => {
+                setInvoiceToEdit(null);
+                setIsFormModalOpen(true);
+              }}
+              variant="lime"
+              className="flex-1 sm:flex-none gap-2 font-black text-xs shadow-lime-glow"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Buat Invoice Baru</span>
+            </Button>
+
+            {/* Mobile Anchored Overflow Command Menu (•••) */}
+            <div className="sm:hidden">
+              <CommandPopover
+                triggerLabel="Alat penagihan lainnya"
+                items={[
+                  ...(unpaidInvoices.length > 0
+                    ? [
+                        {
+                          id: "broadcast",
+                          title: `Broadcast Pengingat (${unpaidInvoices.length})`,
+                          subtitle: "Kirim pengingat WA massal",
+                          icon: <BellRing className="h-4 w-4" />,
+                          tone: "accent" as const,
+                          onSelect: () => setIsBroadcastModalOpen(true),
+                        },
+                      ]
+                    : []),
+                  {
+                    id: "generate",
+                    title: "Generate Bulanan Otomatis",
+                    subtitle: "Terbitkan tagihan untuk semua penghuni aktif",
+                    icon: <Zap className="h-4 w-4" />,
+                    onSelect: handleBatchGenerateInvoices,
+                  },
+                ]}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Bento Metric Summary Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Bento Metric Summary Strip (2x2 on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
         {/* Total Unpaid */}
-        <div className="rounded-3xl border border-neutral-800 bg-[#0A0A0A] p-5 shadow-spatial text-white">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Total Belum Terbayar</span>
-            <div className="rounded-2xl bg-[#D9FF43] p-2 text-[#0A0A0A]">
+        <div className="obsidian-card rounded-[22px] p-4 sm:p-5 text-white">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-neutral-400 truncate">Belum Terbayar</span>
+            <div className="rounded-[12px] bg-[#D9FF43] p-2 text-[#0A0A0A] shrink-0">
               <AlertCircle className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-black tracking-tight text-[#D9FF43]">
+          <p className="mt-3 text-lg sm:text-2xl font-black tracking-tight tabular-nums text-[#D9FF43] truncate">
             {formatRupiah(totalUnpaidNominal)}
           </p>
-          <p className="mt-1 text-[11px] font-medium text-neutral-400">
-            {unpaidCount + overdueCount} Kamar Menunggak / Unpaid
+          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-neutral-400 tabular-nums truncate">
+            {unpaidCount + overdueCount} kamar menunggak
           </p>
         </div>
 
         {/* Overdue */}
-        <div className="rounded-3xl border border-white/80 bg-white p-5 shadow-spatial dark:bg-[#18181B] dark:border-white/10">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Lewat Jatuh Tempo</span>
-            <div className="rounded-2xl bg-rose-100 p-2 text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+        <div className="app-surface-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">Jatuh Tempo</span>
+            <div className="rounded-[12px] bg-rose-500/15 p-2 text-rose-600 dark:text-rose-400 shrink-0">
               <Clock className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-black tracking-tight text-rose-600 dark:text-rose-400">
-            {overdueCount} <span className="text-sm font-normal text-neutral-400">Kamar</span>
+          <p className="mt-3 text-lg sm:text-2xl font-black tracking-tight tabular-nums text-rose-600 dark:text-rose-400">
+            {overdueCount} <span className="text-xs sm:text-sm font-semibold text-[var(--app-ink-muted)]">Kamar</span>
           </p>
-          <p className="mt-1 text-[11px] font-medium text-neutral-500">Perlu teguran & reminder mendesak</p>
+          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[var(--app-ink-muted)] truncate">Perlu pengingat segera</p>
         </div>
 
         {/* Paid This Month */}
-        <div className="rounded-3xl border border-white/80 bg-white p-5 shadow-spatial dark:bg-[#18181B] dark:border-white/10">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Lunas Terverifikasi</span>
-            <div className="rounded-2xl bg-emerald-100 p-2 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+        <div className="app-surface-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">Lunas</span>
+            <div className="rounded-[12px] bg-emerald-500/15 p-2 text-emerald-600 dark:text-emerald-400 shrink-0">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
-            {paidCount} <span className="text-sm font-normal text-neutral-400">Invoice</span>
+          <p className="mt-3 text-lg sm:text-2xl font-black tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
+            {paidCount} <span className="text-xs sm:text-sm font-semibold text-[var(--app-ink-muted)]">Invoice</span>
           </p>
-          <p className="mt-1 text-[11px] font-medium text-neutral-500">Masuk otomatis ke kas operasional</p>
+          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[var(--app-ink-muted)] truncate">Masuk kas operasional</p>
         </div>
 
         {/* Reminders Dispatched */}
-        <div className="rounded-3xl border border-white/80 bg-white p-5 shadow-spatial dark:bg-[#18181B] dark:border-white/10">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Pengingat Terkirim</span>
-            <div className="rounded-2xl bg-neutral-100 p-2 text-neutral-900 dark:bg-neutral-800 dark:text-white">
+        <div className="app-surface-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">Pengingat WA</span>
+            <div className="rounded-[12px] bg-[var(--app-surface-subtle)] p-2 text-[var(--app-ink-strong)] shrink-0">
               <MessageSquare className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-            {totalRemindersDispatched}x <span className="text-sm font-normal text-neutral-400">Notifikasi</span>
+          <p className="mt-3 text-lg sm:text-2xl font-black tracking-tight tabular-nums text-[var(--app-ink-strong)]">
+            {totalRemindersDispatched}× <span className="text-xs sm:text-sm font-semibold text-[var(--app-ink-muted)]">Terkirim</span>
           </p>
-          <p className="mt-1 text-[11px] font-medium text-neutral-500">Terkirim via WhatsApp n8n webhook</p>
+          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[var(--app-ink-muted)] truncate">Via WhatsApp n8n</p>
         </div>
       </div>
 
       {/* Filter Tabs & Search Bar */}
-      <div className="flex min-w-0 flex-col gap-3 items-center justify-between rounded-3xl bg-white p-3 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10 sm:flex-row sm:flex-wrap">
-        <div className="flex w-full max-w-full items-center gap-1.5 rounded-full bg-neutral-100 p-1 dark:bg-neutral-800 overflow-x-auto sm:w-auto">
-          {[
-            { id: "all", label: `Semua (${invoices.length})` },
-            { id: "unpaid", label: `Belum Bayar (${unpaidCount})` },
-            { id: "overdue", label: `Jatuh Tempo (${overdueCount})` },
-            { id: "paid", label: `Lunas (${paidCount})` },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setSelectedTab(tab.id as any)}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
-                selectedTab === tab.id
-                  ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      <div className="flex min-w-0 flex-col gap-3 items-stretch justify-between rounded-[22px] bg-[var(--app-surface)] p-3 shadow-spatial border border-[var(--app-border)] sm:flex-row sm:flex-wrap sm:items-center">
+        <SegmentedControl
+          ariaLabel="Filter status tagihan"
+          shape="rounded"
+          value={selectedTab}
+          onChange={(val) => setSelectedTab(val)}
+          className="sm:min-w-[420px]"
+          options={[
+            { value: "all", label: "Semua", badge: invoices.length },
+            { value: "unpaid", label: "Belum", badge: unpaidCount },
+            { value: "overdue", label: "Telat", badge: overdueCount },
+            { value: "paid", label: "Lunas", badge: paidCount },
+          ]}
+        />
 
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-subtle)]" />
           <input
             type="text"
             aria-label="Cari tagihan"
-            placeholder="Cari no faktur, kamar, atau nama penghuni..."
+            placeholder="Cari no faktur, kamar, atau penghuni..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-full border border-neutral-200/80 bg-neutral-50 py-2 pl-10 pr-4 text-xs font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+            className="app-input !rounded-full !pl-10 !text-sm"
           />
         </div>
       </div>

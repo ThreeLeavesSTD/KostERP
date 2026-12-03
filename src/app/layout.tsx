@@ -10,7 +10,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F6F6F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0A0A" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -23,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-blue-500 selection:text-white">
+      <body className="min-h-screen bg-[#F6F6F3] text-[#0A0A0A] antialiased selection:bg-[#D9FF43] selection:text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
         <AuthProvider>
           <NotificationProvider>{children}</NotificationProvider>
         </AuthProvider>

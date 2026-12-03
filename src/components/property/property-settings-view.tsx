@@ -168,25 +168,23 @@ export function PropertySettingsView({ currentRole }: PropertySettingsViewProps)
       {/* Header Utama */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
               Pengaturan Properti
             </h2>
-            <Badge className="bg-[#D9FF43] text-[#0A0A0A] font-black hover:bg-[#D9FF43]">
-              Owner
-            </Badge>
+            <Badge variant="lime">Owner</Badge>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-1">
+          <p className="app-page-subtitle mt-1">
             Identitas properti ini tampil sebagai judul ERP, lokasi header, dan template WhatsApp penagihan.
           </p>
         </div>
 
         {/* Live Preview Pill */}
-        <div className="hidden sm:flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2 text-xs font-bold text-neutral-700 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:text-neutral-300 dark:border-white/10">
-          <Building2 className="h-4 w-4 text-neutral-500" />
+        <div className="hidden sm:flex items-center gap-2 rounded-full bg-[var(--app-surface)] px-4 py-2 text-xs font-bold text-[var(--app-ink)] shadow-spatial border border-[var(--app-border)] shrink-0">
+          <Building2 className="h-4 w-4 text-[var(--app-ink-muted)] shrink-0" />
           <span className="font-extrabold">{name || "Nama Properti"}</span>
-          <span className="text-neutral-300 dark:text-neutral-700">•</span>
-          <span className="text-neutral-500 font-medium truncate max-w-[150px]">
+          <span className="text-[var(--app-ink-subtle)]">·</span>
+          <span className="text-[var(--app-ink-muted)] font-medium truncate max-w-[150px]">
             {city || "Kota"}
           </span>
         </div>

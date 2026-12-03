@@ -26,6 +26,9 @@ import { LeaseModal } from "./lease-modal";
 import { Modal } from "@/components/ui/modal";
 import { notify } from "@/lib/notify";
 import { TenantMobileList } from "./tenant-mobile-list";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CommandPopover } from "@/components/ui/command-popover";
+import { triggerHaptic } from "@/lib/fluid-motion";
 
 export function TenantsView() {
   const [tenants, setTenants] = useState<Tenant[]>(() => KostStorage.getTenants());
@@ -143,81 +146,89 @@ export function TenantsView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Penghuni & Kontrak Sewa
+            <h2 className="app-page-title">
+              Penghuni & Sewa
             </h2>
-            <span className="rounded-full bg-[#D9FF43] px-2.5 py-0.5 text-xs font-bold text-[#0A0A0A]">
+            <span className="app-count-pill">
               {tenants.length} Profil
             </span>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Database identitas penyewa, pratinjau dokumen KTP, nomor WhatsApp n8n, dan durasi kontrak.
+          <p className="app-page-subtitle mt-1">
+            Database identitas penyewa, dokumen KTP, kontak WhatsApp, dan durasi kontrak.
           </p>
         </div>
 
-        <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <div className="flex w-full items-center gap-2 sm:w-auto shrink-0">
           <Button
             variant="outline"
-            onClick={() => setIsLeaseModalOpen(true)}
-            className="gap-2 shadow-spatial text-xs font-bold"
+            onClick={() => {
+              triggerHaptic(5);
+              setIsLeaseModalOpen(true);
+            }}
+            className="hidden sm:inline-flex gap-2 shadow-spatial text-xs font-bold"
           >
             <Key className="h-4 w-4" />
             <span>Buat Kontrak Sewa</span>
           </Button>
           <Button
             onClick={() => {
+              triggerHaptic(6);
               setTenantToEdit(null);
               setIsTenantModalOpen(true);
             }}
-            variant="default"
-            className="gap-2 shadow-spatial text-xs font-bold"
+            variant="lime"
+            className="flex-1 sm:flex-none gap-2 shadow-lime-glow text-xs font-black"
           >
             <UserPlus className="h-4 w-4" />
             <span>Tambah Penghuni</span>
           </Button>
+          <div className="sm:hidden shrink-0">
+            <CommandPopover
+              triggerLabel="Menu sewa lainnya"
+              items={[
+                {
+                  id: "create-lease",
+                  title: "Buat Kontrak Sewa",
+                  subtitle: "Check-in penghuni ke kamar kosong",
+                  icon: <Key className="h-4 w-4" />,
+                  tone: "accent",
+                  onSelect: () => setIsLeaseModalOpen(true),
+                },
+              ]}
+            />
+          </div>
         </div>
       </div>
 
       {/* View Switcher & Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between rounded-3xl bg-white p-3 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10">
-        <div className="flex w-full min-w-0 items-center gap-1.5 overflow-x-auto rounded-full bg-neutral-100 p-1 dark:bg-neutral-800 sm:w-auto sm:shrink-0">
-          <button
-            onClick={() => setActiveTab("tenants")}
-            className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
-              activeTab === "tenants"
-                ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-            }`}
-          >
-            Daftar Penghuni ({tenants.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("leases")}
-            className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
-              activeTab === "leases"
-                ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-            }`}
-          >
-            Kontrak Aktif ({activeLeases.length})
-          </button>
-        </div>
+      <div className="app-surface-card flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between p-3">
+        <SegmentedControl
+          ariaLabel="Tampilan penghuni atau kontrak"
+          shape="rounded"
+          value={activeTab}
+          onChange={(val) => setActiveTab(val)}
+          className="sm:w-[340px] shrink-0"
+          options={[
+            { value: "tenants", label: "Penghuni", badge: tenants.length },
+            { value: "leases", label: "Kontrak Aktif", badge: activeLeases.length },
+          ]}
+        />
 
         {/* Search */}
         <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-subtle)]" />
           <input
             type="text"
             aria-label="Cari penghuni"
             placeholder="Cari nama, NIK, atau no WA..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-full border border-neutral-200/80 bg-neutral-50 py-2 pl-10 pr-4 text-xs font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+            className="app-input !rounded-full !pl-10 !text-sm"
           />
         </div>
       </div>

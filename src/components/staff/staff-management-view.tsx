@@ -40,6 +40,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { notify } from "@/lib/notify";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { triggerHaptic } from "@/lib/fluid-motion";
 
 interface StaffManagementViewProps {
   currentRole: UserRole;
@@ -551,95 +553,103 @@ Masukkan ID Login di atas pada kolom "Email atau ID" di halaman login. Silakan h
   const totalRoles = rolesList.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Header & Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Manajemen Karyawan & Custom Role
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
+              Karyawan & Role
             </h2>
             <Badge variant="lime">Super Owner</Badge>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Buat ID login karyawan, definisikan custom role baru, dan konfigurasi izin fitur secara presisi.
+          <p className="app-page-subtitle mt-1">
+            Buat ID login karyawan, definisikan custom role baru, dan konfigurasi izin fitur.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto shrink-0">
           {activeSubTab === "staff" ? (
             <Button
-              onClick={handleOpenAddStaffModal}
+              onClick={() => {
+                triggerHaptic(6);
+                handleOpenAddStaffModal();
+              }}
               variant="lime"
-              className="gap-2 font-black text-xs shadow-lime-glow shrink-0"
+              className="w-full sm:w-auto gap-2 font-black text-xs shadow-lime-glow shrink-0"
             >
               <UserPlus className="h-4 w-4" />
-              <span>+ Buat ID Karyawan Baru</span>
+              <span>Buat ID Karyawan</span>
             </Button>
           ) : (
             <Button
-              onClick={handleOpenAddRoleModal}
+              onClick={() => {
+                triggerHaptic(6);
+                handleOpenAddRoleModal();
+              }}
               variant="lime"
-              className="gap-2 font-black text-xs shadow-lime-glow shrink-0"
+              className="w-full sm:w-auto gap-2 font-black text-xs shadow-lime-glow shrink-0"
             >
               <PlusCircle className="h-4 w-4" />
-              <span>+ Buat Custom Role Baru</span>
+              <span>Buat Custom Role</span>
             </Button>
           )}
         </div>
       </div>
 
-      {/* Main Tab Capsule Switcher */}
-      <div className="flex items-center gap-2 border-b border-neutral-200/80 dark:border-white/10 pb-4">
-        <button
-          onClick={() => setActiveSubTab("staff")}
-          className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-black transition-all ${
-            activeSubTab === "staff"
-              ? "bg-[#0A0A0A] text-white shadow-spatial dark:bg-white dark:text-[#0A0A0A]"
-              : "bg-white text-neutral-600 hover:bg-neutral-100 dark:bg-[#18181B] dark:text-neutral-300"
-          }`}
-        >
-          <Users className="h-4 w-4" />
-          <span>Daftar Karyawan & Kredensial ({totalStaff})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveSubTab("roles")}
-          className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-black transition-all ${
-            activeSubTab === "roles"
-              ? "bg-[#0A0A0A] text-white shadow-spatial dark:bg-white dark:text-[#0A0A0A]"
-              : "bg-white text-neutral-600 hover:bg-neutral-100 dark:bg-[#18181B] dark:text-neutral-300"
-          }`}
-        >
-          <Sliders className="h-4 w-4" />
-          <span>Kelola Custom Role & Izin Fitur ({totalRoles})</span>
-        </button>
-      </div>
+      {/* Main Gliding Tab Switcher */}
+      <SegmentedControl
+        ariaLabel="Pilih menu karyawan atau custom role"
+        shape="rounded"
+        value={activeSubTab}
+        onChange={(val) => setActiveSubTab(val)}
+        className="sm:w-[380px]"
+        options={[
+          {
+            value: "staff",
+            label: "Daftar Staf",
+            badge: totalStaff,
+            icon: <Users className="h-3.5 w-3.5" />,
+          },
+          {
+            value: "roles",
+            label: "Role & Izin",
+            badge: totalRoles,
+            icon: <Sliders className="h-3.5 w-3.5" />,
+          },
+        ]}
+      />
 
       {/* ================= TAB 1: STAFF MANAGEMENT ================= */}
       {activeSubTab === "staff" && (
         <div className="space-y-5">
           {/* Filter & Search Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10">
+          <div className="app-surface-card flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5">
             <div className="relative w-full sm:w-80">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-ink-subtle)]" />
               <input
                 type="text"
+                aria-label="Cari karyawan"
                 placeholder="Cari nama, username, atau no HP..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-4 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-input !rounded-full !pl-10 !text-sm"
               />
             </div>
 
             {/* Role Filter Pills */}
-            <div className="flex items-center gap-1.5 self-start sm:self-auto overflow-x-auto w-full sm:w-auto">
+            <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar w-full sm:w-auto">
               <button
-                onClick={() => setRoleFilter("all")}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                type="button"
+                data-compact-target="true"
+                onClick={() => {
+                  triggerHaptic(5);
+                  setRoleFilter("all");
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                   roleFilter === "all"
-                    ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+                    ? "bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#D9FF43] dark:text-[#0A0A0A]"
+                    : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
                 }`}
               >
                 Semua
@@ -647,11 +657,16 @@ Masukkan ID Login di atas pada kolom "Email atau ID" di halaman login. Silakan h
               {rolesList.map((r) => (
                 <button
                   key={r.id}
-                  onClick={() => setRoleFilter(r.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
+                  type="button"
+                  data-compact-target="true"
+                  onClick={() => {
+                    triggerHaptic(5);
+                    setRoleFilter(r.id);
+                  }}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                     roleFilter === r.id
-                      ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+                      ? "bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#D9FF43] dark:text-[#0A0A0A]"
+                      : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
                   }`}
                 >
                   {r.name}

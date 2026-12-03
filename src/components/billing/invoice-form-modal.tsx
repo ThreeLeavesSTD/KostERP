@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Plus, Trash2, Receipt, Calendar, DoorClosed, User, DollarSign, FileText } from "lucide-react";
+import React, { useState, useEffect, useId } from "react";
+import { Plus, Trash2, Receipt, DoorClosed, User } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Invoice, Room, Tenant, InvoiceItem } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiah, formatRupiahInput, parseRupiahInput } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 
 interface InvoiceFormModalProps {
@@ -24,6 +25,7 @@ export function InvoiceFormModal({
   propertyId,
   onSuccess,
 }: InvoiceFormModalProps) {
+  const formId = useId();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [tenants, setTenants] = useState<Tenant[]>([]);
 
@@ -198,47 +200,61 @@ export function InvoiceFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={invoiceToEdit ? `Edit Faktur: ${invoiceToEdit.invoice_number}` : "Buat Faktur / Invoice Tagihan"}
-      description="Penerbitan tagihan sewa dengan rincian biaya pokok, token listrik, deposit, atau biaya kustom."
+      title={invoiceToEdit ? `Edit Faktur: ${invoiceToEdit.invoice_number}` : "Buat Faktur / Invoice"}
+      description="Tagihan sewa dengan rincian biaya pokok, token listrik, deposit, atau biaya kustom."
       maxWidth="lg"
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose} className="shrink-0 font-bold">
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="lime"
+            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+          >
+            {invoiceToEdit ? "Simpan Perubahan Faktur" : "Terbitkan Invoice"}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Room & Tenant Selection */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Pilih Kamar <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative mt-1">
-              <DoorClosed className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-room`}>Pilih Kamar *</label>
+            <div className="relative">
+              <DoorClosed className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
               <select
+                id={`${formId}-room`}
                 required
                 value={selectedRoomId}
                 onChange={(e) => handleRoomChange(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-4 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-select pl-10"
               >
                 <option value="">-- Pilih Kamar --</option>
                 {rooms.map((r) => (
                   <option key={r.id} value={r.id}>
-                    Kamar {r.room_number} ({r.room_type}) {r.current_tenant ? `· ${r.current_tenant.full_name}` : "· Siap Huni"}
+                    Kamar {r.room_number} ({r.room_type}){" "}
+                    {r.current_tenant ? `· ${r.current_tenant.full_name}` : "· Siap Huni"}
                   </option>
                 ))}
               </select>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Penghuni Tertagih (Primary Key)
-            </label>
-            <div className="relative mt-1">
-              <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <div className="app-field">
+            <label htmlFor={`${formId}-tenant`}>Penghuni Tertagih</label>
+            <div className="relative">
+              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
               <select
+                id={`${formId}-tenant`}
                 value={selectedTenantId}
                 onChange={(e) => setSelectedTenantId(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-4 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-select pl-10"
               >
-                <option value="">-- Otomatis Terhubung / Pilih Penghuni --</option>
+                <option value="">-- Otomatis / Pilih Penghuni --</option>
                 {tenants.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.full_name} · {t.phone_number}
@@ -250,120 +266,126 @@ export function InvoiceFormModal({
         </div>
 
         {/* Period & Due Date */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Periode Tagihan (Bulan) <span className="text-rose-500">*</span>
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-period`}>Periode Tagihan (Bulan) *</label>
             <input
+              id={`${formId}-period`}
               type="month"
               required
               value={billingPeriod}
               onChange={(e) => setBillingPeriod(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-2 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input tabular-nums"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Tanggal Jatuh Tempo <span className="text-rose-500">*</span>
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-due`}>Tanggal Jatuh Tempo *</label>
             <input
+              id={`${formId}-due`}
               type="date"
               required
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-2 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input tabular-nums"
             />
           </div>
         </div>
 
         {/* Itemized Line Items Breakdown */}
-        <div className="rounded-3xl border border-neutral-200 bg-neutral-50/60 p-4 dark:border-neutral-700 dark:bg-neutral-900/60">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-black uppercase tracking-wider text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
-              <Receipt className="h-4 w-4 text-neutral-500" />
-              Rincian Pos Tagihan (Itemized Breakdown)
+        <div className="space-y-3 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--app-ink-strong)]">
+              <Receipt className="h-3.5 w-3.5 text-[var(--app-ink-muted)]" />
+              <span>Rincian Pos Tagihan</span>
             </span>
             <Button
               type="button"
               variant="outline"
               size="sm"
+              data-compact-target="true"
               onClick={handleAddItem}
-              className="h-7 text-xs font-bold gap-1 rounded-full"
+              className="h-8 gap-1 rounded-full px-3 text-[11px] font-bold"
             >
               <Plus className="h-3 w-3" />
               <span>Tambah Item</span>
             </Button>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {items.map((item, index) => (
-              <div key={item.id} className="flex items-center gap-2">
+              <div
+                key={item.id}
+                className="flex flex-col gap-2 rounded-[14px] border border-[var(--app-border-soft)] bg-[var(--app-surface)] p-2.5 sm:flex-row sm:items-center sm:p-2"
+              >
                 <input
                   type="text"
                   required
-                  placeholder="Deskripsi item (contoh: Sewa Pokok, Token PLN, Parkir)"
+                  aria-label={`Deskripsi item ${index + 1}`}
+                  placeholder="Deskripsi item (contoh: Sewa Pokok, Token PLN)"
                   value={item.description}
                   onChange={(e) => handleItemChange(item.id, "description", e.target.value)}
-                  className="flex-1 rounded-2xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                  className="app-input flex-1"
                 />
-                <div className="relative w-36 sm:w-44">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400">
-                    Rp
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    value={item.amount || ""}
-                    onChange={(e) => handleItemChange(item.id, "amount", e.target.value)}
-                    className="w-full rounded-2xl border border-neutral-200 bg-white py-2 pl-9 pr-3 text-xs font-black text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white text-right"
-                  />
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1 sm:w-40 sm:flex-initial">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      aria-label={`Nominal item ${index + 1}`}
+                      value={formatRupiahInput(item.amount || 0)}
+                      onChange={(e) =>
+                        handleItemChange(item.id, "amount", parseRupiahInput(e.target.value))
+                      }
+                      className="app-input pl-9 text-right font-black tabular-nums"
+                    />
+                  </div>
+                  {items.length > 1 && (
+                    <button
+                      type="button"
+                      data-compact-target="true"
+                      onClick={() => handleRemoveItem(item.id)}
+                      aria-label={`Hapus item ${index + 1}`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--app-border)] text-[var(--app-ink-muted)] transition-colors active:scale-90 hover:bg-rose-500/10 hover:text-rose-500"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
-                {items.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveItem(item.id)}
-                    className="rounded-full p-2 text-neutral-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
               </div>
             ))}
           </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 dark:border-white/10">
-            <span className="text-xs font-extrabold uppercase text-neutral-500">Total Keseluruhan</span>
-            <span className="text-lg font-black text-neutral-900 dark:text-[#D9FF43]">
+          <div className="flex items-center justify-between border-t border-[var(--app-border-soft)] pt-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--app-ink-muted)]">
+                Total Tagihan
+              </span>
+              <Badge variant="outline" className="text-[10px] tabular-nums">
+                {items.length} Pos
+              </Badge>
+            </div>
+            <span className="text-lg font-black tabular-nums text-emerald-700 dark:text-[#D9FF43]">
               {formatRupiah(totalAmount)}
             </span>
           </div>
         </div>
 
         {/* Notes */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-            Catatan Faktur (Opsional)
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-notes`}>Catatan Faktur (Opsional)</label>
           <textarea
+            id={`${formId}-notes`}
             rows={2}
             placeholder="Contoh: Sudah termasuk iuran kebersihan RT dan WiFi"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="mt-1 w-full rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-xs font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+            className="app-textarea"
           />
-        </div>
-
-        {/* Buttons */}
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-4 dark:border-white/10">
-          <Button type="button" variant="ghost" size="sm" onClick={onClose} className="text-xs font-bold">
-            Batal
-          </Button>
-          <Button type="submit" variant="lime" size="sm" className="font-black text-xs shadow-lime-glow">
-            {invoiceToEdit ? "Simpan Perubahan Faktur" : "Terbitkan Invoice ↗"}
-          </Button>
         </div>
       </form>
     </Modal>

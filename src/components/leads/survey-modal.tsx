@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Lead, SurveySchedule, SurveyStatus, Room, UserProfile } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
 import { notify } from "@/lib/notify";
-import { Calendar, User, DoorClosed, Clock, FileText, CheckCircle2 } from "lucide-react";
+import { Calendar, User, DoorClosed } from "lucide-react";
 
 interface SurveyModalProps {
   isOpen: boolean;
@@ -33,6 +33,7 @@ export function SurveyModal({
   leads,
   onSuccess,
 }: SurveyModalProps) {
+  const formId = useId();
   const [leadId, setLeadId] = useState("");
   const [roomId, setRoomId] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
@@ -138,28 +139,50 @@ export function SurveyModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={surveyToEdit ? "Edit Jadwal Survey Kamar" : "Jadwalkan Survey Kamar"}
-      description="Atur tanggal dan waktu kunjungan calon penghuni untuk melihat kamar kos secara langsung."
+      title={surveyToEdit ? "Edit Jadwal Survey" : "Jadwalkan Survey Kamar"}
+      description="Atur jadwal kunjungan calon penghuni untuk melihat kamar secara langsung."
       maxWidth="lg"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="shrink-0 font-bold"
+          >
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="lime"
+            disabled={isSubmitting}
+            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+          >
+            {isSubmitting ? "Menyimpan..." : surveyToEdit ? "Simpan Perubahan" : "Jadwalkan Survey"}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Pilih Calon Penghuni (Lead) */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-            Calon Penghuni (Lead) <span className="text-rose-500">*</span>
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-lead`}>Calon Penghuni (Lead) *</label>
           <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
             <select
+              id={`${formId}-lead`}
               required
               value={leadId}
               onChange={(e) => setLeadId(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-select pl-10"
             >
               <option value="">-- Pilih Calon Penghuni --</option>
               {leads.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.name} ({l.phone}){l.preferred_room_type ? ` • Minat: ${l.preferred_room_type}` : ""}
+                  {l.name} ({l.phone})
+                  {l.preferred_room_type ? ` · Minat: ${l.preferred_room_type}` : ""}
                 </option>
               ))}
             </select>
@@ -167,21 +190,20 @@ export function SurveyModal({
         </div>
 
         {/* Kamar Spesifik (Opsional) */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-            Kamar yang Dituju (Opsional)
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-room`}>Kamar yang Dituju (Opsional)</label>
           <div className="relative">
-            <DoorClosed className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+            <DoorClosed className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
             <select
+              id={`${formId}-room`}
               value={roomId}
               onChange={(e) => setRoomId(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-select pl-10"
             >
-              <option value="">-- Bebas / Belum Menentukan Kamar Spesifik --</option>
+              <option value="">-- Bebas / Belum Menentukan Kamar --</option>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
-                  Kamar {r.room_number} ({r.room_type} - Lt {r.floor} • Status: {r.status})
+                  Kamar {r.room_number} ({r.room_type} · Lt {r.floor} · {r.status})
                 </option>
               ))}
             </select>
@@ -189,31 +211,29 @@ export function SurveyModal({
         </div>
 
         {/* Waktu Survey & Staff yang Menemani */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Waktu Kunjungan (Jadwal) <span className="text-rose-500">*</span>
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-time`}>Waktu Kunjungan *</label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
               <input
+                id={`${formId}-time`}
                 type="datetime-local"
                 required
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                className="app-input pl-10 tabular-nums"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Staff Pendamping
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-staff`}>Staff Pendamping</label>
             <select
+              id={`${formId}-staff`}
               value={assignedStaffId}
               onChange={(e) => setAssignedStaffId(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-select"
             >
               <option value="">-- Belum Ditugaskan --</option>
               {staffList.map((s) => (
@@ -226,14 +246,13 @@ export function SurveyModal({
         </div>
 
         {/* Status Survey */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-            Status Survey
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-status`}>Status Survey</label>
           <select
+            id={`${formId}-status`}
             value={status}
             onChange={(e) => setStatus(e.target.value as SurveyStatus)}
-            className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            className="app-select"
           >
             {SURVEY_STATUSES.map((st) => (
               <option key={st.value} value={st.value}>
@@ -241,43 +260,22 @@ export function SurveyModal({
               </option>
             ))}
           </select>
-          <p className="text-[11px] text-neutral-500 mt-1">
-            Status survey otomatis menyelaraskan status pipeline calon penghuni (terjadwal, survey selesai, atau follow-up).
+          <p className="text-[11px] font-medium leading-snug text-[var(--app-ink-muted)]">
+            Status survey otomatis menyelaraskan status pipeline calon penghuni.
           </p>
         </div>
 
         {/* Catatan / Hasil Survey */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-            Catatan / Feedback Hasil Survey
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-notes`}>Catatan / Hasil Survey</label>
           <textarea
+            id={`${formId}-notes`}
             rows={3}
             placeholder="cth: Calon penghuni suka ventilasi kamar, meminta opsi sewa 6 bulan..."
             value={resultNotes}
             onChange={(e) => setResultNotes(e.target.value)}
-            className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            className="app-textarea"
           />
-        </div>
-
-        {/* Tombol Aksi */}
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-white/10">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="rounded-full px-4 text-xs font-bold"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-full px-5 text-xs font-bold bg-[#0A0A0A] text-white hover:bg-neutral-800 dark:bg-white dark:text-[#0A0A0A]"
-          >
-            {isSubmitting ? "Menyimpan..." : surveyToEdit ? "Simpan Perubahan" : "Jadwalkan Survey"}
-          </Button>
         </div>
       </form>
     </Modal>

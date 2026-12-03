@@ -52,8 +52,23 @@ export function FinanceWorkspace({ page, onNavigate }: { page: FinanceWorkspaceP
       <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto"><FinancePropertyPicker className="w-full sm:w-auto" /><MonthPicker month={month} onChange={setMonth} /><button aria-label="Segarkan data finance" onClick={() => refresh()} disabled={loading} className={`${secondaryButton} !px-3`}><RefreshCw size={14} className={loading ? "animate-spin" : ""} /></button>{canRecordExpense && <button disabled={!enabled} onClick={() => { setEditing(undefined); setTransactionOpen(true); }} className={`${primaryButton} w-full sm:w-auto`}><Plus size={16} />Catat Transaksi</button>}</div>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3">
-      <label className="w-full text-xs text-neutral-400 sm:hidden">Menu keuangan<select aria-label="Menu keuangan" value={activePage} onChange={e => onNavigate(e.target.value)} className={`${inputClass} mt-1.5`}>{navigation.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
-      <nav aria-label="Halaman finance" className="hidden max-w-full gap-1 overflow-x-auto pb-1 hide-scrollbar sm:flex">{navigation.map(p => <button key={p.id} onClick={() => onNavigate(p.id)} className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-xs font-medium transition ${activePage === p.id ? "bg-[#D9FF43] text-[#161910]" : "text-neutral-400 hover:bg-white/5 hover:text-white"}`}>{p.label}</button>)}</nav>
+      <nav aria-label="Halaman finance" className="flex w-full max-w-full gap-1.5 overflow-x-auto pb-1 hide-scrollbar sm:w-auto">
+        {navigation.map(p => (
+          <button
+            key={p.id}
+            type="button"
+            data-compact-target="true"
+            onClick={() => onNavigate(p.id)}
+            className={`whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold transition active:scale-95 ${
+              activePage === p.id
+                ? "bg-[#D9FF43] text-[#161910] shadow-xs"
+                : "border border-white/10 bg-white/[0.04] text-neutral-300 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </nav>
       <span className="flex items-center gap-1.5 text-[10px] text-neutral-500"><span className={`h-1.5 w-1.5 rounded-full ${error ? "bg-orange-300" : "bg-[#D9FF43]"}`} />{loading ? "Memuat data..." : error ? "Sinkronisasi gagal" : local ? "Mode lokal · tersimpan di browser" : "Terhubung ke Supabase"}</span>
     </div>
     {error && <div role="alert" className="flex items-start gap-3 rounded-xl border border-orange-300/20 bg-orange-300/5 p-4 text-xs text-orange-200"><CircleAlert size={16} className="shrink-0" /><div><p>Data cache ditampilkan. Penulisan dinonaktifkan sampai sinkronisasi berhasil.</p><p className="mt-1 text-orange-200/60">{error}</p></div><button onClick={() => refresh()} className="ml-auto shrink-0 underline">Coba lagi</button></div>}

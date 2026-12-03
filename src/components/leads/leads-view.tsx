@@ -50,6 +50,9 @@ import { SurveyModal } from "./survey-modal";
 import { ConvertToTenantModal } from "./convert-to-tenant-modal";
 import { KostStorage } from "@/lib/storage";
 import { SequentialPipelineFunnel } from "./sequential-pipeline-funnel";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SwipeableRow } from "@/components/ui/swipeable-row";
+import { triggerHaptic } from "@/lib/fluid-motion";
 
 interface LeadsViewProps {
   currentRole?: UserRole;
@@ -573,33 +576,34 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header Utama */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Leads & CRM Pipeline
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
+              Leads & CRM
             </h2>
-            <span className="rounded-full bg-[#D9FF43] px-2.5 py-0.5 text-xs font-black text-[#0A0A0A]">
+            <span className="app-count-pill">
               {leads.length} Prospek
             </span>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Manajemen prospek penyewa kos dengan Kanban drag & drop, jadwal survey, dan konversi cepat ke kontrak sewa.
+          <p className="app-page-subtitle mt-1">
+            Manajemen prospek penyewa kos, jadwal survey, dan konversi ke kontrak sewa.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto shrink-0">
           {activeSubTab === "surveys" && (
             <Button
               onClick={() => {
+                triggerHaptic(5);
                 setSurveyToEdit(null);
                 setPreselectedLeadId(undefined);
                 setIsSurveyModalOpen(true);
               }}
               variant="outline"
-              className="gap-2 shadow-spatial text-xs font-bold rounded-2xl"
+              className="flex-1 sm:flex-none gap-2 shadow-spatial text-xs font-bold"
             >
               <Calendar className="h-4 w-4" />
               <span>Tambah Jadwal</span>
@@ -608,11 +612,12 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
 
           <Button
             onClick={() => {
+              triggerHaptic(6);
               setLeadToEdit(null);
               setIsLeadModalOpen(true);
             }}
-            variant="default"
-            className="gap-2 shadow-spatial text-xs font-bold rounded-2xl bg-[#0A0A0A] text-white hover:bg-neutral-800 dark:bg-white dark:text-[#0A0A0A]"
+            variant="lime"
+            className="flex-1 sm:flex-none gap-2 shadow-lime-glow text-xs font-black"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Lead</span>
@@ -626,146 +631,129 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
       {/* 4 Professional CRM Summary Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Total Leads */}
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-              Total Calon Penghuni
+        <div className="app-surface-card p-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[var(--app-ink-muted)] uppercase tracking-[0.06em] truncate">
+              Calon Penghuni
             </p>
-            <h3 className="text-2xl font-black text-neutral-900 dark:text-white mt-1">
+            <h3 className="text-xl sm:text-2xl font-black tabular-nums text-[var(--app-ink-strong)] mt-1">
               {metrics.totalLeads}
             </h3>
-            <p className="text-[10px] font-semibold text-neutral-400 mt-0.5">
-              {metrics.activeLeads} prospek sedang aktif
+            <p className="text-[10px] font-semibold text-[var(--app-ink-subtle)] mt-0.5 tabular-nums truncate">
+              {metrics.activeLeads} prospek aktif
             </p>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
-            <Users className="h-6 w-6" />
+          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-sky-500/15 text-sky-600 dark:text-sky-400">
+            <Users className="h-5 w-5" />
           </div>
         </div>
 
         {/* Card 2: Survey Terjadwal */}
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-              Jadwal Survey Aktif
+        <div className="app-surface-card p-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[var(--app-ink-muted)] uppercase tracking-[0.06em] truncate">
+              Jadwal Survey
             </p>
-            <h3 className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1">
+            <h3 className="text-xl sm:text-2xl font-black tabular-nums text-indigo-600 dark:text-indigo-400 mt-1">
               {metrics.upcomingSurveyCount}
             </h3>
-            <p className="text-[10px] font-semibold text-neutral-400 mt-0.5">
-              Kunjungan calon penyewa
+            <p className="text-[10px] font-semibold text-[var(--app-ink-subtle)] mt-0.5 truncate">
+              Kunjungan terjadwal
             </p>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
-            <Calendar className="h-6 w-6" />
+          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+            <Calendar className="h-5 w-5" />
           </div>
         </div>
 
         {/* Card 3: Potensi Nilai Sewa Pipeline */}
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-              Potensi Omset / Bln
+        <div className="app-surface-card p-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[var(--app-ink-muted)] uppercase tracking-[0.06em] truncate">
+              Potensi / Bln
             </p>
-            <h3 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white mt-1">
+            <h3 className="text-base sm:text-xl font-black tabular-nums text-[var(--app-ink-strong)] mt-1 truncate">
               {formatRupiah(metrics.pipelineValue)}
             </h3>
-            <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-              Nilai akumulasi prospek aktif
+            <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
+              Akumulasi prospek
             </p>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D9FF43]/30 text-[#0A0A0A] dark:text-[#D9FF43]">
-            <DollarSign className="h-6 w-6" />
+          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#D9FF43]/25 text-[#254600] dark:text-[#D9FF43]">
+            <DollarSign className="h-5 w-5" />
           </div>
         </div>
 
         {/* Card 4: Closing Win Rate */}
-        <div className="rounded-3xl bg-white p-4 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-              Closing Win Rate
+        <div className="app-surface-card p-4 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[var(--app-ink-muted)] uppercase tracking-[0.06em] truncate">
+              Win Rate
             </p>
-            <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+            <h3 className="text-xl sm:text-2xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
               {metrics.winRate}%
             </h3>
-            <p className="text-[10px] font-semibold text-neutral-400 mt-0.5">
-              {metrics.wonCount} deal resmi closing
+            <p className="text-[10px] font-semibold text-[var(--app-ink-subtle)] mt-0.5 tabular-nums truncate">
+              {metrics.wonCount} deal closing
             </p>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
-            <TrendingUp className="h-6 w-6" />
+          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <TrendingUp className="h-5 w-5" />
           </div>
         </div>
       </div>
 
       {/* Sub-Tab Navigation Bar & View Mode Switcher */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-3xl bg-white p-2 sm:p-3 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10">
+      <div className="app-surface-card flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3">
         {/* Sub-Tabs */}
-        <div className="flex items-center gap-1.5 rounded-full bg-neutral-100 p-1 dark:bg-neutral-800 shrink-0">
-          <button
-            onClick={() => setActiveSubTab("leads")}
-            className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-              activeSubTab === "leads"
-                ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-            }`}
-          >
-            <Target className="h-3.5 w-3.5" />
-            <span>Pipeline Leads ({leads.length})</span>
-          </button>
-          <button
-            onClick={() => setActiveSubTab("surveys")}
-            className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-              activeSubTab === "surveys"
-                ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-            }`}
-          >
-            <Calendar className="h-3.5 w-3.5" />
-            <span>Jadwal Survey ({surveys.length})</span>
-          </button>
-        </div>
+        <SegmentedControl
+          ariaLabel="Sub-menu Leads atau Survey"
+          shape="rounded"
+          value={activeSubTab}
+          onChange={(val) => setActiveSubTab(val)}
+          className="sm:w-[340px] shrink-0"
+          options={[
+            {
+              value: "leads",
+              label: "Pipeline",
+              badge: leads.length,
+              icon: <Target className="h-3.5 w-3.5" />,
+            },
+            {
+              value: "surveys",
+              label: "Survey",
+              badge: surveys.length,
+              icon: <Calendar className="h-3.5 w-3.5" />,
+            },
+          ]}
+        />
 
         {/* View Mode (Kanban vs Table) & Search Input */}
         {activeSubTab === "leads" && (
-          <div className="flex items-center gap-2">
-            {/* View Mode Toggle */}
-            <div className="flex items-center rounded-full bg-neutral-100 p-1 dark:bg-neutral-800">
-              <button
-                onClick={() => setViewMode("kanban")}
-                title="Tampilan Kanban Drag & Drop"
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
-                  viewMode === "kanban"
-                    ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                    : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-                }`}
-              >
-                <Kanban className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Kanban Pipeline</span>
-              </button>
-              <button
-                onClick={() => setViewMode("table")}
-                title="Tampilan Tabel Rinci"
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
-                  viewMode === "table"
-                    ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                    : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">Tabel</span>
-              </button>
-            </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 sm:justify-end">
+            <SegmentedControl
+              ariaLabel="Mode tampilan pipeline"
+              tone="surface"
+              shape="rounded"
+              value={viewMode}
+              onChange={(val) => setViewMode(val)}
+              className="sm:w-[210px] shrink-0"
+              options={[
+                { value: "kanban", label: "Kanban", icon: <Kanban className="h-3.5 w-3.5" /> },
+                { value: "table", label: "Daftar", icon: <List className="h-3.5 w-3.5" /> },
+              ]}
+            />
 
             {/* Search Bar */}
-            <div className="relative w-full sm:w-60">
-              <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-subtle)]" />
               <input
                 type="text"
+                aria-label="Cari prospek lead"
                 placeholder="Cari prospek atau kamar..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-full border border-neutral-200/80 bg-neutral-50 py-1.5 pl-9 pr-3 text-xs font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-input !rounded-full !pl-10 !text-sm"
               />
             </div>
           </div>
@@ -1164,8 +1152,114 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                 </button>
               </div>
 
-              {/* Table Container */}
-              <div className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-spatial dark:bg-[#18181B] dark:border-white/10">
+              {/* Mobile Grouped Swipeable Leads List */}
+              <div className="space-y-2 sm:hidden">
+                {filteredLeads.length === 0 ? (
+                  <div className="rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] p-8 text-center text-sm text-[var(--app-ink-muted)]">
+                    Tidak ada data calon penghuni sesuai filter.
+                  </div>
+                ) : (
+                  <div className="app-feed-group app-feed-divider">
+                    {filteredLeads.map((lead) => {
+                      const cleanDigits = lead.phone.replace(/\D/g, "");
+                      return (
+                        <SwipeableRow
+                          key={lead.id}
+                          actions={[
+                            {
+                              id: "edit",
+                              label: "Edit",
+                              icon: <Edit2 className="h-4 w-4" />,
+                              tone: "neutral",
+                              onClick: () => {
+                                setLeadToEdit(lead);
+                                setIsLeadModalOpen(true);
+                              },
+                            },
+                            {
+                              id: "delete",
+                              label: "Hapus",
+                              confirmLabel: "Yakin?",
+                              icon: <Trash2 className="h-4 w-4" />,
+                              tone: "danger",
+                              onClick: () => handleDeleteLead(lead),
+                            },
+                          ]}
+                        >
+                          <article className="p-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <h4 className="text-sm font-black text-[var(--app-ink-strong)] truncate">
+                                    {lead.is_warm ? "🔥 " : ""}{lead.name}
+                                  </h4>
+                                  {renderLeadStatusBadge(lead.status)}
+                                </div>
+                                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                  {renderChannelBadge(lead.channel)}
+                                  {lead.preferred_room_type && (
+                                    <span className="rounded-full bg-[var(--app-surface-subtle)] px-2 py-0.5 text-[10px] font-bold text-[var(--app-ink-muted)]">
+                                      {lead.preferred_room_type}
+                                    </span>
+                                  )}
+                                  {lead.budget_max && (
+                                    <span className="text-[11px] font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                                      {formatRupiah(lead.budget_max)}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            {lead.notes && (
+                              <p className="mt-2 rounded-xl bg-[var(--app-surface-subtle)] px-3 py-2 text-xs text-[var(--app-ink-muted)] line-clamp-2">
+                                {lead.notes}
+                              </p>
+                            )}
+
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                              <a
+                                href={`https://wa.me/${cleanDigits}?text=${encodeURIComponent(
+                                  `Halo Kak ${lead.name}, salam dari tim kost.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-500/15 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+                              >
+                                <Phone className="h-3.5 w-3.5" />
+                                <span>Chat WA</span>
+                              </a>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenScheduleForLead(lead)}
+                                className="h-10 gap-1.5 text-xs font-bold"
+                              >
+                                <Calendar className="h-3.5 w-3.5" />
+                                <span>Survey</span>
+                              </Button>
+                              {lead.status === "won" && (
+                                <Button
+                                  size="sm"
+                                  variant="lime"
+                                  onClick={() => handleOpenConvertForLead(lead)}
+                                  className="h-10 gap-1 text-xs font-black"
+                                >
+                                  <Sparkles className="h-3.5 w-3.5" />
+                                  <span>Jadi Penghuni</span>
+                                </Button>
+                              )}
+                            </div>
+                          </article>
+                        </SwipeableRow>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Table Container */}
+              <div className="hidden sm:block overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] shadow-spatial">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:bg-neutral-800/60 dark:border-white/10">
@@ -1376,7 +1470,80 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
               </h3>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-spatial dark:bg-[#18181B] dark:border-white/10">
+            {/* Mobile Upcoming Surveys Cards */}
+            <div className="space-y-2 sm:hidden">
+              {upcomingSurveys.length === 0 ? (
+                <div className="rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 text-center text-sm text-[var(--app-ink-muted)]">
+                  Tidak ada survey mendatang yang sedang dijadwalkan.
+                </div>
+              ) : (
+                <div className="app-feed-group app-feed-divider">
+                  {upcomingSurveys.map((survey) => {
+                    const cleanDigits = survey.lead_phone ? survey.lead_phone.replace(/\D/g, "") : "";
+                    return (
+                      <article key={survey.id} className="p-4 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-black text-[var(--app-ink-strong)] truncate">
+                              {survey.lead_name || "Calon Penghuni"}
+                            </h4>
+                            <p className="mt-0.5 text-xs font-semibold text-[var(--app-ink-muted)] tabular-nums">
+                              {survey.room_number ? `Kamar ${survey.room_number} · ` : ""}
+                              {formatDateTimeIndo(survey.scheduled_at)}
+                            </p>
+                          </div>
+                          {renderSurveyStatusBadge(survey.status)}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {survey.lead_phone && (
+                            <a
+                              href={`https://wa.me/${cleanDigits}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              <span>WA</span>
+                            </a>
+                          )}
+                          {survey.status === "scheduled" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleUpdateSurveyStatus(survey.id, "confirmed")}
+                              className="h-10 flex-1 bg-emerald-600 text-white text-xs font-bold"
+                            >
+                              <Check className="h-3.5 w-3.5" /> Konfirmasi
+                            </Button>
+                          )}
+                          {survey.status === "confirmed" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleUpdateSurveyStatus(survey.id, "completed")}
+                              className="h-10 flex-1 bg-blue-600 text-white text-xs font-bold"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Selesai
+                            </Button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSurveyToEdit(survey);
+                              setIsSurveyModalOpen(true);
+                            }}
+                            aria-label="Edit jadwal survey"
+                            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--app-border)] bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)]"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="hidden sm:block overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] shadow-spatial">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:bg-neutral-800/60 dark:border-white/10">
@@ -1558,7 +1725,80 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
               </span>
             </h3>
 
-            <div className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-spatial dark:bg-[#18181B] dark:border-white/10">
+            {/* Mobile Upcoming Surveys Cards */}
+            <div className="space-y-2 sm:hidden">
+              {upcomingSurveys.length === 0 ? (
+                <div className="rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 text-center text-sm text-[var(--app-ink-muted)]">
+                  Tidak ada survey mendatang yang sedang dijadwalkan.
+                </div>
+              ) : (
+                <div className="app-feed-group app-feed-divider">
+                  {upcomingSurveys.map((survey) => {
+                    const cleanDigits = survey.lead_phone ? survey.lead_phone.replace(/\D/g, "") : "";
+                    return (
+                      <article key={survey.id} className="p-4 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-black text-[var(--app-ink-strong)] truncate">
+                              {survey.lead_name || "Calon Penghuni"}
+                            </h4>
+                            <p className="mt-0.5 text-xs font-semibold text-[var(--app-ink-muted)] tabular-nums">
+                              {survey.room_number ? `Kamar ${survey.room_number} · ` : ""}
+                              {formatDateTimeIndo(survey.scheduled_at)}
+                            </p>
+                          </div>
+                          {renderSurveyStatusBadge(survey.status)}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {survey.lead_phone && (
+                            <a
+                              href={`https://wa.me/${cleanDigits}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              <span>WA</span>
+                            </a>
+                          )}
+                          {survey.status === "scheduled" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleUpdateSurveyStatus(survey.id, "confirmed")}
+                              className="h-10 flex-1 bg-emerald-600 text-white text-xs font-bold"
+                            >
+                              <Check className="h-3.5 w-3.5" /> Konfirmasi
+                            </Button>
+                          )}
+                          {survey.status === "confirmed" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleUpdateSurveyStatus(survey.id, "completed")}
+                              className="h-10 flex-1 bg-blue-600 text-white text-xs font-bold"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Selesai
+                            </Button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSurveyToEdit(survey);
+                              setIsSurveyModalOpen(true);
+                            }}
+                            aria-label="Edit jadwal survey"
+                            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--app-border)] bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)]"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="hidden sm:block overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] shadow-spatial">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:bg-neutral-800/60 dark:border-white/10">

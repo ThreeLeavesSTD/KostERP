@@ -1,20 +1,23 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { FileSpreadsheet, Search, Download, CheckCircle2, FileText, ArrowDownLeft } from "lucide-react";
+import { Search, Download } from "lucide-react";
 import { Invoice } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
+import { KostStorage } from "@/lib/storage";
 import { formatRupiah, formatDateIndo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { triggerHaptic } from "@/lib/fluid-motion";
 import * as XLSX from "xlsx";
 
 export function OwnerAuditView() {
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>(() =>
+    typeof window !== "undefined" ? KostStorage.getInvoices() : []
+  );
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const loadData = async () => {
-    setIsLoading(true);
     try {
       const data = await KostApiClient.getInvoices();
       setInvoices(data);
@@ -27,6 +30,11 @@ export function OwnerAuditView() {
 
   useEffect(() => {
     loadData();
+    const handleStorageChange = () => {
+      setInvoices(KostStorage.getInvoices());
+    };
+    window.addEventListener("kost_storage_change", handleStorageChange);
+    return () => window.removeEventListener("kost_storage_change", handleStorageChange);
   }, []);
 
   const paidInvoices = invoices.filter((i) => i.status === "paid");
@@ -63,40 +71,48 @@ export function OwnerAuditView() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Audit Arus Kas");
     XLSX.writeFile(wb, `Audit_Arus_Kas_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    triggerHaptic([8, 18, 10]);
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Audit & Arus Kas Masuk
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
+              Audit Arus Kas
             </h2>
-            <span className="rounded-full bg-[#D9FF43] px-2.5 py-0.5 text-xs font-bold text-[#0A0A0A]">
+            <span className="app-count-pill">
               {paidInvoices.length} Terverifikasi
             </span>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
+          <p className="app-page-subtitle mt-1">
             Daftar lengkap transaksi penerimaan sewa yang telah tervalidasi oleh pengelola kost.
           </p>
         </div>
 
-        <Button onClick={handleExportAudit} variant="lime" className="gap-2 shadow-spatial text-xs font-bold">
+        <Button
+          onClick={handleExportAudit}
+          variant="lime"
+          className="w-full sm:w-auto gap-2 shadow-lime-glow text-xs font-black shrink-0"
+        >
           <Download className="h-4 w-4" />
-          <span>Ekspor Buku Kas (Excel)</span>
+          <span>Ekspor Buku Kas (.XLSX)</span>
         </Button>
       </div>
 
-      <div className="rounded-3xl border border-neutral-800 bg-[#0A0A0A] p-5 shadow-spatial text-white">
-        <div className="flex items-center justify-between">
+      {/* Cosmic Obsidian Audit Summary */}
+      <div className="obsidian-card p-5 sm:p-6 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">Total Kas Masuk Terverifikasi</p>
-            <p className="mt-2 text-3xl font-black tracking-tight text-[#D9FF43]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-neutral-400">
+              Total Kas Masuk Terverifikasi
+            </p>
+            <p className="mt-2 text-2xl sm:text-3xl font-black tracking-tight tabular-nums text-[#D9FF43]">
               {formatRupiah(totalCollected)}
             </p>
           </div>
-          <span className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-4 py-1.5 text-xs font-bold tabular-nums text-white backdrop-blur-md">
             {paidInvoices.length} Transaksi Lunas
           </span>
         </div>
@@ -104,21 +120,63 @@ export function OwnerAuditView() {
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-subtle)]" />
         <input
           type="text"
-          placeholder="Cari transaksi berdasarkan invoice, kamar, atau nama penghuni..."
+          aria-label="Cari transaksi audit"
+          placeholder="Cari invoice, nomor kamar, atau penghuni..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-full border border-white/80 bg-white py-3 pl-11 pr-4 text-xs font-medium shadow-spatial focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-[#18181B] dark:border-white/10 dark:text-white"
+          className="app-input !rounded-full !pl-10 !text-sm shadow-spatial"
         />
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-spatial dark:bg-[#18181B] dark:border-white/10">
+      {/* Mobile Grouped Audit Feed */}
+      <div className="space-y-2 sm:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] p-8 text-center text-sm text-[var(--app-ink-muted)]">
+            {isLoading ? "Memuat audit..." : "Tidak ada log arus kas ditemukan."}
+          </div>
+        ) : (
+          <div className="app-feed-group app-feed-divider">
+            {filtered.map((inv) => {
+              const payment = inv.payments?.[0];
+              return (
+                <article key={inv.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-black text-[var(--app-ink-strong)]">
+                        Kamar {inv.room_number} · {inv.tenant_name}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-[var(--app-ink-muted)]">
+                        {inv.invoice_number}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-sm font-black tabular-nums text-emerald-600 dark:text-[#D9FF43]">
+                      +{formatRupiah(inv.total_amount)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--app-ink-muted)]">
+                    <span className="rounded-full bg-[var(--app-surface-subtle)] px-2.5 py-0.5 font-bold text-[var(--app-ink-strong)]">
+                      {payment?.payment_method || "Transfer"}
+                    </span>
+                    <span className="tabular-nums">
+                      {payment ? formatDateIndo(payment.paid_at) : formatDateIndo(inv.created_at)} ·{" "}
+                      {payment?.verified_by || "Admin"}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden sm:block overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] shadow-spatial">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:bg-neutral-800/60 dark:border-white/10">
+            <thead className="border-b border-[var(--app-border-soft)] bg-[var(--app-surface-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--app-ink-muted)]">
               <tr>
                 <th className="px-5 py-4">Waktu & No. Invoice</th>
                 <th className="px-5 py-4">Kamar & Penyewa</th>
@@ -128,10 +186,10 @@ export function OwnerAuditView() {
                 <th className="px-5 py-4 text-right">Nominal Diterima</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100 dark:divide-white/5">
+            <tbody className="divide-y divide-[var(--app-border-soft)]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-neutral-400">
+                  <td colSpan={6} className="py-10 text-center text-[var(--app-ink-muted)]">
                     Tidak ada log arus kas ditemukan.
                   </td>
                 </tr>
@@ -141,44 +199,48 @@ export function OwnerAuditView() {
                   return (
                     <tr
                       key={inv.id}
-                      className="transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40"
+                      className="transition-colors hover:bg-[var(--app-surface-subtle)]"
                     >
                       <td className="px-5 py-4">
-                        <p className="font-mono font-extrabold text-neutral-900 dark:text-white">
+                        <p className="font-mono font-extrabold text-[var(--app-ink-strong)]">
                           {inv.invoice_number}
                         </p>
-                        <p className="text-[10px] font-medium text-neutral-400">
+                        <p className="text-[10px] font-medium text-[var(--app-ink-muted)] tabular-nums">
                           {payment ? formatDateIndo(payment.paid_at) : formatDateIndo(inv.created_at)}
                         </p>
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="font-black text-neutral-900 dark:text-white text-sm">Kamar {inv.room_number}</span>
-                        <p className="font-bold text-neutral-700 dark:text-neutral-300">{inv.tenant_name}</p>
+                        <span className="font-black text-[var(--app-ink-strong)] text-sm">
+                          Kamar {inv.room_number}
+                        </span>
+                        <p className="font-bold text-[var(--app-ink-muted)]">{inv.tenant_name}</p>
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-bold dark:bg-neutral-800 dark:text-neutral-200">
+                        <span className="rounded-full bg-[var(--app-surface-subtle)] px-3 py-1 text-xs font-bold text-[var(--app-ink-strong)]">
                           {payment?.payment_method || "BCA Transfer"}
                         </span>
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="font-medium text-neutral-700 dark:text-neutral-300">
+                        <span className="font-medium text-[var(--app-ink)]">
                           {payment?.verified_by || "Admin Kost"}
                         </span>
                       </td>
 
-                      <td className="px-5 py-4">
-                        <p className="text-neutral-500 font-medium">Pokok: {formatRupiah(inv.subtotal_rent)}</p>
+                      <td className="px-5 py-4 tabular-nums">
+                        <p className="text-[var(--app-ink-muted)] font-medium">
+                          Pokok: {formatRupiah(inv.subtotal_rent)}
+                        </p>
                         {inv.additional_fees > 0 && (
-                          <p className="text-neutral-900 dark:text-[#D9FF43] font-bold text-[11px]">
+                          <p className="text-[var(--app-ink-strong)] dark:text-[#D9FF43] font-bold text-[11px]">
                             + Biaya/Token: {formatRupiah(inv.additional_fees)}
                           </p>
                         )}
                       </td>
 
-                      <td className="px-5 py-4 text-right font-black text-neutral-900 dark:text-[#D9FF43] text-sm">
+                      <td className="px-5 py-4 text-right font-black tabular-nums text-[var(--app-ink-strong)] dark:text-[#D9FF43] text-sm">
                         +{formatRupiah(inv.total_amount)}
                       </td>
                     </tr>

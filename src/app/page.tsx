@@ -26,6 +26,8 @@ import { FinanceWorkspaceProvider } from "@/lib/finance-workspace-context";
 import { useAuth } from "@/lib/auth-context";
 import { hasPermission, getPermissionsForRole, ALL_PERMISSIONS } from "@/lib/permissions";
 import { LoginForm } from "@/components/auth/login-form";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { KostStorage } from "@/lib/storage";
 
 export default function HomePage() {
   const { user, profile, role, isLoading, signOut } = useAuth();
@@ -197,14 +199,25 @@ export default function HomePage() {
     handleNavigateTab("electricity");
   };
 
+  const handlePullRefresh = useCallback(async () => {
+    try {
+      await KostStorage.syncWithSupabase();
+    } catch {
+      /* fallback gracefully to local state */
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("kost_storage_change", { detail: { key: "sync" } }));
+    }
+  }, []);
+
   if (!isAuthenticated) {
     return <LoginForm />;
   }
 
   return (
     <FinanceWorkspaceProvider>
-    <div data-finance-theme={theme} className={`app-shell flex min-h-screen min-w-0 flex-col bg-[#EDEDED] dark:bg-[#0A0A0A] text-neutral-900 dark:text-white transition-colors ${theme === "dark" ? "dark" : ""} ${isFinancePage ? "finance-shell" : ""}`}>
-      {/* Top Floating App Header */}
+    <div data-finance-theme={theme} className={`app-shell flex min-h-screen min-w-0 flex-col bg-[#F6F6F3] dark:bg-[#0A0A0A] text-neutral-900 dark:text-white transition-colors ${theme === "dark" ? "dark" : ""} ${isFinancePage ? "finance-shell" : ""}`}>
+      {/* Top Translucent Sticky Chrome */}
       <Header
         currentRole={currentRole}
         activeTab={activeTab}
@@ -214,8 +227,11 @@ export default function HomePage() {
         onToggleTheme={toggleTheme}
       />
 
+      {/* Mobile Pull-to-Refresh Capsule */}
+      <PullToRefresh onRefresh={handlePullRefresh} disabled={isAiChatOpen} />
+
       {/* Main Container */}
-      <div className="min-w-0 flex-1 px-1 pb-6 sm:px-6">
+      <div className="min-w-0 flex-1 px-2.5 pb-6 sm:px-6">
         {/* Desktop Floating Slim Dock (Fixed in view) */}
         <Sidebar
           currentRole={currentRole}
@@ -224,7 +240,7 @@ export default function HomePage() {
         />
 
         {/* Content Area with left offset for fixed dock */}
-        <main className="app-main min-w-0 rounded-3xl p-3 pb-28 sm:p-5 sm:pb-28 md:pb-6 md:pl-24 lg:p-6 lg:pl-24">
+        <main className="app-main min-w-0 rounded-3xl px-1 pt-3 pb-28 sm:p-5 sm:pb-28 md:pb-8 md:pl-24 lg:p-6 lg:pl-24">
           <div className="mx-auto min-w-0 max-w-7xl">
             {isFinancePage && <FinanceWorkspace page={activeTab as FinanceWorkspacePage} onNavigate={handleNavigateTab} />}
             {activeTab === "owner-dashboard" && (
@@ -275,11 +291,15 @@ export default function HomePage() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Floating 5-Slot Liquid-Glass Dock & Control Center */}
       <MobileNav
         currentRole={currentRole}
         activeTab={activeTab}
         onTabChange={handleNavigateTab}
+        isHidden={isAiChatOpen}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onLogout={handleLogout}
       />
 
       {/* Floating AI Chatbot Pop-up di Pojok Kanan Bawah */}

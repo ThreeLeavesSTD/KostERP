@@ -26,6 +26,9 @@ import { notify } from "@/lib/notify";
 import { RoomModal } from "./room-modal";
 import { RoomComplaintsModal } from "./room-complaints-modal";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CommandPopover } from "@/components/ui/command-popover";
+import { triggerHaptic } from "@/lib/fluid-motion";
 
 interface RoomsViewProps {
   onCreateLeaseForRoom?: (roomId: string) => void;
@@ -186,183 +189,217 @@ export function RoomsView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Header & Action */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Inventaris & Manajemen Kamar
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
+              Inventaris Kamar
             </h2>
-            <span className="rounded-full bg-[#D9FF43] px-2.5 py-0.5 text-xs font-bold text-[#0A0A0A]">
+            <span className="app-count-pill">
               {rooms.length} Unit
             </span>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Pantau ketersediaan kamar, check-in sewa, dan keluhan penghuni tercatat otomatis via WhatsApp CS AI.
+          <p className="app-page-subtitle mt-1">
+            Pantau ketersediaan kamar, check-in sewa, dan keluhan penghuni via WhatsApp CS AI.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          {onNavigateTab && (
-            <Button
-              onClick={() => onNavigateTab("room-types")}
-              variant="outline"
-              className="gap-2 shadow-spatial font-bold text-xs border-neutral-300 dark:border-white/10 text-neutral-800 dark:text-neutral-200 bg-white dark:bg-[#18181B] hover:border-[#D9FF43]"
-            >
-              <Layers className="h-4 w-4 text-[#0A0A0A] dark:text-[#D9FF43]" />
-              <span>Kategori & Showcase</span>
-            </Button>
-          )}
-
+        <div className="flex w-full items-center gap-2 sm:w-auto shrink-0">
           <Button
-            onClick={() => handleOpenRoomComplaints(undefined)}
+            onClick={() => {
+              triggerHaptic(5);
+              handleOpenRoomComplaints(undefined);
+            }}
             variant="outline"
-            className="gap-2 shadow-spatial font-bold text-xs border-emerald-500/30 text-emerald-800 dark:text-emerald-300 bg-white dark:bg-[#18181B]"
+            className="hidden sm:inline-flex gap-2 shadow-spatial font-bold text-xs border-emerald-500/30 text-emerald-800 dark:text-emerald-300 bg-[var(--app-surface)]"
           >
             <Bot className="h-4 w-4 text-emerald-600 dark:text-[#D9FF43]" />
-            <span>Tiket Keluhan WA AI ({activeComplaints.length})</span>
+            <span>Tiket WA AI ({activeComplaints.length})</span>
           </Button>
 
           <Button
             onClick={() => {
+              triggerHaptic(6);
               setRoomToEdit(null);
               setIsModalOpen(true);
             }}
             variant="lime"
-            className="gap-2 font-black text-xs shadow-lime-glow"
+            className="flex-1 sm:flex-none gap-2 font-black text-xs shadow-lime-glow"
           >
             <Plus className="h-4 w-4" />
-            <span>+ Tambah Kamar</span>
+            <span>Tambah Kamar</span>
           </Button>
+
+          {/* Mobile Overflow Command Menu (prevents 3-button crowding on 375px screens) */}
+          <div className="sm:hidden shrink-0">
+            <CommandPopover
+              triggerLabel="Aksi kamar lainnya"
+              items={[
+                {
+                  id: "complaints",
+                  title: `Tiket Keluhan WA AI (${activeComplaints.length})`,
+                  subtitle: "Lihat aduan penghuni dari WhatsApp",
+                  icon: <Bot className="h-4 w-4" />,
+                  tone: activeComplaints.length > 0 ? "accent" : "default",
+                  onSelect: () => handleOpenRoomComplaints(undefined),
+                },
+                ...(onNavigateTab
+                  ? [
+                      {
+                        id: "room-types",
+                        title: "Kategori & Showcase Web",
+                        subtitle: "Atur tarif acuan & foto landing page",
+                        icon: <Layers className="h-4 w-4" />,
+                        dividerBefore: true,
+                        onSelect: () => onNavigateTab("room-types"),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Sub-Navigation Switcher between Units and Showcase Categories */}
+      {/* Gliding Sub-Navigation Switcher between Units and Showcase Categories */}
       {onNavigateTab && (
-        <div className="flex items-center gap-2 p-1 bg-neutral-100 dark:bg-neutral-900 rounded-2xl w-fit border border-neutral-200/80 dark:border-white/5">
-          <button
-            type="button"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black bg-white dark:bg-[#18181B] text-neutral-900 dark:text-white shadow-xs"
-          >
-            <DoorClosed className="h-4 w-4 text-emerald-500" />
-            <span>Unit Kamar ({rooms.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigateTab("room-types")}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
-          >
-            <Layers className="h-4 w-4 text-neutral-500" />
-            <span>Kategori & Showcase Landing Page</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#D9FF43] text-[#0A0A0A] font-black">Sync Web</span>
-          </button>
-        </div>
+        <SegmentedControl
+          ariaLabel="Mode tampilan kamar"
+          shape="rounded"
+          tone="surface"
+          value="rooms"
+          onChange={(val) => {
+            if (val === "room-types") onNavigateTab("room-types");
+          }}
+          className="sm:max-w-md"
+          options={[
+            {
+              value: "rooms",
+              label: "Unit Kamar",
+              badge: rooms.length,
+              icon: <DoorClosed className="h-3.5 w-3.5 text-emerald-500" />,
+            },
+            {
+              value: "room-types",
+              label: "Showcase Web",
+              badge: "Sync",
+              icon: <Layers className="h-3.5 w-3.5" />,
+            },
+          ]}
+        />
       )}
 
-      {/* Summary Capsule Filter Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Summary Capsule Filter Bar (2x2 on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button
           onClick={() => setSelectedStatus(selectedStatus === "available" ? "all" : "available")}
-          className={`flex items-center justify-between rounded-3xl p-4 transition-all duration-200 border ${
+          className={`flex items-center justify-between rounded-[22px] p-4 text-left transition-all duration-200 border active:scale-[0.97] ${
             selectedStatus === "available"
-              ? "bg-[#D9FF43]/20 border-[#D9FF43] shadow-spatial scale-[1.02]"
-              : "bg-white border-white/80 dark:bg-[#18181B] dark:border-white/10 hover:border-neutral-300"
+              ? "bg-[#D9FF43]/20 border-[#D9FF43] shadow-spatial"
+              : "bg-[var(--app-surface)] border-[var(--app-border)]"
           }`}
         >
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Siap Huni</p>
-            <p className="text-2xl font-black text-neutral-900 dark:text-white mt-0.5">{availableCount}</p>
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">Siap Huni</p>
+            <p className="text-xl sm:text-2xl font-black tabular-nums text-[var(--app-ink-strong)] mt-0.5">{availableCount}</p>
           </div>
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#D9FF43] text-[#0A0A0A] font-bold shadow-xs">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#D9FF43] text-[#0A0A0A] font-black tabular-nums shadow-xs">
             {availableCount}
           </span>
         </button>
 
         <button
           onClick={() => setSelectedStatus(selectedStatus === "occupied" ? "all" : "occupied")}
-          className={`flex items-center justify-between rounded-3xl p-4 transition-all duration-200 border ${
+          className={`flex items-center justify-between rounded-[22px] p-4 text-left transition-all duration-200 border active:scale-[0.97] ${
             selectedStatus === "occupied"
-              ? "bg-[#0A0A0A] text-white border-neutral-900 shadow-spatial scale-[1.02] dark:bg-white dark:text-[#0A0A0A]"
-              : "bg-white border-white/80 dark:bg-[#18181B] dark:border-white/10 hover:border-neutral-300"
+              ? "bg-[#0A0A0A] text-white border-neutral-900 shadow-spatial dark:bg-white dark:text-[#0A0A0A]"
+              : "bg-[var(--app-surface)] border-[var(--app-border)]"
           }`}
         >
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Terisi (Aktif)</p>
-            <p className="text-2xl font-black mt-0.5">{occupiedCount}</p>
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-neutral-400 truncate">Terisi</p>
+            <p className="text-xl sm:text-2xl font-black tabular-nums mt-0.5">{occupiedCount}</p>
           </div>
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0A0A0A] text-white font-bold shadow-xs dark:bg-neutral-800 dark:text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#0A0A0A] text-white font-black tabular-nums shadow-xs dark:bg-neutral-800 dark:text-white">
             {occupiedCount}
           </span>
         </button>
 
         <button
           onClick={() => setSelectedStatus(selectedStatus === "maintenance" ? "all" : "maintenance")}
-          className={`flex items-center justify-between rounded-3xl p-4 transition-all duration-200 border ${
+          className={`flex items-center justify-between rounded-[22px] p-4 text-left transition-all duration-200 border active:scale-[0.97] ${
             selectedStatus === "maintenance"
-              ? "bg-amber-500/20 border-amber-500 shadow-spatial scale-[1.02]"
-              : "bg-white border-white/80 dark:bg-[#18181B] dark:border-white/10 hover:border-neutral-300"
+              ? "bg-amber-500/20 border-amber-500 shadow-spatial"
+              : "bg-[var(--app-surface)] border-[var(--app-border)]"
           }`}
         >
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Perbaikan</p>
-            <p className="text-2xl font-black text-amber-800 dark:text-amber-300 mt-0.5">{maintenanceCount}</p>
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">Perbaikan</p>
+            <p className="text-xl sm:text-2xl font-black tabular-nums text-amber-700 dark:text-amber-300 mt-0.5">{maintenanceCount}</p>
           </div>
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500 text-white font-bold shadow-xs">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-amber-500 text-white font-black tabular-nums shadow-xs">
             {maintenanceCount}
           </span>
         </button>
 
         <button
           onClick={() => setSelectedStatus(selectedStatus === "with_complaints" ? "all" : "with_complaints")}
-          className={`flex items-center justify-between rounded-3xl p-4 transition-all duration-200 border ${
+          className={`flex items-center justify-between rounded-[22px] p-4 text-left transition-all duration-200 border active:scale-[0.97] ${
             selectedStatus === "with_complaints"
-              ? "bg-rose-500/20 border-rose-500 shadow-spatial scale-[1.02]"
-              : "bg-white border-white/80 dark:bg-[#18181B] dark:border-white/10 hover:border-neutral-300"
+              ? "bg-rose-500/20 border-rose-500 shadow-spatial"
+              : "bg-[var(--app-surface)] border-[var(--app-border)]"
           }`}
         >
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                Keluhan WA AI
+              <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-rose-600 dark:text-rose-400 truncate">
+                Keluhan AI
               </p>
               {activeComplaints.length > 0 && (
-                <span className="h-2 w-2 rounded-full bg-rose-600 animate-ping" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-rose-600 animate-ping" />
               )}
             </div>
-            <p className="text-2xl font-black text-rose-700 dark:text-rose-400 mt-0.5">
-              {activeComplaints.length} Tiket
+            <p className="text-xl sm:text-2xl font-black tabular-nums text-rose-700 dark:text-rose-400 mt-0.5">
+              {activeComplaints.length}
             </p>
           </div>
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-600 text-white font-bold shadow-xs">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-rose-600 text-white font-bold shadow-xs">
             <MessageSquare className="h-5 w-5" />
           </span>
         </button>
       </div>
 
       {/* Search, Floor & Category Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-3xl bg-white p-3.5 shadow-spatial border border-white/80 dark:bg-[#18181B] dark:border-white/10">
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+      <div className="app-surface-card flex flex-col gap-3 p-3.5">
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           {/* Search */}
           <div className="relative flex-1 w-full">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-subtle)]" />
             <input
               type="text"
-              placeholder="Cari nomor kamar, kategori, atau nama penghuni..."
+              aria-label="Cari unit kamar"
+              placeholder="Cari nomor kamar, kategori, atau penghuni..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-full border border-neutral-200/80 bg-neutral-50 py-2.5 pl-10 pr-4 text-xs font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input !rounded-full !pl-10 !text-sm"
             />
           </div>
 
           {/* Floor Filter Capsule */}
-          <div className="flex w-full max-w-full items-center gap-1.5 overflow-x-auto rounded-full bg-neutral-100 p-1 dark:bg-neutral-800 sm:w-auto">
+          <div className="flex w-full max-w-full items-center gap-1.5 overflow-x-auto rounded-full bg-[var(--app-surface-subtle)] p-1 border border-[var(--app-border)] hide-scrollbar sm:w-auto">
             <button
-              onClick={() => setSelectedFloor("all")}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+              type="button"
+              data-compact-target="true"
+              onClick={() => {
+                triggerHaptic(5);
+                setSelectedFloor("all");
+              }}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                 selectedFloor === "all"
-                  ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
+                  ? "bg-[#D9FF43] text-[#0A0A0A] shadow-xs"
+                  : "text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
               }`}
             >
               Semua Lt
@@ -370,11 +407,16 @@ export function RoomsView({
             {floors.map((fl) => (
               <button
                 key={fl}
-                onClick={() => setSelectedFloor(fl)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                type="button"
+                data-compact-target="true"
+                onClick={() => {
+                  triggerHaptic(5);
+                  setSelectedFloor(fl);
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 tabular-nums ${
                   selectedFloor === fl
-                    ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                    : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
+                    ? "bg-[#D9FF43] text-[#0A0A0A] shadow-xs"
+                    : "text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
                 }`}
               >
                 Lt {fl}
@@ -385,19 +427,24 @@ export function RoomsView({
 
         {/* Category Filter Pills (Menyesuaikan dengan menu Kategori) */}
         {roomTypes.length > 0 && (
-          <div className="flex items-center gap-1.5 pt-2.5 border-t border-neutral-100 dark:border-white/5 overflow-x-auto hide-scrollbar">
-            <span className="text-[10px] font-black uppercase tracking-wider text-neutral-400 pl-1 shrink-0 flex items-center gap-1">
+          <div className="flex items-center gap-1.5 pt-2.5 border-t border-[var(--app-border-soft)] overflow-x-auto hide-scrollbar">
+            <span className="text-[10px] font-black uppercase tracking-[0.06em] text-[var(--app-ink-subtle)] pl-1 shrink-0 flex items-center gap-1">
               <Layers className="h-3 w-3" /> Kategori:
             </span>
             <button
-              onClick={() => setSelectedCategory("all")}
-              className={`rounded-full px-3 py-1 text-xs font-bold transition-all shrink-0 ${
+              type="button"
+              data-compact-target="true"
+              onClick={() => {
+                triggerHaptic(5);
+                setSelectedCategory("all");
+              }}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all shrink-0 active:scale-95 ${
                 selectedCategory === "all"
-                  ? "bg-[#0A0A0A] text-[#D9FF43] shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                  : "bg-neutral-100 text-neutral-600 hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-400"
+                  ? "bg-[#0A0A0A] text-[#D9FF43] shadow-xs dark:bg-[#D9FF43] dark:text-[#0A0A0A]"
+                  : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
               }`}
             >
-              Semua Kategori ({rooms.length})
+              Semua ({rooms.length})
             </button>
             {roomTypes.map((rt) => {
               const countInType = rooms.filter(
@@ -406,19 +453,24 @@ export function RoomsView({
               return (
                 <button
                   key={rt.id}
-                  onClick={() => setSelectedCategory(selectedCategory === rt.id ? "all" : rt.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+                  type="button"
+                  data-compact-target="true"
+                  onClick={() => {
+                    triggerHaptic(5);
+                    setSelectedCategory(selectedCategory === rt.id ? "all" : rt.id);
+                  }}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 active:scale-95 ${
                     selectedCategory === rt.id
-                      ? "bg-[#0A0A0A] text-[#D9FF43] shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                      : "bg-neutral-100 text-neutral-600 hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-400"
+                      ? "bg-[#0A0A0A] text-[#D9FF43] shadow-xs dark:bg-[#D9FF43] dark:text-[#0A0A0A]"
+                      : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
                   }`}
                 >
                   <span>{rt.name}</span>
                   <span
-                    className={`text-[10px] rounded-full px-1.5 py-0.2 ${
+                    className={`text-[10px] rounded-full px-1.5 py-0.5 tabular-nums leading-none ${
                       selectedCategory === rt.id
-                        ? "bg-neutral-800 text-[#D9FF43] dark:bg-neutral-200 dark:text-[#0A0A0A]"
-                        : "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300"
+                        ? "bg-white/15 text-[#D9FF43] dark:bg-[#0A0A0A]/15 dark:text-[#0A0A0A]"
+                        : "bg-black/5 text-[var(--app-ink-muted)] dark:bg-white/10"
                     }`}
                   >
                     {countInType}
@@ -431,14 +483,14 @@ export function RoomsView({
       </div>
 
       {/* Rooms Bento Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredRooms.length === 0 ? (
-          <div className="col-span-full rounded-3xl border border-dashed border-neutral-300 p-12 text-center bg-white/50 dark:bg-neutral-900/50">
-            <DoorClosed className="mx-auto h-12 w-12 text-neutral-400" />
-            <h3 className="mt-2 text-sm font-bold text-neutral-900 dark:text-white">
+          <div className="col-span-full rounded-[22px] border border-dashed border-[var(--app-border)] p-12 text-center bg-[var(--app-surface)]">
+            <DoorClosed className="mx-auto h-12 w-12 text-[var(--app-ink-subtle)]" />
+            <h3 className="mt-2 text-sm font-bold text-[var(--app-ink-strong)]">
               Tidak ada kamar ditemukan
             </h3>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-[var(--app-ink-muted)]">
               Sesuaikan kata kunci pencarian atau filter status kamar.
             </p>
           </div>
@@ -457,37 +509,37 @@ export function RoomsView({
             return (
               <div
                 key={room.id}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/80 bg-white p-5 shadow-spatial transition-all duration-300 hover:shadow-spatial-lg hover:border-neutral-300 dark:bg-[#18181B] dark:border-white/10"
+                className="app-surface-card group relative flex flex-col justify-between overflow-hidden p-5 hover:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-border))]"
               >
                 {/* Card Top: Room Number, Category Badge & Status Capsule */}
                 <div>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xl font-black tracking-tight tabular-nums text-[var(--app-ink-strong)]">
                           Kamar {room.room_number}
                         </span>
-                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--app-surface-subtle)] px-2 py-0.5 text-[10px] font-bold tabular-nums text-[var(--app-ink-muted)]">
                           Lt {room.floor}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D9FF43]/20 text-[#254600] dark:bg-neutral-800 dark:text-[#D9FF43] border border-[#D9FF43]/40 dark:border-white/10">
-                          <Layers className="h-3 w-3" />
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#D9FF43]/25 text-[#254600] dark:bg-white/10 dark:text-[#D9FF43] border border-[#D9FF43]/40 dark:border-white/10">
+                          <Layers className="h-3 w-3 shrink-0" />
                           {displayCategoryName}
                         </span>
                         {matchedCategory?.room_size && (
-                          <span className="text-[10px] font-semibold text-neutral-400">
-                            • {matchedCategory.room_size}
+                          <span className="text-[10px] font-semibold text-[var(--app-ink-muted)] whitespace-nowrap">
+                            · {matchedCategory.room_size}
                           </span>
                         )}
                       </div>
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold ${
+                      className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                         isAvailable
-                          ? "bg-[#D9FF43]/30 text-[#254600] dark:text-[#D9FF43]"
+                          ? "bg-[#D9FF43] text-[#0A0A0A]"
                           : isOccupied
                           ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                           : "bg-amber-500/20 text-amber-800 dark:text-amber-300"
@@ -495,7 +547,7 @@ export function RoomsView({
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
-                          isAvailable ? "bg-[#254600] dark:bg-[#D9FF43]" : isOccupied ? "bg-white dark:bg-[#0A0A0A]" : "bg-amber-500"
+                          isAvailable ? "bg-[#0A0A0A]" : isOccupied ? "bg-[#D9FF43] dark:bg-[#0A0A0A]" : "bg-amber-500"
                         }`}
                       />
                       {isAvailable ? "Siap Huni" : isOccupied ? "Terisi" : "Perbaikan"}
@@ -503,11 +555,11 @@ export function RoomsView({
                   </div>
 
                   {/* Price */}
-                  <div className="mt-3.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Tarif Sewa</p>
-                    <p className="text-lg font-black text-neutral-900 dark:text-white">
+                  <div className="mt-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)]">Tarif Sewa</p>
+                    <p className="text-lg font-black tabular-nums tracking-tight text-[var(--app-ink-strong)]">
                       {formatRupiah(displayPrice)}
-                      <span className="text-xs font-normal text-neutral-400"> / bulan</span>
+                      <span className="text-xs font-medium text-[var(--app-ink-muted)]"> / bulan</span>
                     </p>
                   </div>
 
@@ -613,22 +665,27 @@ export function RoomsView({
                 </div>
 
                 {/* Bottom Actions */}
-                <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-3.5 dark:border-white/10">
-                  <div className="flex items-center gap-1">
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--app-border-soft)] pt-3.5">
+                  <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => {
+                        triggerHaptic(5);
                         setRoomToEdit(room);
                         setIsModalOpen(true);
                       }}
                       title="Edit Kamar"
-                      className="rounded-full p-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 transition-colors"
+                      aria-label={`Edit Kamar ${room.room_number}`}
+                      className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--app-border)] bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)] transition-all active:scale-90"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteRoom(room)}
                       title="Hapus Kamar"
-                      className="rounded-full p-2 text-neutral-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 transition-colors"
+                      aria-label={`Hapus Kamar ${room.room_number}`}
+                      className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-all active:scale-90"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -639,8 +696,11 @@ export function RoomsView({
                     <Button
                       size="sm"
                       variant="default"
-                      onClick={() => onCreateLeaseForRoom && onCreateLeaseForRoom(room.id)}
-                      className="h-8 gap-1.5 text-xs font-bold"
+                      onClick={() => {
+                        triggerHaptic(6);
+                        onCreateLeaseForRoom && onCreateLeaseForRoom(room.id);
+                      }}
+                      className="h-10 sm:h-8 gap-1.5 px-4 text-xs font-bold shrink-0"
                     >
                       <UserPlus className="h-3.5 w-3.5" />
                       <span>Check-in ↗</span>
@@ -649,8 +709,11 @@ export function RoomsView({
                     <Button
                       size="sm"
                       variant="lime"
-                      onClick={() => onOpenElectricityForRoom && onOpenElectricityForRoom(room.id)}
-                      className="h-8 gap-1.5 text-xs font-bold"
+                      onClick={() => {
+                        triggerHaptic(6);
+                        onOpenElectricityForRoom && onOpenElectricityForRoom(room.id);
+                      }}
+                      className="h-10 sm:h-8 gap-1.5 px-4 text-xs font-bold shrink-0"
                     >
                       <Zap className="h-3.5 w-3.5" />
                       <span>Token PLN</span>
@@ -659,8 +722,11 @@ export function RoomsView({
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handleQuickStatusChange(room, "available")}
-                      className="h-8 text-xs font-bold"
+                      onClick={() => {
+                        triggerHaptic(6);
+                        handleQuickStatusChange(room, "available");
+                      }}
+                      className="h-10 sm:h-8 px-4 text-xs font-bold shrink-0"
                     >
                       Siap Huni
                     </Button>

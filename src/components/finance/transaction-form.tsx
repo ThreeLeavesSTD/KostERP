@@ -8,6 +8,7 @@ import { localDate, walletCategoryLabel, type FinanceData, type FinanceEntry } f
 import { formatRupiahInput, parseRupiahInput } from "@/lib/utils";
 import { EXPENSE_CATEGORIES } from "@/types/finance";
 import { notify } from "@/lib/notify";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { inputClass, primaryButton, secondaryButton } from "./finance-ui";
 
 const INCOME_CATEGORIES = ["Pendapatan Lainnya", "Sewa Kamar", "Penjualan Token Listrik", "Layanan Tambahan"];
@@ -51,7 +52,30 @@ export function TransactionForm({ data, propertyId, recordedBy, entry, initialTy
   return <Modal isOpen onClose={() => !busy && onClose()} title={entry ? "Edit Transaksi" : "Catat Transaksi"} description="Catat uang yang sudah diterima atau dibayarkan.">
     <form onSubmit={save} className="space-y-4 text-white">
       <fieldset disabled={busy} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Jenis transaksi">{(["income", "expense"] as const).map(value => <button key={value} type="button" aria-pressed={type === value} disabled={!!originalExpense || (value === "income" && !allowIncome)} onClick={() => { setType(value); setCategory(value === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]); }} className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-2 py-3 text-xs font-semibold disabled:opacity-50 sm:text-sm ${type === value ? "border-[#D9FF43] bg-[#D9FF43]/10 text-[#D9FF43]" : "border-white/10 text-neutral-400"}`}>{value === "income" ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}{value === "income" ? "Uang Masuk" : "Uang Keluar"}</button>)}</div>
+        <SegmentedControl
+          ariaLabel="Jenis transaksi"
+          shape="rounded"
+          fullWidth
+          value={type}
+          onChange={(value) => {
+            setType(value);
+            setCategory(value === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]);
+          }}
+          options={[
+            {
+              value: "income",
+              label: "Uang Masuk",
+              icon: <ArrowDownLeft size={15} />,
+              disabled: !!originalExpense || !allowIncome,
+            },
+            {
+              value: "expense",
+              label: "Uang Keluar",
+              icon: <ArrowUpRight size={15} />,
+              disabled: !!originalExpense,
+            },
+          ]}
+        />
         <p className="text-xs leading-relaxed text-neutral-400">{type === "income" ? "Pendapatan yang sudah masuk ke rekening atau kas, seperti layanan tambahan dan penerimaan lainnya." : "Biaya yang sudah dibayar, seperti WiFi, listrik, gaji, dan perawatan."}</p>
         {type === "income" && <div className="rounded-xl border border-[#D9FF43]/15 bg-[#D9FF43]/5 p-3 text-xs leading-relaxed text-neutral-300">Sudah ada invoice sewa? Verifikasi pembayarannya di <button type="button" className="font-semibold text-[#D9FF43] underline" onClick={() => { onClose(); onNavigate("billing"); }}>Tagihan</button>; uang masuk akan tercatat otomatis. Saldo awal, deposit titipan, pinjaman, dan transfer antar rekening bukan pendapatan.</div>}
         <label className="block text-xs text-neutral-400">Keterangan transaksi<input autoFocus required maxLength={160} placeholder={type === "income" ? "Contoh: Pembayaran laundry penghuni" : "Contoh: Tagihan WiFi Oktober"} value={title} onChange={e => setTitle(e.target.value)} className={`${inputClass} mt-1.5`} /></label>

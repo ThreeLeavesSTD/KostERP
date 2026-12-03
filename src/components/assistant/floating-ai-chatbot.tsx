@@ -29,6 +29,7 @@ import { notify } from "@/lib/notify";
 import { sendChatbotMessageToN8n } from "@/lib/n8n/webhook-client";
 import { AdaptiveMessageContent } from "@/components/assistant/adaptive-card";
 import { AiIcon } from "@/components/ui/ai-icon";
+import { triggerHaptic, useSwipeDownSheet } from "@/lib/fluid-motion";
 
 interface Message {
   id: string;
@@ -91,6 +92,10 @@ export function FloatingAIChatbot({
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const headerGrabRef = useRef<HTMLDivElement>(null);
+
+  useSwipeDownSheet(sheetRef, headerGrabRef, isOpen, onClose);
 
   // Persist messages to localStorage whenever they change
   useEffect(() => {
@@ -320,97 +325,122 @@ export function FloatingAIChatbot({
         </div>
       )}
 
-      {/* 2. FLOATING CHAT POP-UP WINDOW (When Opened) */}
+      {/* 2. FLOATING CHAT POP-UP / MOBILE BOTTOM SHEET (When Opened) */}
       {isOpen && (
-        <div
-          className={`fixed z-50 transition-all duration-300 ease-out flex flex-col bg-[#0B0C0E]/95 backdrop-blur-[24px] border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.65)] overflow-hidden ${
-            isExpanded
-              ? "inset-x-2.5 bottom-3 top-auto h-[calc(100dvh-24px)] rounded-[22px] md:inset-auto md:bottom-7 md:right-7 md:w-[680px] md:h-[calc(100dvh-80px)] md:max-h-[780px] md:rounded-[24px]"
-              : "inset-x-2.5 bottom-3 top-auto h-[calc(100dvh-24px)] rounded-[22px] md:inset-auto md:bottom-7 md:right-7 md:w-[420px] md:h-[590px] md:max-h-[82dvh] md:rounded-[24px]"
-          }`}
-          style={{ animation: "popupSpringIn 0.35s var(--spring-smooth)" }}
-        >
-          {/* Top Laser Sweep Beam */}
-          <div className="popup-laser-beam shrink-0" />
+        <>
+          {/* Mobile backdrop scrim */}
+          <div
+            aria-hidden="true"
+            onClick={() => {
+              triggerHaptic(5);
+              onClose();
+            }}
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden animate-in fade-in duration-200"
+          />
+          <div
+            ref={sheetRef}
+            data-no-ptr="true"
+            className={`fixed z-50 transition-all duration-300 ease-out flex flex-col bg-[#0B0C0E]/96 backdrop-blur-[28px] border border-white/10 border-b-0 md:border-b shadow-[0_24px_64px_rgba(0,0,0,0.68)] overflow-hidden ${
+              isExpanded
+                ? "inset-x-0 bottom-0 top-auto h-[92dvh] rounded-t-[28px] rounded-b-none md:inset-auto md:bottom-7 md:right-7 md:w-[680px] md:h-[calc(100dvh-80px)] md:max-h-[780px] md:rounded-[28px]"
+                : "inset-x-0 bottom-0 top-auto h-[88dvh] rounded-t-[28px] rounded-b-none md:inset-auto md:bottom-7 md:right-7 md:w-[420px] md:h-[590px] md:max-h-[82dvh] md:rounded-[28px]"
+            }`}
+            style={{ animation: "popupSpringIn 0.34s var(--app-spring-sheet)" }}
+          >
+            {/* Top Laser Sweep Beam */}
+            <div className="popup-laser-beam shrink-0" />
 
-          {/* Header Bar */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#12131A]/80 shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-[#171821] text-[#D9FF43] border border-white/10">
-                <AiIcon size={18} />
-                <span
-                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0B0C0E] ${
-                    connectionStatus === "connected"
-                      ? "bg-emerald-400"
-                      : connectionStatus === "checking" || connectionStatus === "warning"
-                      ? "bg-amber-400 animate-spin"
-                      : connectionStatus === "standby"
-                      ? "bg-neutral-500"
-                      : "bg-rose-500"
-                  }`}
-                />
-              </div>
+            {/* Mobile Swipe-Down Grabber + Header Bar */}
+            <div ref={headerGrabRef} className="app-sheet-grabber-zone border-b border-white/10 bg-[#12131A]/85 shrink-0">
+              <div className="mx-auto mt-2.5 h-1 w-[38px] rounded-full bg-white/25 md:hidden" aria-hidden="true" />
+              <div className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-[#171821] text-[#D9FF43] border border-white/10">
+                    <AiIcon size={18} />
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0B0C0E] ${
+                        connectionStatus === "connected"
+                          ? "bg-emerald-400"
+                          : connectionStatus === "checking" || connectionStatus === "warning"
+                          ? "bg-amber-400 animate-spin"
+                          : connectionStatus === "standby"
+                          ? "bg-neutral-500"
+                          : "bg-rose-500"
+                      }`}
+                    />
+                  </div>
 
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-black text-white leading-none">
-                    Kost AI Concierge
-                  </h3>
-                  <span className="rounded-md bg-[#D9FF43] px-1.5 py-0.5 text-[9px] font-black text-[#0A0A0A] leading-tight">
-                    PRO
-                  </span>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-xs font-black text-white leading-none">
+                        Kost AI Concierge
+                      </h3>
+                      <span className="rounded-full bg-[#D9FF43] px-1.5 py-0.5 text-[9px] font-black text-[#0A0A0A] leading-tight">
+                        PRO
+                      </span>
+                    </div>
+                    <p className="text-[10px] font-semibold text-neutral-400 mt-0.5">
+                      {connectionStatus === "connected"
+                        ? "Online • n8n Spatial Agent"
+                        : connectionStatus === "checking"
+                        ? "Memeriksa Koneksi..."
+                        : connectionStatus === "standby"
+                        ? "Belum terhubung"
+                        : connectionStatus === "warning"
+                        ? "n8n memberi peringatan"
+                        : "Koneksi Terputus"}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-[10px] font-semibold text-neutral-400 mt-0.5">
-                  {connectionStatus === "connected"
-                    ? "Online • n8n Spatial Agent"
-                    : connectionStatus === "checking"
-                    ? "Memeriksa Koneksi..."
-                    : connectionStatus === "standby"
-                    ? "Belum terhubung"
-                    : connectionStatus === "warning"
-                    ? "n8n memberi peringatan"
-                    : "Koneksi Terputus"}
-                </p>
+
+                {/* Header Control Action Buttons */}
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleTestWebhook}
+                    disabled={isTestingWebhook}
+                    title="Ping Test Koneksi Webhook"
+                    aria-label="Uji koneksi webhook AI"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-white/10 transition-colors active:scale-90"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${isTestingWebhook ? "animate-spin text-[#D9FF43]" : ""}`} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleClearHistory}
+                    title="Hapus Riwayat Chat"
+                    aria-label="Hapus riwayat chat"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 hover:text-rose-400 hover:bg-rose-950/40 transition-colors active:scale-90"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsExpanded(!isExpanded)}
+                    title={isExpanded ? "Kecilkan Tampilan" : "Perbesar Tampilan"}
+                    aria-label={isExpanded ? "Kecilkan tampilan chat" : "Perbesar tampilan chat"}
+                    className="hidden h-9 w-9 items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-white/10 transition-colors md:inline-flex active:scale-90"
+                  >
+                    {isExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(5);
+                      onClose();
+                    }}
+                    aria-label="Tutup chatbot"
+                    title="Tutup / Minimalkan Pop-up"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-neutral-200 hover:text-white hover:bg-white/20 transition-colors active:scale-90"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
-
-            {/* Header Control Action Buttons */}
-            <div className="flex items-center gap-1">
-              <button
-                onClick={handleTestWebhook}
-                disabled={isTestingWebhook}
-                title="Ping Test Koneksi Webhook"
-                className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${isTestingWebhook ? "animate-spin text-[#D9FF43]" : ""}`} />
-              </button>
-
-              <button
-                onClick={handleClearHistory}
-                title="Hapus Riwayat Chat"
-                className="p-1.5 rounded-xl text-neutral-400 hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                onClick={() => setIsExpanded(!isExpanded)}
-                title={isExpanded ? "Kecilkan Tampilan" : "Perbesar Tampilan"}
-                className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors hidden md:inline-flex"
-              >
-                {isExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-              </button>
-
-              <button
-                onClick={onClose}
-                aria-label="Tutup chatbot"
-                title="Tutup / Minimalkan Pop-up"
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
 
           {/* Messages Scroll Area */}
           <div className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3.5 hide-scrollbar">
@@ -540,13 +570,14 @@ export function FloatingAIChatbot({
           </div>
 
           {/* Input Form */}
-          <div className="p-3 border-t border-white/10 bg-[#12131A]/90 shrink-0">
+          <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/10 bg-[#12131A]/90 shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                triggerHaptic(6);
                 handleUserSubmit(inputPrompt);
               }}
-              className="flex items-center rounded-full border border-white/10 bg-[#171821] p-1 pl-3.5 focus-within:border-[#D9FF43] focus-within:ring-2 focus-within:ring-[#D9FF43]/20 shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all gap-1.5"
+              className="flex items-center rounded-full border border-white/10 bg-[#171821] p-1 pl-4 focus-within:border-[#D9FF43] focus-within:ring-2 focus-within:ring-[#D9FF43]/20 shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all gap-1.5"
             >
               <input
                 ref={inputRef}
@@ -554,19 +585,20 @@ export function FloatingAIChatbot({
                 placeholder="Tanyakan kamar, tagihan, token, dll..."
                 value={inputPrompt}
                 onChange={(e) => setInputPrompt(e.target.value)}
-                className="flex-1 bg-transparent text-xs text-white placeholder:text-neutral-500 outline-none font-medium"
+                className="flex-1 bg-transparent text-base md:text-xs text-white placeholder:text-neutral-500 !border-0 !shadow-none !ring-0 outline-none font-medium"
               />
 
               <Button
                 type="submit"
                 disabled={!inputPrompt.trim() && isTyping}
-                className="h-8 w-8 rounded-full bg-[#D9FF43] hover:bg-[#c8f032] text-[#0A0A0A] p-0 flex items-center justify-center shrink-0 shadow-lime-glow font-black cursor-pointer border-none"
+                className="h-10 w-10 md:h-8 md:w-8 rounded-full bg-[#D9FF43] hover:bg-[#c8f032] text-[#0A0A0A] p-0 flex items-center justify-center shrink-0 shadow-lime-glow font-black cursor-pointer border-none"
               >
                 <Send className="h-3.5 w-3.5" />
               </Button>
             </form>
           </div>
         </div>
+        </>
       )}
     </>
   );

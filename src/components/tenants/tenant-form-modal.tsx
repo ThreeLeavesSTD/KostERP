@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Tenant } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
 import { normalizePhoneNumber } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function TenantFormModal({
   tenantToEdit,
   onSuccess,
 }: TenantFormModalProps) {
+  const formId = useId();
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [idCardNumber, setIdCardNumber] = useState("");
@@ -110,110 +112,120 @@ export function TenantFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={tenantToEdit ? `Edit Data Penghuni: ${tenantToEdit.full_name}` : "Daftarkan Penghuni Baru"}
-      description="Pencatatan data identitas KTP, nomor WhatsApp format E.164, dan kontak darurat."
+      title={tenantToEdit ? `Edit Penghuni: ${tenantToEdit.full_name}` : "Daftarkan Penghuni Baru"}
+      description="Identitas KTP, nomor WhatsApp format E.164, dan kontak darurat."
       maxWidth="xl"
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose} className="shrink-0 font-bold">
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="lime"
+            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+          >
+            {tenantToEdit ? "Simpan Perubahan" : "Daftarkan Penghuni"}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Basic Info */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Nama Lengkap <span className="text-rose-500">*</span>
-            </label>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-name`}>Nama Lengkap *</label>
             <input
+              id={`${formId}-name`}
               type="text"
               required
               placeholder="Contoh: Siti Nurhaliza"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Nomor WhatsApp Aktif <span className="text-rose-500">*</span>
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-phone`}>Nomor WhatsApp Aktif *</label>
             <input
-              type="text"
+              id={`${formId}-phone`}
+              type="tel"
+              inputMode="tel"
               required
               placeholder="Contoh: 081234567890"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input tabular-nums"
             />
-            <p className="mt-1 text-[10px] font-medium text-neutral-400">
-              Otomatis dinormalisasi ke format E.164 (+62...) untuk n8n
+            <p className="text-[11px] font-medium text-[var(--app-ink-muted)]">
+              Otomatis dinormalisasi ke format E.164 (+62...) untuk notifikasi WA
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Nomor KTP / NIK (Opsional)
-            </label>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-nik`}>Nomor KTP / NIK (Opsional)</label>
             <input
+              id={`${formId}-nik`}
               type="text"
+              inputMode="numeric"
               maxLength={16}
               placeholder="16 Digit NIK"
               value={idCardNumber}
               onChange={(e) => setIdCardNumber(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input tabular-nums"
             />
           </div>
 
           {/* Upload Foto KTP */}
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Dokumen Foto KTP
-            </label>
-            <div className="mt-1 flex items-center gap-2">
+          <div className="app-field">
+            <span className="app-label">Dokumen Foto KTP</span>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleSimulateUploadKTP}
-                className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-2.5 text-xs font-bold text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 transition-colors"
+                className="flex min-h-[44px] sm:min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[13px] border border-dashed border-[var(--app-border)] bg-[var(--app-surface-subtle)] px-3.5 py-2.5 text-xs font-bold text-[var(--app-ink-strong)] transition-colors active:scale-[0.98] hover:bg-[var(--app-surface)]"
               >
-                <UploadCloud className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
+                <UploadCloud className="h-4 w-4 text-[var(--app-ink)]" />
                 <span>{idCardUrl ? "Ganti Foto KTP" : "Upload File Foto KTP"}</span>
               </button>
               {idCardUrl && (
-                <span className="flex items-center gap-1 text-xs font-bold text-neutral-900 dark:text-[#D9FF43]">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>Terunggah</span>
-                </span>
+                <Badge variant="success" className="gap-1 text-[10px]">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Terunggah
+                </Badge>
               )}
             </div>
           </div>
         </div>
 
         {/* Emergency Contact */}
-        <div className="rounded-2xl border border-neutral-100 bg-neutral-50/80 p-4 dark:bg-neutral-800/40 dark:border-white/10">
-          <p className="text-xs font-bold text-neutral-900 dark:text-white">
-            Kontak Darurat (Keluarga/Wali)
+        <div className="space-y-3 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3.5">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--app-ink-strong)]">
+            Kontak Darurat (Keluarga / Wali)
           </p>
-          <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
-                Nama Kontak
-              </label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="app-field">
+              <label htmlFor={`${formId}-em-name`}>Nama Kontak</label>
               <input
+                id={`${formId}-em-name`}
                 type="text"
                 placeholder="Contoh: Ahmad Fauzi"
                 value={emergencyName}
                 onChange={(e) => setEmergencyName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-neutral-200 bg-white p-2.5 text-xs font-medium dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none"
+                className="app-input bg-[var(--app-surface)]"
               />
             </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
-                Hubungan / Relasi
-              </label>
+            <div className="app-field">
+              <label htmlFor={`${formId}-em-rel`}>Hubungan / Relasi</label>
               <select
+                id={`${formId}-em-rel`}
                 value={emergencyRelation}
                 onChange={(e) => setEmergencyRelation(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-neutral-200 bg-white p-2.5 text-xs font-medium dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none"
+                className="app-select bg-[var(--app-surface)]"
               >
                 <option value="Orang Tua">Orang Tua</option>
                 <option value="Suami / Istri">Suami / Istri</option>
@@ -221,28 +233,19 @@ export function TenantFormModal({
                 <option value="Wali / Teman">Wali / Teman</option>
               </select>
             </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
-                Nomor HP Darurat
-              </label>
+            <div className="app-field">
+              <label htmlFor={`${formId}-em-phone`}>Nomor HP Darurat</label>
               <input
-                type="text"
+                id={`${formId}-em-phone`}
+                type="tel"
+                inputMode="tel"
                 placeholder="0812..."
                 value={emergencyPhone}
                 onChange={(e) => setEmergencyPhone(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-neutral-200 bg-white p-2.5 text-xs font-medium dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none"
+                className="app-input bg-[var(--app-surface)] tabular-nums"
               />
             </div>
           </div>
-        </div>
-
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-4 dark:border-white/10">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Batal
-          </Button>
-          <Button type="submit" variant="default">
-            {tenantToEdit ? "Simpan Perubahan" : "Daftarkan Penghuni"}
-          </Button>
         </div>
       </form>
     </Modal>

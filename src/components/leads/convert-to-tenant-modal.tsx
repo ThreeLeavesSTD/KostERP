@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Lead, Room } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
 import { KostStorage } from "@/lib/storage";
@@ -10,7 +11,6 @@ import { notify } from "@/lib/notify";
 import { formatRupiah } from "@/lib/utils";
 import {
   DoorClosed,
-  User,
   Calendar,
   DollarSign,
   ShieldCheck,
@@ -31,6 +31,7 @@ export function ConvertToTenantModal({
   lead,
   onSuccess,
 }: ConvertToTenantModalProps) {
+  const formId = useId();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [selectedRoomId, setSelectedRoomId] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -167,36 +168,59 @@ export function ConvertToTenantModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Konversi Menjadi Penghuni Kost"
+      title="Konversi Menjadi Penghuni"
       maxWidth="lg"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="shrink-0 font-bold"
+          >
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="lime"
+            disabled={isSubmitting || !selectedRoomId}
+            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-lime-glow"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            <span>{isSubmitting ? "Menyimpan..." : "Konfirmasi Jadi Penghuni"}</span>
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Banner Info Calon Penghuni */}
-        <div className="flex items-center gap-3 rounded-2xl bg-emerald-50/70 p-3.5 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900/50">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white font-black text-sm shadow-xs">
+        <div className="flex items-center gap-3 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#0A0A0A] text-[#D9FF43] font-black text-sm">
             <Sparkles className="h-5 w-5" />
           </div>
-          <div>
-            <h4 className="text-xs font-black text-emerald-900 dark:text-emerald-300">
+          <div className="min-w-0">
+            <h4 className="truncate text-xs font-black text-[var(--app-ink-strong)]">
               {lead.name}
             </h4>
-            <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">
-              WhatsApp: {lead.phone} • Minat: {lead.preferred_room_type || "Bebas"}
+            <p className="mt-0.5 truncate text-[11px] font-medium text-[var(--app-ink-muted)] tabular-nums">
+              WhatsApp: {lead.phone} · Minat: {lead.preferred_room_type || "Bebas"}
             </p>
           </div>
         </div>
 
         {/* Pilih Kamar */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1.5 flex items-center gap-1.5">
-            <DoorClosed className="h-3.5 w-3.5 text-neutral-400" />
-            <span>Pilih Kamar Tersedia</span>
-            <span className="text-rose-500">*</span>
+        <div className="app-field">
+          <label htmlFor={`${formId}-room`} className="flex items-center gap-1.5">
+            <DoorClosed className="h-3 w-3" />
+            <span>Pilih Kamar Tersedia *</span>
           </label>
           <select
+            id={`${formId}-room`}
             value={selectedRoomId}
             onChange={(e) => handleRoomChange(e.target.value)}
-            className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-900 focus:bg-white focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+            className="app-select"
             required
           >
             <option value="" disabled>
@@ -204,151 +228,120 @@ export function ConvertToTenantModal({
             </option>
             {rooms.map((r) => (
               <option key={r.id} value={r.id} disabled={r.status !== "available"}>
-                Kamar {r.room_number} ({r.room_type} Lt.{r.floor}) -{" "}
+                Kamar {r.room_number} ({r.room_type} Lt.{r.floor}) ·{" "}
                 {formatRupiah(r.base_price)}{" "}
-                {r.status === "available" ? "• [TERSEDIA]" : "• [SUDAH TERISI]"}
+                {r.status === "available" ? "· Tersedia" : "· Terisi"}
               </option>
             ))}
           </select>
           {availableRooms.length === 0 && (
-            <p className="text-[11px] text-rose-500 font-semibold mt-1">
-              Perhatian: Seluruh kamar saat ini berstatus terisi.
+            <p className="text-[11px] font-semibold text-rose-500">
+              Seluruh kamar saat ini berstatus terisi.
             </p>
           )}
         </div>
 
         {/* Tanggal Mulai & Durasi */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1 flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-neutral-400" />
-              <span>Tanggal Masuk</span>
-            </label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-900 focus:bg-white focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
-              required
-            />
-          </div>
+        <div className="app-field">
+          <label htmlFor={`${formId}-start`} className="flex items-center gap-1.5">
+            <Calendar className="h-3 w-3" />
+            <span>Tanggal Masuk</span>
+          </label>
+          <input
+            id={`${formId}-start`}
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="app-input tabular-nums"
+            required
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1 flex items-center gap-1.5">
-              <span>Durasi Sewa Awal</span>
-            </label>
-            <select
-              value={durationMonths}
-              onChange={(e) => setDurationMonths(Number(e.target.value))}
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-900 focus:bg-white focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
-            >
-              <option value={1}>1 Bulan</option>
-              <option value={3}>3 Bulan</option>
-              <option value={6}>6 Bulan</option>
-              <option value={12}>12 Bulan (1 Tahun)</option>
-            </select>
-          </div>
+        <div className="app-field">
+          <span className="app-label">Durasi Sewa Awal</span>
+          <SegmentedControl<string>
+            ariaLabel="Durasi Sewa Awal"
+            shape="rounded"
+            fullWidth
+            value={String(durationMonths)}
+            onChange={(val) => setDurationMonths(Number(val))}
+            options={[
+              { value: "1", label: "1 Bln" },
+              { value: "3", label: "3 Bln" },
+              { value: "6", label: "6 Bln" },
+              { value: "12", label: "12 Bln" },
+            ]}
+          />
         </div>
 
         {/* Harga Sewa & Deposit */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1 flex items-center gap-1.5">
-              <DollarSign className="h-3.5 w-3.5 text-neutral-400" />
-              <span>Tarif Sewa/Bulan</span>
-              <span className="text-rose-500">*</span>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-rent`} className="flex items-center gap-1.5">
+              <DollarSign className="h-3 w-3" />
+              <span>Tarif Sewa / Bulan *</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
                 Rp
               </span>
               <input
+                id={`${formId}-rent`}
                 type="text"
-                value={
-                  rentAmount
-                    ? parseInt(rentAmount, 10).toLocaleString("id-ID")
-                    : ""
-                }
+                inputMode="numeric"
+                value={rentAmount ? parseInt(rentAmount, 10).toLocaleString("id-ID") : ""}
                 onChange={(e) => handleNumericInput(e.target.value, setRentAmount)}
                 placeholder="1.800.000"
-                className="w-full rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-bold text-neutral-900 focus:bg-white focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-input pl-10 tabular-nums"
                 required
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1 flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-neutral-400" />
+          <div className="app-field">
+            <label htmlFor={`${formId}-deposit`} className="flex items-center gap-1.5">
+              <ShieldCheck className="h-3 w-3" />
               <span>Uang Jaminan (Deposit)</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
                 Rp
               </span>
               <input
+                id={`${formId}-deposit`}
                 type="text"
-                value={
-                  depositAmount
-                    ? parseInt(depositAmount, 10).toLocaleString("id-ID")
-                    : ""
-                }
-                onChange={(e) =>
-                  handleNumericInput(e.target.value, setDepositAmount)
-                }
+                inputMode="numeric"
+                value={depositAmount ? parseInt(depositAmount, 10).toLocaleString("id-ID") : ""}
+                onChange={(e) => handleNumericInput(e.target.value, setDepositAmount)}
                 placeholder="500.000"
-                className="w-full rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-bold text-neutral-900 focus:bg-white focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-input pl-10 tabular-nums"
               />
             </div>
           </div>
         </div>
 
         {/* Ringkasan Akun */}
-        <div className="rounded-xl bg-neutral-50 p-3 border border-neutral-100 dark:bg-neutral-800/60 dark:border-white/5 space-y-1">
-          <div className="flex justify-between text-xs">
-            <span className="text-neutral-500 font-medium">Calon Penghuni</span>
-            <span className="font-bold text-neutral-800 dark:text-neutral-200">
-              {lead.name}
-            </span>
+        <div className="space-y-1.5 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3.5 text-xs">
+          <div className="flex justify-between">
+            <span className="font-medium text-[var(--app-ink-muted)]">Calon Penghuni</span>
+            <span className="font-bold text-[var(--app-ink-strong)]">{lead.name}</span>
           </div>
-          <div className="flex justify-between text-xs">
-            <span className="text-neutral-500 font-medium">Kamar Dituju</span>
-            <span className="font-bold text-neutral-800 dark:text-neutral-200">
+          <div className="flex justify-between">
+            <span className="font-medium text-[var(--app-ink-muted)]">Kamar Dituju</span>
+            <span className="font-bold text-[var(--app-ink-strong)]">
               {selectedRoom ? `Kamar ${selectedRoom.room_number}` : "-"}
             </span>
           </div>
-          <div className="flex justify-between text-xs pt-1 border-t border-neutral-200 dark:border-neutral-700">
-            <span className="text-neutral-900 dark:text-white font-extrabold">
+          <div className="flex items-center justify-between border-t border-[var(--app-border-soft)] pt-2">
+            <span className="font-extrabold text-[var(--app-ink-strong)]">
               Total Pembayaran Pertama
             </span>
-            <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
+            <span className="text-base font-black tabular-nums text-emerald-700 dark:text-[#D9FF43]">
               {formatRupiah(
-                (parseInt(rentAmount, 10) || 0) +
-                  (parseInt(depositAmount, 10) || 0)
+                (parseInt(rentAmount, 10) || 0) + (parseInt(depositAmount, 10) || 0)
               )}
             </span>
           </div>
-        </div>
-
-        {/* Buttons */}
-        <div className="flex items-center justify-end gap-2 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="text-xs font-bold rounded-xl"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting || !selectedRoomId}
-            className="gap-1.5 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-spatial"
-          >
-            <CheckCircle2 className="h-4 w-4" />
-            <span>{isSubmitting ? "Menyimpan..." : "Konfirmasi Jadi Penghuni"}</span>
-          </Button>
         </div>
       </form>
     </Modal>

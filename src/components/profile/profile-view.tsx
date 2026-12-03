@@ -165,17 +165,17 @@ export function ProfileView({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-              Profil Pengguna & Keamanan
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="app-page-title">
+              Profil & Keamanan
             </h2>
             <Badge variant="lime">
               {currentRole === "owner" ? "Owner Properti" : currentRole === "admin" ? "Admin Operasional" : "Staff"}
             </Badge>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
+          <p className="app-page-subtitle mt-1">
             Kelola data identitas, preferensi akun, dan pengaturan kredensial keamanan sistem ERP.
           </p>
         </div>
@@ -185,10 +185,10 @@ export function ProfileView({
             variant="lime"
             size="sm"
             onClick={() => onNavigateTab && onNavigateTab("staff-management")}
-            className="gap-2 font-black text-xs shadow-lime-glow"
+            className="w-full sm:w-auto gap-2 font-black text-xs shadow-lime-glow shrink-0"
           >
             <Users className="h-4 w-4" />
-            <span>Kelola ID & Password Karyawan ↗</span>
+            <span>Kelola Staf & Role ↗</span>
           </Button>
         )}
       </div>

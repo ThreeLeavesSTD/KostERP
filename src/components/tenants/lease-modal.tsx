@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Room, Tenant } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiah, formatRupiahInput, parseRupiahInput } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 
 interface LeaseModalProps {
@@ -23,6 +24,7 @@ export function LeaseModal({
   preselectedTenantId,
   onSuccess,
 }: LeaseModalProps) {
+  const formId = useId();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [tenants, setTenants] = useState<Tenant[]>([]);
 
@@ -123,41 +125,54 @@ export function LeaseModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Check-in & Pembuatan Kontrak Sewa"
-      description="Mapping Penghuni ke Kamar, atur tanggal siklus tagihan, dan generate invoice pertama otomatis."
+      title="Check-in & Kontrak Sewa"
+      description="Mapping penghuni ke kamar, atur siklus tagihan, dan terbitkan invoice awal."
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose} className="shrink-0 font-bold">
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="lime"
+            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+          >
+            Simpan & Terbitkan Kontrak
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Room Selection */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-            Pilih Unit Kamar <span className="text-rose-500">*</span>
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-room`}>Pilih Unit Kamar *</label>
           <select
+            id={`${formId}-room`}
             required
             value={selectedRoomId}
             onChange={(e) => handleRoomChange(e.target.value)}
-            className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+            className="app-select"
           >
             {rooms
               .filter((r) => r.status === "available" || r.id === preselectedRoomId)
               .map((r) => (
                 <option key={r.id} value={r.id}>
-                  Kamar {r.room_number} (Lt {r.floor} - {r.room_type}) - {formatRupiah(r.base_price)}/bln
+                  Kamar {r.room_number} · Lt {r.floor} ({r.room_type}) · {formatRupiah(r.base_price)}/bln
                 </option>
               ))}
           </select>
         </div>
 
         {/* Tenant Selection */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-            Pilih Penghuni (Tenant) <span className="text-rose-500">*</span>
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-tenant`}>Pilih Penghuni (Tenant) *</label>
           <select
+            id={`${formId}-tenant`}
             required
             value={selectedTenantId}
             onChange={(e) => setSelectedTenantId(e.target.value)}
-            className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+            className="app-select"
           >
             {tenants.map((t) => (
               <option key={t.id} value={t.id}>
@@ -167,102 +182,103 @@ export function LeaseModal({
           </select>
         </div>
 
-        {/* Lease Dates */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Tanggal Mulai Sewa
-            </label>
+        {/* Lease Dates & Duration */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-start`}>Tanggal Mulai Sewa</label>
             <input
+              id={`${formId}-start`}
               type="date"
               required
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input tabular-nums"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Durasi Sewa
-            </label>
-            <select
-              value={durationMonths}
-              onChange={(e) => setDurationMonths(Number(e.target.value))}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
-            >
-              <option value={1}>1 Bulan</option>
-              <option value={3}>3 Bulan</option>
-              <option value={6}>6 Bulan</option>
-              <option value={12}>12 Bulan (1 Tahun)</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Billing cycle & Pricing */}
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Tgl Penagihan
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-cycle`}>Tanggal Penagihan Bulanan</label>
             <input
+              id={`${formId}-cycle`}
               type="number"
+              inputMode="numeric"
               min={1}
               max={31}
               value={billingCycleDay}
-              onChange={(e) => setBillingCycleDay(Number(e.target.value))}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              onChange={(e) => setBillingCycleDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
+              className="app-input tabular-nums"
             />
-            <p className="mt-1 text-[10px] font-medium text-neutral-400">Tiap tgl {billingCycleDay}</p>
+            <p className="text-[11px] font-medium text-[var(--app-ink-muted)]">
+              Ditagih otomatis setiap tanggal {billingCycleDay}
+            </p>
+          </div>
+        </div>
+
+        <div className="app-field">
+          <span className="app-label">Durasi Sewa</span>
+          <SegmentedControl<string>
+            ariaLabel="Durasi Sewa"
+            shape="rounded"
+            fullWidth
+            value={String(durationMonths)}
+            onChange={(val) => setDurationMonths(Number(val))}
+            options={[
+              { value: "1", label: "1 Bln" },
+              { value: "3", label: "3 Bln" },
+              { value: "6", label: "6 Bln" },
+              { value: "12", label: "12 Bln" },
+            ]}
+          />
+        </div>
+
+        {/* Pricing */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-rent`}>Tarif Sewa Bulanan (Rp)</label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                Rp
+              </span>
+              <input
+                id={`${formId}-rent`}
+                type="text"
+                inputMode="numeric"
+                value={formatRupiahInput(rentAmount)}
+                onChange={(e) => setRentAmount(parseRupiahInput(e.target.value))}
+                className="app-input pl-10 tabular-nums"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Tarif Sewa (Rp)
-            </label>
-            <input
-              type="number"
-              step={50000}
-              value={rentAmount}
-              onChange={(e) => setRentAmount(Number(e.target.value))}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              Deposit Jaminan
-            </label>
-            <input
-              type="number"
-              step={50000}
-              value={depositAmount}
-              onChange={(e) => setDepositAmount(Number(e.target.value))}
-              className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
-            />
+          <div className="app-field">
+            <label htmlFor={`${formId}-deposit`}>Deposit Jaminan (Rp)</label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                Rp
+              </span>
+              <input
+                id={`${formId}-deposit`}
+                type="text"
+                inputMode="numeric"
+                value={formatRupiahInput(depositAmount)}
+                onChange={(e) => setDepositAmount(parseRupiahInput(e.target.value))}
+                className="app-input pl-10 tabular-nums"
+              />
+            </div>
           </div>
         </div>
 
         {/* Summary Info Box */}
-        <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50 p-4 text-xs dark:bg-neutral-800/60 dark:border-white/10">
-          <p className="font-bold text-neutral-900 dark:text-white">Rincian Invoice Pertama:</p>
-          <p className="mt-1 text-neutral-600 dark:text-neutral-300">
-            Total tagihan awal:{" "}
-            <strong className="text-neutral-900 dark:text-white font-extrabold">
-              {formatRupiah(Number(rentAmount) + Number(depositAmount))}
-            </strong>{" "}
-            (Sewa Rp {Number(rentAmount).toLocaleString("id-ID")} + Deposit Rp{" "}
-            {Number(depositAmount).toLocaleString("id-ID")})
+        <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-4 text-xs">
+          <p className="font-extrabold uppercase tracking-wider text-[11px] text-[var(--app-ink-muted)]">
+            Rincian Invoice Pertama
           </p>
-        </div>
-
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-4 dark:border-white/10">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Batal
-          </Button>
-          <Button type="submit" variant="default">
-            Simpan & Terbitkan Kontrak
-          </Button>
+          <p className="mt-1.5 text-lg font-black tabular-nums text-[var(--app-ink-strong)]">
+            {formatRupiah(Number(rentAmount) + Number(depositAmount))}
+          </p>
+          <p className="mt-0.5 text-[11px] font-medium tabular-nums text-[var(--app-ink-muted)]">
+            Sewa {formatRupiah(Number(rentAmount))} + Deposit {formatRupiah(Number(depositAmount))}
+          </p>
         </div>
       </form>
     </Modal>

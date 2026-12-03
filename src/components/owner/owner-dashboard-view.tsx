@@ -39,6 +39,8 @@ import { formatRupiah, formatDateIndo } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CommandPopover } from "@/components/ui/command-popover";
 import * as XLSX from "xlsx";
 import {
   AreaChart,
@@ -187,35 +189,70 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
+            <h2 className="app-display-title text-xl font-black text-neutral-900 dark:text-white sm:text-2xl">
               Executive Dashboard & Financial Analytics
             </h2>
             <Badge variant="lime">Live Tracking</Badge>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
+          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-1">
             Pantau uang masuk, uang keluar, tagihan, dan okupansi penghuni dari satu dashboard.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <FinancePropertyPicker className="w-full sm:w-auto" />
-          {financeTab && <Button onClick={() => onNavigateTab?.(financeTab)} variant="lime" className="gap-2 text-xs font-bold"><Wallet className="h-4 w-4" />Buka Keuangan</Button>}
-          <Button
-            onClick={handleExportExcel}
-            variant="outline"
-            className="gap-2 shadow-spatial font-bold text-xs"
-          >
-            <Download className="h-4 w-4" />
-            <span>Ekspor .XLSX</span>
-          </Button>
-          <Button
-            onClick={() => onNavigateTab && onNavigateTab("billing")}
-            variant="default"
-            className="gap-2 shadow-spatial font-bold text-xs"
-          >
-            <Wallet className="h-4 w-4 text-[#D9FF43]" />
-            <span>Kelola Tagihan</span>
-          </Button>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            {financeTab && (
+              <Button
+                onClick={() => onNavigateTab?.(financeTab)}
+                variant="lime"
+                className="flex-1 sm:flex-none gap-2 text-xs font-bold shadow-lime-glow"
+              >
+                <Wallet className="h-4 w-4" />
+                <span>Buka Keuangan</span>
+              </Button>
+            )}
+            <Button
+              onClick={handleExportExcel}
+              variant="outline"
+              className="hidden sm:inline-flex gap-2 shadow-spatial font-bold text-xs"
+            >
+              <Download className="h-4 w-4" />
+              <span>Ekspor .XLSX</span>
+            </Button>
+            <Button
+              onClick={() => onNavigateTab && onNavigateTab("billing")}
+              variant="default"
+              className="hidden sm:inline-flex gap-2 shadow-spatial font-bold text-xs"
+            >
+              <Wallet className="h-4 w-4 text-[#D9FF43]" />
+              <span>Kelola Tagihan</span>
+            </Button>
+
+            {/* Mobile Anchored Overflow Command Menu (•••) */}
+            <div className="sm:hidden">
+              <CommandPopover
+                triggerLabel="Aksi dashboard lainnya"
+                items={[
+                  {
+                    id: "billing",
+                    title: "Kelola Tagihan",
+                    subtitle: "Verifikasi pembayaran & kirim WA",
+                    icon: <Wallet className="h-4 w-4" />,
+                    tone: "accent",
+                    onSelect: () => onNavigateTab && onNavigateTab("billing"),
+                  },
+                  {
+                    id: "export",
+                    title: "Ekspor Laporan .XLSX",
+                    subtitle: "Unduh rekap tagihan, listrik & kamar",
+                    icon: <Download className="h-4 w-4" />,
+                    onSelect: handleExportExcel,
+                  },
+                ]}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -430,39 +467,18 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
             </p>
           </div>
 
-          {/* Timeframe Selector Capsule */}
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-neutral-100 p-1 dark:bg-neutral-800 shrink-0">
-            <button
-              onClick={() => setCashflowTimeframe("6m")}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                cashflowTimeframe === "6m"
-                  ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-              }`}
-            >
-              6 Bulan
-            </button>
-            <button
-              onClick={() => setCashflowTimeframe("1y")}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                cashflowTimeframe === "1y"
-                  ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-              }`}
-            >
-              1 Tahun
-            </button>
-            <button
-              onClick={() => setCashflowTimeframe("30d")}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                cashflowTimeframe === "30d"
-                  ? "bg-[#0A0A0A] text-white shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-              }`}
-            >
-              30 Hari
-            </button>
-          </div>
+          {/* Timeframe Gliding Segmented Control (mobile-apps-nobee) */}
+          <SegmentedControl
+            ariaLabel="Rentang waktu diagram arus kas"
+            value={cashflowTimeframe}
+            onChange={(val) => setCashflowTimeframe(val)}
+            className="shrink-0 sm:w-[270px]"
+            options={[
+              { value: "6m", label: "6 Bulan" },
+              { value: "1y", label: "1 Tahun" },
+              { value: "30d", label: "30 Hari" },
+            ]}
+          />
         </div>
 
         {/* Metric Ticker Summary Strip */}
@@ -729,38 +745,26 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
 
         {/* Right 7 Cols: Tren Historis Okupansi & Distribusi Tipe Unit */}
         <div className="lg:col-span-7 rounded-3xl border border-white/80 bg-white p-6 shadow-spatial dark:bg-[#18181B] dark:border-white/10 flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-4 dark:border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--app-border-soft)] pb-4">
             <div>
-              <h3 className="text-sm font-black tracking-tight text-neutral-900 dark:text-white">
+              <h3 className="text-sm font-black tracking-tight text-[var(--app-ink-strong)]">
                 Tren Okupansi & Analisis Tipe Kamar
               </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-[var(--app-ink-muted)]">
                 Histori okupansi 6 bulan dan daya serap per tipe unit
               </p>
             </div>
 
-            <div className="flex items-center gap-1 rounded-full bg-neutral-100 p-1 dark:bg-neutral-800">
-              <button
-                onClick={() => setTenantMetricView("occupancy")}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition-all ${
-                  tenantMetricView === "occupancy"
-                    ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                    : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-                }`}
-              >
-                Tren Garis
-              </button>
-              <button
-                onClick={() => setTenantMetricView("types")}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition-all ${
-                  tenantMetricView === "types"
-                    ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                    : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400"
-                }`}
-              >
-                Tipe Unit
-              </button>
-            </div>
+            <SegmentedControl
+              ariaLabel="Mode analitik okupansi"
+              value={tenantMetricView}
+              onChange={(val) => setTenantMetricView(val)}
+              className="sm:w-[210px] shrink-0"
+              options={[
+                { value: "occupancy", label: "Tren Garis" },
+                { value: "types", label: "Tipe Unit" },
+              ]}
+            />
           </div>
 
           {tenantMetricView === "occupancy" ? (

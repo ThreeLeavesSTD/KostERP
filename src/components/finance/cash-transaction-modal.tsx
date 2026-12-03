@@ -1,20 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import {
-  TrendingDown,
-  TrendingUp,
-  Receipt,
-  Calendar,
-  Wallet,
-  Tag,
   Plus,
   Check,
   X,
-  CreditCard,
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CashTransaction, TransactionType, FinanceWallet, FinanceCategory } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
 import { formatRupiah } from "@/lib/utils";
@@ -35,6 +29,7 @@ export function CashTransactionModal({
   onSuccess,
   currentRole = "Owner",
 }: CashTransactionModalProps) {
+  const formId = useId();
   const [type, setType] = useState<TransactionType>("expense");
   const [categoryName, setCategoryName] = useState("");
   const [selectedWalletId, setSelectedWalletId] = useState("");
@@ -261,60 +256,58 @@ export function CashTransactionModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        transactionToEdit
-          ? "Edit Transaksi Kas Operasional"
-          : "Catat Arus Kas Baru"
-      }
+      title={transactionToEdit ? "Edit Transaksi Kas" : "Catat Arus Kas Baru"}
       maxWidth="md"
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose} className="shrink-0 font-bold">
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant={type === "expense" ? "destructive" : "lime"}
+            className="flex-1 sm:flex-initial font-black"
+          >
+            {transactionToEdit
+              ? "Simpan Perubahan"
+              : type === "expense"
+              ? "Simpan Pengeluaran"
+              : "Simpan Pemasukan"}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-3.5">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Type Switcher (Expense / Income) */}
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">
-            Jenis Arus Kas
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleTypeChange("expense")}
-              className={`flex items-center justify-center gap-2 rounded-2xl py-2.5 px-4 text-xs font-black transition-all ${
-                type === "expense"
-                  ? "bg-rose-600 text-white shadow-spatial scale-[1.01]"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
-              }`}
-            >
-              <TrendingDown className="h-4 w-4" />
-              <span>💸 Pengeluaran (Expense)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleTypeChange("income")}
-              className={`flex items-center justify-center gap-2 rounded-2xl py-2.5 px-4 text-xs font-black transition-all ${
-                type === "income"
-                  ? "bg-[#0A0A0A] text-[#D9FF43] shadow-spatial scale-[1.01] dark:bg-white dark:text-[#0A0A0A]"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
-              }`}
-            >
-              <TrendingUp className="h-4 w-4" />
-              <span>💰 Pemasukan (Income)</span>
-            </button>
-          </div>
+        <div className="app-field">
+          <span className="app-label">Jenis Arus Kas</span>
+          <SegmentedControl<TransactionType>
+            ariaLabel="Jenis Arus Kas"
+            shape="rounded"
+            fullWidth
+            value={type}
+            onChange={(next) => void handleTypeChange(next)}
+            options={[
+              { value: "expense", label: "Pengeluaran" },
+              { value: "income", label: "Pemasukan" },
+            ]}
+          />
         </div>
 
-        {/* Row 1: Kategori & Dompet/Rekening (Compact Dropdown Columns) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Row 1: Kategori & Dompet/Rekening */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {/* Column 1: Kategori Dropdown */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500">
+          <div className="app-field">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={`${formId}-cat`}>
                 Kategori {type === "expense" ? "Pengeluaran" : "Pemasukan"}
               </label>
               <button
                 type="button"
+                data-compact-target="true"
                 onClick={() => setShowAddCategoryInput(!showAddCategoryInput)}
-                className="text-[11px] font-bold text-neutral-900 hover:underline dark:text-[#D9FF43] flex items-center gap-0.5"
+                className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[var(--app-ink-strong)] hover:underline dark:text-[#D9FF43]"
               >
                 <Plus className="h-3 w-3" />
                 <span>Kategori Baru</span>
@@ -322,39 +315,42 @@ export function CashTransactionModal({
             </div>
 
             {showAddCategoryInput ? (
-              <div className="flex items-center gap-1.5 animate-in fade-in duration-200">
+              <div className="flex items-center gap-1.5">
                 <input
                   type="text"
                   placeholder="Nama kategori baru..."
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  className="w-full rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                  className="app-input flex-1"
                   autoFocus
                 />
                 <Button
                   type="button"
                   size="sm"
                   variant="lime"
+                  data-compact-target="true"
                   onClick={handleCreateNewCategory}
-                  className="h-8 px-2.5 text-xs font-black shrink-0"
+                  className="h-10 px-3 shrink-0"
                 >
-                  <Check className="h-3.5 w-3.5" />
+                  <Check className="h-4 w-4" />
                 </Button>
                 <Button
                   type="button"
                   size="sm"
                   variant="ghost"
+                  data-compact-target="true"
                   onClick={() => setShowAddCategoryInput(false)}
-                  className="h-8 px-2 text-xs shrink-0"
+                  className="h-10 px-2.5 shrink-0"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
             ) : (
               <select
+                id={`${formId}-cat`}
                 value={categoryName}
                 onChange={(e) => setCategoryName(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2.5 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-select"
               >
                 {categoriesList.map((cat) => (
                   <option key={cat.id} value={cat.name}>
@@ -366,15 +362,14 @@ export function CashTransactionModal({
           </div>
 
           {/* Column 2: Dompet / Akun Kas Dropdown */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Dompet / Akun Kas
-              </label>
+          <div className="app-field">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={`${formId}-wallet`}>Dompet / Akun Kas</label>
               <button
                 type="button"
+                data-compact-target="true"
                 onClick={() => setShowAddWalletInput(!showAddWalletInput)}
-                className="text-[11px] font-bold text-neutral-900 hover:underline dark:text-[#D9FF43] flex items-center gap-0.5"
+                className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[var(--app-ink-strong)] hover:underline dark:text-[#D9FF43]"
               >
                 <Plus className="h-3 w-3" />
                 <span>Dompet Baru</span>
@@ -382,20 +377,20 @@ export function CashTransactionModal({
             </div>
 
             {showAddWalletInput ? (
-              <div className="space-y-1.5 p-2 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 animate-in fade-in duration-200">
+              <div className="space-y-2 rounded-[14px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-2.5">
                 <input
                   type="text"
                   placeholder="Nama Dompet (cth: Kas Petty, Mandiri)"
                   value={newWalletName}
                   onChange={(e) => setNewWalletName(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-bold focus:outline-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="app-input bg-[var(--app-surface)]"
                   autoFocus
                 />
                 <div className="flex items-center gap-1.5">
                   <select
                     value={newWalletType}
                     onChange={(e) => setNewWalletType(e.target.value as any)}
-                    className="rounded-xl border border-neutral-200 bg-white px-2 py-1 text-[11px] font-bold dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                    className="app-select flex-1 bg-[var(--app-surface)]"
                   >
                     <option value="cash">Tunai (Cash)</option>
                     <option value="bank">Bank</option>
@@ -406,7 +401,7 @@ export function CashTransactionModal({
                     size="sm"
                     variant="lime"
                     onClick={handleCreateNewWallet}
-                    className="h-7 px-2.5 text-[11px] font-black shrink-0"
+                    className="shrink-0 font-black"
                   >
                     Simpan
                   </Button>
@@ -415,7 +410,7 @@ export function CashTransactionModal({
                     size="sm"
                     variant="ghost"
                     onClick={() => setShowAddWalletInput(false)}
-                    className="h-7 px-1.5 text-[11px] shrink-0"
+                    className="shrink-0"
                   >
                     Batal
                   </Button>
@@ -423,9 +418,10 @@ export function CashTransactionModal({
               </div>
             ) : (
               <select
+                id={`${formId}-wallet`}
                 value={selectedWalletId}
                 onChange={(e) => setSelectedWalletId(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2.5 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-select"
               >
                 {walletsList.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -438,12 +434,11 @@ export function CashTransactionModal({
         </div>
 
         {/* Row 2: Keterangan & Nominal */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">
-              Keterangan Transaksi *
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-title`}>Keterangan Transaksi *</label>
             <input
+              id={`${formId}-title`}
               type="text"
               required
               placeholder={
@@ -453,93 +448,62 @@ export function CashTransactionModal({
               }
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2.5 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input"
             />
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Nominal (Rp) *
-              </label>
+          <div className="app-field">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={`${formId}-amount`}>Nominal (Rp) *</label>
               {amount > 0 && (
                 <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                  Kelipatan 1.000
+                  {formatRupiah(amount)}
                 </span>
               )}
             </div>
             <div className="relative flex items-center">
-              <span className="pointer-events-none absolute left-3.5 text-xs font-black text-neutral-400">
+              <span className="pointer-events-none absolute left-3.5 text-xs font-extrabold text-[var(--app-ink-muted)]">
                 Rp
               </span>
               <input
+                id={`${formId}-amount`}
                 type="text"
                 inputMode="numeric"
                 required
                 placeholder="0"
                 value={amount === 0 ? "" : amount.toLocaleString("id-ID")}
                 onChange={handleAmountChange}
-                className="w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 pl-10 pr-3.5 py-2.5 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                className="app-input pl-10 tabular-nums"
               />
             </div>
-            <p className="text-[10px] font-mono font-bold text-neutral-400 mt-1">
-              Format: {formatRupiah(amount)}
-            </p>
           </div>
         </div>
 
         {/* Row 3: Tanggal & Catatan */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">
-              Tanggal Transaksi
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-date`}>Tanggal Transaksi</label>
             <input
+              id={`${formId}-date`}
               type="date"
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2.5 text-xs font-bold text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input tabular-nums"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">
-              Catatan / No. Bukti Nota (Opsional)
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-notes`}>Catatan / No. Nota (Opsional)</label>
             <input
+              id={`${formId}-notes`}
               type="text"
               placeholder="Contoh: No Nota #1290, toko Berkah"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2.5 text-xs font-medium text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="app-input"
             />
           </div>
-        </div>
-
-        {/* Form Actions */}
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-3 dark:border-white/10">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="text-xs font-bold"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant={type === "expense" ? "destructive" : "lime"}
-            size="sm"
-            className="font-black text-xs shadow-xs"
-          >
-            {transactionToEdit
-              ? "Simpan Perubahan"
-              : type === "expense"
-              ? "Simpan Pengeluaran"
-              : "Simpan Pemasukan"}
-          </Button>
         </div>
       </form>
     </Modal>

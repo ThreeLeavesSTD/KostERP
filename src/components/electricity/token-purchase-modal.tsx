@@ -1,11 +1,19 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
-import { Room, Tenant, TokenPaymentStatus } from "@/types";
+import { Badge } from "@/components/ui/badge";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Room, TokenPaymentStatus } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { formatRupiah, formatTokenPLN, cleanTokenPLN } from "@/lib/utils";
+import {
+  formatRupiah,
+  formatRupiahInput,
+  parseRupiahInput,
+  formatTokenPLN,
+  cleanTokenPLN,
+} from "@/lib/utils";
 import { Zap, Calculator } from "lucide-react";
 import { notify } from "@/lib/notify";
 
@@ -22,6 +30,7 @@ export function TokenPurchaseModal({
   preselectedRoomId,
   onSuccess,
 }: TokenPurchaseModalProps) {
+  const formId = useId();
   const [occupiedRooms, setOccupiedRooms] = useState<Room[]>([]);
   const [selectedRoomId, setSelectedRoomId] = useState("");
   const [tokenCodeRaw, setTokenCodeRaw] = useState("");
@@ -134,152 +143,153 @@ export function TokenPurchaseModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Input Pembelian Token Listrik PLN"
-      description="Catat 20 digit kode token, margin harga jual, dan opsi dispatch instan ke WhatsApp penghuni."
+      title="Input Token Listrik PLN"
+      description="Catat 20 digit kode token, margin harga jual, dan opsi kirim ke WhatsApp penghuni."
       maxWidth="lg"
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose} className="shrink-0 font-bold">
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="lime"
+            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-lime-glow"
+          >
+            <Zap className="h-4 w-4" />
+            <span>Simpan Transaksi Token</span>
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Select Room / Tenant */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-            Kamar & Penghuni Penerima <span className="text-rose-500">*</span>
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-room`}>Kamar & Penghuni Penerima *</label>
           <select
+            id={`${formId}-room`}
             required
             value={selectedRoomId}
             onChange={(e) => setSelectedRoomId(e.target.value)}
-            className="mt-1 w-full rounded-2xl border border-neutral-200/80 bg-neutral-50 px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+            className="app-select"
           >
             {occupiedRooms.map((r) => (
               <option key={r.id} value={r.id}>
-                Kamar {r.room_number} - {r.current_tenant?.full_name} ({r.current_tenant?.phone_number})
+                Kamar {r.room_number} · {r.current_tenant?.full_name} ({r.current_tenant?.phone_number})
               </option>
             ))}
           </select>
         </div>
 
-        {/* Nominal Quick Buttons */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-            Pilihan Nominal Token
-          </label>
-          <div className="mt-1.5 grid grid-cols-4 gap-2">
-            {[20000, 50000, 100000, 200000].map((nom) => (
-              <button
-                type="button"
-                key={nom}
-                onClick={() => handleNominalChange(nom)}
-                className={`rounded-2xl border p-2.5 text-xs font-bold transition-all ${
-                  nominalAmount === nom
-                    ? "bg-[#0A0A0A] text-white border-neutral-800 shadow-xs dark:bg-white dark:text-[#0A0A0A]"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-300"
-                }`}
-              >
-                {nom / 1000}k
-              </button>
-            ))}
-          </div>
+        {/* Nominal Quick Segmented Selector */}
+        <div className="app-field">
+          <span className="app-label">Pilihan Nominal Token</span>
+          <SegmentedControl<string>
+            ariaLabel="Pilihan Nominal Token"
+            shape="rounded"
+            fullWidth
+            value={String(nominalAmount)}
+            onChange={(val) => handleNominalChange(Number(val))}
+            options={[
+              { value: "20000", label: "20k" },
+              { value: "50000", label: "50k" },
+              { value: "100000", label: "100k" },
+              { value: "200000", label: "200k" },
+            ]}
+          />
         </div>
 
         {/* 20 Digit Token Code */}
-        <div>
-          <div className="flex items-center justify-between">
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              20 Digit Kode Token PLN <span className="text-rose-500">*</span>
-            </label>
-            <span className="text-[11px] font-mono font-bold text-neutral-900 dark:text-[#D9FF43]">
+        <div className="app-field">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={`${formId}-code`}>20 Digit Kode Token PLN *</label>
+            <Badge
+              variant={tokenCodeRaw.length === 20 ? "success" : "outline"}
+              className="font-mono text-[10px] tabular-nums"
+            >
               {tokenCodeRaw.length} / 20 Digit
-            </span>
+            </Badge>
           </div>
-          <div className="relative mt-1">
-            <input
-              type="text"
-              required
-              maxLength={24} // includes dashes
-              placeholder="Contoh: 3482-9104-7281-9402-8371"
-              value={formatTokenPLN(tokenCodeRaw)}
-              onChange={handleTokenCodeInput}
-              className="w-full rounded-2xl border border-neutral-300 bg-neutral-50 p-3.5 font-mono text-base font-extrabold tracking-widest text-neutral-900 placeholder:font-normal placeholder:tracking-normal focus:ring-2 focus:ring-[#0A0A0A] focus:bg-white focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
-            />
-          </div>
+          <input
+            id={`${formId}-code`}
+            type="text"
+            inputMode="numeric"
+            required
+            maxLength={24}
+            placeholder="Contoh: 3482-9104-7281-9402-8371"
+            value={formatTokenPLN(tokenCodeRaw)}
+            onChange={handleTokenCodeInput}
+            className="app-input font-mono font-extrabold tracking-widest placeholder:font-sans placeholder:tracking-normal tabular-nums"
+          />
         </div>
 
         {/* Pricing Calculation & Margin */}
-        <div className="rounded-2xl border border-neutral-100 bg-neutral-50/80 p-4 dark:bg-neutral-800/40 dark:border-white/10">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-900 dark:text-white">
-            <Calculator className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
+        <div className="space-y-3 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--app-ink-strong)]">
+            <Calculator className="h-3.5 w-3.5 text-[var(--app-ink-muted)]" />
             <span>Kalkulasi Harga & Margin Laba</span>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
-                Harga Beli / Kulakan (Rp)
-              </label>
-              <input
-                type="number"
-                value={costPrice}
-                onChange={(e) => setCostPrice(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-neutral-200 bg-white p-2.5 text-xs font-bold dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none"
-              />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="app-field">
+              <label htmlFor={`${formId}-cost`}>Harga Beli / Kulakan (Rp)</label>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                  Rp
+                </span>
+                <input
+                  id={`${formId}-cost`}
+                  type="text"
+                  inputMode="numeric"
+                  value={formatRupiahInput(costPrice)}
+                  onChange={(e) => setCostPrice(parseRupiahInput(e.target.value))}
+                  className="app-input bg-[var(--app-surface)] pl-10 tabular-nums"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
-                Harga Jual ke Penghuni (Rp)
-              </label>
-              <input
-                type="number"
-                value={sellingPrice}
-                onChange={(e) => setSellingPrice(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-neutral-200 bg-white p-2.5 text-xs font-bold dark:bg-neutral-900 dark:border-neutral-700 dark:text-white focus:outline-none"
-              />
+            <div className="app-field">
+              <label htmlFor={`${formId}-sell`}>Harga Jual ke Penghuni (Rp)</label>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                  Rp
+                </span>
+                <input
+                  id={`${formId}-sell`}
+                  type="text"
+                  inputMode="numeric"
+                  value={formatRupiahInput(sellingPrice)}
+                  onChange={(e) => setSellingPrice(parseRupiahInput(e.target.value))}
+                  className="app-input bg-[var(--app-surface)] pl-10 tabular-nums"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-neutral-200 pt-2.5 text-xs dark:border-neutral-700">
-            <span className="font-semibold text-neutral-600 dark:text-neutral-400">Laba Bersih Kost:</span>
-            <span className="font-black text-neutral-900 dark:text-[#D9FF43] text-sm">
-              +{formatRupiah(margin)}
+          <div className="flex items-center justify-between border-t border-[var(--app-border-soft)] pt-2.5 text-xs">
+            <span className="font-semibold text-[var(--app-ink-muted)]">Laba Bersih Kost:</span>
+            <span className="text-sm font-black tabular-nums text-emerald-700 dark:text-[#D9FF43]">
+              {margin >= 0 ? `+${formatRupiah(margin)}` : formatRupiah(margin)}
             </span>
           </div>
         </div>
 
         {/* Payment Method */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-            Metode Pembayaran Token
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { id: "paid_cash", label: "Bayar Tunai" },
-              { id: "paid_transfer", label: "Transfer Langsung" },
-              { id: "invoiced", label: "Masuk Invoice" },
-            ].map((pm) => (
-              <button
-                type="button"
-                key={pm.id}
-                onClick={() => setPaymentStatus(pm.id as TokenPaymentStatus)}
-                className={`rounded-2xl border p-2.5 text-center text-xs font-bold transition-all ${
-                  paymentStatus === pm.id
-                    ? "bg-[#0A0A0A] text-white border-neutral-800 dark:bg-white dark:text-[#0A0A0A]"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400"
-                }`}
-              >
-                {pm.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-4 dark:border-white/10">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Batal
-          </Button>
-          <Button type="submit" variant="lime" className="gap-1.5 font-bold">
-            <Zap className="h-4 w-4" />
-            <span>Simpan Transaksi Token</span>
-          </Button>
+        <div className="app-field">
+          <span className="app-label">Metode Pembayaran Token</span>
+          <SegmentedControl<TokenPaymentStatus>
+            ariaLabel="Metode Pembayaran Token"
+            shape="rounded"
+            fullWidth
+            value={paymentStatus}
+            onChange={setPaymentStatus}
+            options={[
+              { value: "paid_cash", label: "Tunai" },
+              { value: "paid_transfer", label: "Transfer" },
+              { value: "invoiced", label: "Invoice" },
+            ]}
+          />
         </div>
       </form>
     </Modal>

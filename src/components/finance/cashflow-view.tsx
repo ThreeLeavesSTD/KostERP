@@ -32,6 +32,7 @@ import { KostStorage } from "@/lib/storage";
 import { formatRupiah, formatDateIndo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CashTransactionModal } from "./cash-transaction-modal";
 import { WalletModal } from "./wallet-modal";
 import { WalletCategoriesModal } from "./wallet-categories-modal";
@@ -249,31 +250,26 @@ export function CashFlowView({ currentRole = "owner" }: CashFlowViewProps) {
     <div className="space-y-6 pb-20 relative">
       {/* Top View Mode Switcher Capsule */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-neutral-200/80 dark:border-white/10">
-        <div className="flex items-center gap-1.5 p-1 bg-white/80 dark:bg-[#18181B] rounded-2xl border border-neutral-200/80 dark:border-white/10 shadow-spatial w-fit">
-          <button
-            onClick={() => setMainViewMode("wallets")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all ${
-              mainViewMode === "wallets"
-                ? "bg-[#0A0A0A] text-[#D9FF43] shadow-spatial dark:bg-white dark:text-[#0A0A0A]"
-                : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            }`}
-          >
-            <Wallet className="h-4 w-4" />
-            <span>💳 Wallets & Aset</span>
-          </button>
-
-          <button
-            onClick={() => setMainViewMode("transactions")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all ${
-              mainViewMode === "transactions"
-                ? "bg-[#0A0A0A] text-[#D9FF43] shadow-spatial dark:bg-white dark:text-[#0A0A0A]"
-                : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-            }`}
-          >
-            <Receipt className="h-4 w-4" />
-            <span>📜 Transactions ({transactions.length})</span>
-          </button>
-        </div>
+        <SegmentedControl
+          ariaLabel="Mode tampilan kas"
+          shape="rounded"
+          value={mainViewMode}
+          onChange={(val) => setMainViewMode(val)}
+          className="sm:w-[320px]"
+          options={[
+            {
+              value: "wallets",
+              label: "Wallets & Aset",
+              icon: <Wallet className="h-3.5 w-3.5" />,
+            },
+            {
+              value: "transactions",
+              label: "Transaksi",
+              badge: transactions.length,
+              icon: <Receipt className="h-3.5 w-3.5" />,
+            },
+          ]}
+        />
 
         {/* Global Quick Actions */}
         <div className="flex items-center gap-2">

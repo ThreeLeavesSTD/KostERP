@@ -22,7 +22,7 @@ export function Badge({ className, variant = "default", ...props }: BadgeProps) 
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-tight transition-colors focus:outline-none",
+        "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-tight tabular-nums transition-colors focus:outline-none",
         variantClasses[variant],
         className
       )}

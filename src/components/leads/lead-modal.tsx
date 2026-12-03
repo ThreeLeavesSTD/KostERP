@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Lead, LeadChannel, LeadStatus, UserProfile } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { normalizePhoneNumber } from "@/lib/utils";
+import { formatRupiahInput, parseRupiahInput, normalizePhoneNumber } from "@/lib/utils";
 import { notify } from "@/lib/notify";
-import { Flame, User, Phone, Tag, Calendar, DollarSign, MessageSquare, Shield } from "lucide-react";
+import { Flame, User, Phone, Tag, Calendar } from "lucide-react";
 
 interface LeadModalProps {
   isOpen: boolean;
@@ -47,6 +47,7 @@ export function LeadModal({
   onSuccess,
   existingRoomTypes = ["Standard", "Deluxe", "VIP", "Executive"],
 }: LeadModalProps) {
+  const formId = useId();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [channel, setChannel] = useState<LeadChannel>("whatsapp");
@@ -174,58 +175,78 @@ export function LeadModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={leadToEdit ? "Edit Data Lead (Calon Penghuni)" : "Tambah Calon Penghuni (Lead)"}
-      description="Kelola informasi prospek penyewa kos, preferensi kamar, serta status pipeline follow-up."
+      title={leadToEdit ? "Edit Data Lead" : "Tambah Calon Penghuni"}
+      description="Informasi prospek penyewa, preferensi kamar, serta status pipeline follow-up."
       maxWidth="xl"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="shrink-0 font-bold"
+          >
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="lime"
+            disabled={isSubmitting}
+            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+          >
+            {isSubmitting ? "Menyimpan..." : leadToEdit ? "Simpan Perubahan" : "Tambah Lead"}
+          </Button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Nama & Telepon (Wajib) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Nama Lengkap <span className="text-rose-500">*</span>
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-name`}>Nama Lengkap *</label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
               <input
+                id={`${formId}-name`}
                 type="text"
                 required
                 placeholder="cth: Sarah Amanda"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                className="app-input pl-10"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Nomor WhatsApp / HP (E.164) <span className="text-rose-500">*</span>
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-phone`}>Nomor WhatsApp / HP *</label>
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
               <input
+                id={`${formId}-phone`}
                 type="tel"
+                inputMode="tel"
                 required
-                placeholder="cth: 08123456789 atau +62812..."
+                placeholder="cth: 08123456789"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                className="app-input pl-10 tabular-nums"
               />
             </div>
           </div>
         </div>
 
         {/* Channel & Campaign */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Channel Sumber Lead
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-channel`}>Channel Sumber Lead</label>
             <select
+              id={`${formId}-channel`}
               value={channel}
               onChange={(e) => setChannel(e.target.value as LeadChannel)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-select"
             >
               {CHANNELS.map((ch) => (
                 <option key={ch.value} value={ch.value}>
@@ -235,36 +256,34 @@ export function LeadModal({
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Campaign / Tag Promosi
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-campaign`}>Campaign / Tag Promosi</label>
             <div className="relative">
-              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <Tag className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
               <input
+                id={`${formId}-campaign`}
                 type="text"
                 placeholder="cth: promo-agustus / ig-ads"
                 value={landingPageCampaign}
                 onChange={(e) => setLandingPageCampaign(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                className="app-input pl-10"
               />
             </div>
           </div>
         </div>
 
         {/* Preferensi Kamar & Tanggal Masuk */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Tipe Kamar Diminati
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-roomtype`}>Tipe Kamar Diminati</label>
             <input
+              id={`${formId}-roomtype`}
               type="text"
               list="room-types-list"
               placeholder="cth: Deluxe / Standard AC"
               value={preferredRoomType}
               onChange={(e) => setPreferredRoomType(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-input"
             />
             <datalist id="room-types-list">
               {existingRoomTypes.map((rt) => (
@@ -273,63 +292,75 @@ export function LeadModal({
             </datalist>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Rencana Tanggal Masuk
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-movein`}>Rencana Tanggal Masuk</label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-ink-muted)]" />
               <input
+                id={`${formId}-movein`}
                 type="date"
                 value={preferredMoveInDate}
                 onChange={(e) => setPreferredMoveInDate(e.target.value)}
-                className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                className="app-input pl-10 tabular-nums"
               />
             </div>
           </div>
         </div>
 
         {/* Budget Min & Max */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Budget Minimal (Rp)
-            </label>
-            <input
-              type="number"
-              min="0"
-              placeholder="cth: 1500000"
-              value={budgetMin}
-              onChange={(e) => setBudgetMin(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
-            />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-bmin`}>Budget Minimal (Rp)</label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                Rp
+              </span>
+              <input
+                id={`${formId}-bmin`}
+                type="text"
+                inputMode="numeric"
+                placeholder="1.500.000"
+                value={budgetMin ? formatRupiahInput(Number(budgetMin)) : ""}
+                onChange={(e) => {
+                  const val = parseRupiahInput(e.target.value);
+                  setBudgetMin(val > 0 ? String(val) : "");
+                }}
+                className="app-input pl-10 tabular-nums"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Budget Maksimal (Rp)
-            </label>
-            <input
-              type="number"
-              min="0"
-              placeholder="cth: 2500000"
-              value={budgetMax}
-              onChange={(e) => setBudgetMax(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
-            />
+          <div className="app-field">
+            <label htmlFor={`${formId}-bmax`}>Budget Maksimal (Rp)</label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-[var(--app-ink-muted)]">
+                Rp
+              </span>
+              <input
+                id={`${formId}-bmax`}
+                type="text"
+                inputMode="numeric"
+                placeholder="2.500.000"
+                value={budgetMax ? formatRupiahInput(Number(budgetMax)) : ""}
+                onChange={(e) => {
+                  const val = parseRupiahInput(e.target.value);
+                  setBudgetMax(val > 0 ? String(val) : "");
+                }}
+                className="app-input pl-10 tabular-nums"
+              />
+            </div>
           </div>
         </div>
 
         {/* Status Pipeline & Warm Lead Toggle */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Status Pipeline
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-status`}>Status Pipeline</label>
             <select
+              id={`${formId}-status`}
               value={status}
               onChange={(e) => setStatus(e.target.value as LeadStatus)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-select"
             >
               {STATUSES.map((st) => (
                 <option key={st.value} value={st.value}>
@@ -339,38 +370,44 @@ export function LeadModal({
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Prospek Hangat (Warm Lead)
-            </label>
+          <div className="app-field">
+            <span className="app-label">Prioritas Prospek</span>
             <button
               type="button"
+              aria-pressed={isWarm}
               onClick={() => setIsWarm(!isWarm)}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl border text-xs font-bold transition-all ${
+              className={`flex min-h-[44px] sm:min-h-[48px] w-full items-center justify-between rounded-[13px] border px-3.5 py-2 text-xs font-bold transition-all active:scale-[0.98] ${
                 isWarm
-                  ? "bg-amber-500/10 border-amber-400 text-amber-600 dark:text-amber-400"
-                  : "bg-neutral-50 border-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-400"
+                  ? "border-amber-400/70 bg-amber-500/12 text-amber-700 dark:text-amber-300"
+                  : "border-[var(--app-border)] bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)]"
               }`}
             >
-              <span className="flex items-center gap-1.5">
-                <Flame className={`h-4 w-4 ${isWarm ? "text-amber-500 fill-amber-500" : "text-neutral-400"}`} />
-                <span>{isWarm ? "🔥 Warm Lead (Prioritas Tinggi)" : "Lead Reguler (Standar)"}</span>
+              <span className="flex items-center gap-2">
+                <Flame
+                  className={`h-4 w-4 ${
+                    isWarm ? "fill-amber-500 text-amber-500" : "text-[var(--app-ink-muted)]"
+                  }`}
+                />
+                <span>{isWarm ? "Warm Lead (Prioritas)" : "Lead Reguler"}</span>
               </span>
-              <span className={`inline-block h-4 w-4 rounded-full border ${isWarm ? "bg-amber-500 border-amber-600" : "bg-neutral-300 border-neutral-400"}`} />
+              <span
+                className={`h-3 w-3 rounded-full ${
+                  isWarm ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]" : "bg-neutral-400/50"
+                }`}
+              />
             </button>
           </div>
         </div>
 
         {/* Staff Assignment & Follow-Up Date */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Tugaskan ke Staff
-            </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="app-field">
+            <label htmlFor={`${formId}-staff`}>Tugaskan ke Staff</label>
             <select
+              id={`${formId}-staff`}
               value={assignedStaffId}
               onChange={(e) => setAssignedStaffId(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-select"
             >
               <option value="">-- Belum Ditugaskan --</option>
               {staffList.map((s) => (
@@ -381,51 +418,29 @@ export function LeadModal({
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-              Jadwal Follow-Up Berikutnya
-            </label>
+          <div className="app-field">
+            <label htmlFor={`${formId}-followup`}>Jadwal Follow-Up</label>
             <input
+              id={`${formId}-followup`}
               type="datetime-local"
               value={followUpAt}
               onChange={(e) => setFollowUpAt(e.target.value)}
-              className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+              className="app-input tabular-nums"
             />
           </div>
         </div>
 
         {/* Catatan Prospek */}
-        <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
-            Catatan Tambahan / Kebutuhan Khusus
-          </label>
+        <div className="app-field">
+          <label htmlFor={`${formId}-notes`}>Catatan & Kebutuhan Khusus</label>
           <textarea
+            id={`${formId}-notes`}
             rows={3}
             placeholder="cth: Butuh kamar ber-AC yang ada parkir mobil, mau masuk awal bulan depan..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-xs font-semibold focus:border-neutral-900 focus:bg-white focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            className="app-textarea"
           />
-        </div>
-
-        {/* Tombol Aksi */}
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-white/10">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="rounded-full px-4 text-xs font-bold"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-full px-5 text-xs font-bold bg-[#0A0A0A] text-white hover:bg-neutral-800 dark:bg-white dark:text-[#0A0A0A]"
-          >
-            {isSubmitting ? "Menyimpan..." : leadToEdit ? "Simpan Perubahan" : "Tambah Lead"}
-          </Button>
         </div>
       </form>
     </Modal>

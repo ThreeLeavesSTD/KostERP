@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { localDate, monthRange, type DateRange } from "@/lib/finance";
 import { formatRupiah } from "@/lib/utils";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
-export const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-[#202224] px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-[#D9FF43] focus:ring-1 focus:ring-[#D9FF43] [color-scheme:dark]";
-export const secondaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-neutral-200 transition hover:bg-white/10 disabled:opacity-40";
-export const primaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#D9FF43] px-4 py-2.5 text-xs font-bold text-[#141610] transition hover:bg-[#e5ff85] disabled:opacity-40";
+export const inputClass = "min-h-11 w-full min-w-0 rounded-[13px] border border-white/10 bg-[#202224] px-3 py-2.5 text-base sm:text-sm text-white outline-none transition-all focus:border-[#D9FF43] focus:shadow-[0_0_0_3px_rgba(217,255,67,0.2)] [color-scheme:dark]";
+export const secondaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-neutral-200 transition active:scale-[0.96] hover:bg-white/10 disabled:opacity-40";
+export const primaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#D9FF43] px-5 py-2.5 text-xs font-bold text-[#141610] transition active:scale-[0.96] hover:bg-[#e5ff85] disabled:opacity-40";
 export const chartTooltip = { backgroundColor: "var(--finance-chart-surface)", border: "1px solid var(--finance-border)", borderRadius: 12, color: "var(--finance-fg)", fontSize: 12 };
 export const chartMoney = (value: number) => value === 0 ? "0" : Math.abs(value) >= 1000000 ? `${(value / 1000000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt` : `${(value / 1000).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb`;
 export const moneyTooltip = (value: number) => formatRupiah(value);
@@ -33,8 +34,23 @@ export function MonthPicker({ month, onChange }: { month: string; onChange: (val
   return <label className="inline-flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-[#17191b] px-3 py-2 text-neutral-400 sm:flex-none"><CalendarDays size={15} className="shrink-0" /><span className="sr-only">Bulan laporan</span><input type="month" value={month} onChange={e => e.target.value && onChange(e.target.value)} className="min-w-0 w-full bg-transparent text-base sm:text-xs text-white outline-none [color-scheme:dark]" /></label>;
 }
 export function RangePicker({ month, mode, range, onMode, onRange }: { month: string; mode: string; range: DateRange; onMode: (value: string) => void; onRange: (value: DateRange) => void }) {
-  return <div className="flex flex-wrap items-center gap-2">
-    <select aria-label="Jenis periode" value={mode} onChange={e => { onMode(e.target.value); if (e.target.value === "month") onRange(monthRange(month)); if (e.target.value === "ytd") onRange({ start: `${month.slice(0, 4)}-01-01`, end: monthRange(month).end > localDate() && month.slice(0, 4) === localDate().slice(0, 4) ? localDate() : monthRange(month).end }); }} className={`${inputClass} !w-auto !text-xs`}><option value="month">Bulanan</option><option value="ytd">YTD</option><option value="custom">Rentang khusus</option></select>
-    {mode === "custom" && <><input aria-label="Tanggal mulai" type="date" value={range.start} max={range.end} onChange={e => e.target.value && onRange({ ...range, start: e.target.value })} className={`${inputClass} !w-auto !text-xs`} /><span className="text-neutral-500">–</span><input aria-label="Tanggal selesai" type="date" value={range.end} min={range.start} onChange={e => e.target.value && onRange({ ...range, end: e.target.value })} className={`${inputClass} !w-auto !text-xs`} /></>}
+  return <div className="flex flex-wrap items-center gap-2.5">
+    <SegmentedControl
+      ariaLabel="Jenis periode laporan"
+      shape="rounded"
+      value={(mode === "ytd" || mode === "custom" ? mode : "month") as "month" | "ytd" | "custom"}
+      onChange={(nextMode) => {
+        onMode(nextMode);
+        if (nextMode === "month") onRange(monthRange(month));
+        if (nextMode === "ytd") onRange({ start: `${month.slice(0, 4)}-01-01`, end: monthRange(month).end > localDate() && month.slice(0, 4) === localDate().slice(0, 4) ? localDate() : monthRange(month).end });
+      }}
+      className="sm:w-[270px]"
+      options={[
+        { value: "month", label: "Bulanan" },
+        { value: "ytd", label: "YTD" },
+        { value: "custom", label: "Kustom" },
+      ]}
+    />
+    {mode === "custom" && <div className="flex w-full items-center gap-2 sm:w-auto"><input aria-label="Tanggal mulai" type="date" value={range.start} max={range.end} onChange={e => e.target.value && onRange({ ...range, start: e.target.value })} className={`${inputClass} !text-xs sm:!w-auto`} /><span className="text-neutral-500">–</span><input aria-label="Tanggal selesai" type="date" value={range.end} min={range.start} onChange={e => e.target.value && onRange({ ...range, end: e.target.value })} className={`${inputClass} !text-xs sm:!w-auto`} /></div>}
   </div>;
 }
