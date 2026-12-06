@@ -101,30 +101,30 @@ export function SequentialPipelineFunnel({ leads }: SequentialPipelineFunnelProp
   const orbProgressPercent = (orbStep / (nodes.length - 1)) * 100;
 
   return (
-    <div className="rounded-3xl border border-white/80 bg-white p-4 sm:p-6 shadow-spatial dark:bg-[#111218] dark:border-white/10 overflow-hidden">
+    <div className="rounded-3xl border border-[#EADBC8] bg-[#FFFDF8] p-4 sm:p-6 shadow-spatial dark:bg-[#251915] dark:border-[#513C30] overflow-hidden">
       {/* Header Info */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-[#D9FF43] shadow-[0_0_8px_#D9FF43]" />
-          <h3 className="text-xs font-black uppercase tracking-wider text-neutral-900 dark:text-white">
+          <div className="h-2 w-2 rounded-full bg-[#FFAD18] shadow-[0_0_8px_#FFAD18]" />
+          <h3 className="text-xs font-black uppercase tracking-wider text-[#382317] dark:text-[#FFF3E5]">
             Sequential Conversion Pipeline
           </h3>
         </div>
-        <div className="flex items-center gap-2 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center gap-2 text-[11px] font-semibold text-[#8F7968] dark:text-[#C8B5A5]">
           <span>{leads.length} Total Prospek</span>
           <span>•</span>
-          <span className="text-emerald-600 dark:text-emerald-400 font-bold">{wonCount} Closing Won</span>
+          <span className="text-[#397A54] dark:text-[#7DD3A2] font-bold">{wonCount} Closing Won</span>
         </div>
       </div>
 
       {/* Track & Node Stream */}
       <div className="relative pt-3 pb-2 px-2 sm:px-6">
         {/* Background Connecting Axis Line */}
-        <div className="absolute top-[28px] sm:top-[30px] left-6 right-6 h-[2px] bg-neutral-200 dark:bg-white/10" />
+        <div className="absolute top-[28px] sm:top-[30px] left-6 right-6 h-[2px] bg-[#EADBC8] dark:bg-[#513C30]" />
 
         {/* Highlighted Flow Track */}
         <div
-          className="absolute top-[28px] sm:top-[30px] left-6 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#D9FF43] to-[#10B981] transition-all duration-500 ease-out"
+          className="absolute top-[28px] sm:top-[30px] left-6 h-[2px] bg-gradient-to-r from-[#FFDA91] via-[#FFAD18] to-[#397A54] transition-all duration-500 ease-out"
           style={{ width: `calc((100% - 48px) * ${orbStep / (nodes.length - 1)})` }}
         />
 
@@ -136,7 +136,7 @@ export function SequentialPipelineFunnel({ leads }: SequentialPipelineFunnelProp
           }}
         >
           <div
-            className={`h-3 w-3 rounded-full bg-[#D9FF43] shadow-[0_0_12px_#D9FF43] ${
+            className={`h-3 w-3 rounded-full bg-[#FFAD18] shadow-[0_0_12px_#FFAD18] ${
               hasArrived ? "animate-[stageNodeOrbit_3s_linear_infinite]" : "scale-110"
             }`}
           />
@@ -155,10 +155,10 @@ export function SequentialPipelineFunnel({ leads }: SequentialPipelineFunnelProp
                 <div
                   className={`relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border transition-all duration-300 ${
                     isTarget
-                      ? "border-[#D9FF43] bg-[#0B0C0E] text-[#D9FF43] shadow-[0_0_14px_rgba(217,255,67,0.4)] scale-110"
+                      ? "border-[#FFAD18] bg-[#3A2419] text-[#FFAD18] shadow-[0_0_14px_rgba(255,173,24,0.45)] scale-110"
                       : isReached
-                      ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                      : "border-neutral-300 bg-white text-neutral-400 dark:border-white/20 dark:bg-[#18181B] dark:text-neutral-500"
+                      ? "border-[#3A2419] bg-[#3A2419] text-[#FFF3E5] dark:border-[#FFDA91] dark:bg-[#FFDA91] dark:text-[#382317] shadow-xs"
+                      : "border-[#EADBC8] bg-[#FFFDF8] text-[#8F7968] dark:border-[#513C30] dark:bg-[#35231C] dark:text-[#C8B5A5]"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

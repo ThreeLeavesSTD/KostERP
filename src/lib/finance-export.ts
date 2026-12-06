@@ -3,7 +3,7 @@ import { formatRupiah } from "./utils";
 
 export function reportData(data: FinanceData, entries: FinanceEntry[], range: DateRange, propertyName: string) {
   const totals = pnl(entries, range), ar = receivables(data.invoices), units = unitEconomics(data, entries, range);
-  const largest = [...totals.rows.filter(e => e.type === "expense")].sort((a, b) => b.amount - a.amount)[0];
+  const largest = totals.rows.filter(e => e.type === "expense").toSorted((a, b) => b.amount - a.amount)[0];
   const summary = [
     `Pendapatan diterima ${formatRupiah(totals.revenue)} dan pengeluaran ${formatRupiah(totals.costs)} menghasilkan ${totals.profit >= 0 ? "laba" : "rugi"} bersih ${formatRupiah(Math.abs(totals.profit))}.`,
     totals.margin === null ? "Margin belum tersedia karena tidak ada pendapatan pada periode ini." : `Net profit margin ${totals.margin.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%.`,

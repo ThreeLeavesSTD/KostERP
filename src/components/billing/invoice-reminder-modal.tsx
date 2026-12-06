@@ -167,18 +167,18 @@ export function InvoiceReminderModal({
               <span className="text-sm font-extrabold text-neutral-900 dark:text-white">
                 {invoice.tenant_name}
               </span>
-              <span className="rounded-full bg-[#0A0A0A] text-white px-2.5 py-0.5 text-[10px] font-bold dark:bg-white dark:text-[#0A0A0A]">
+              <span className="rounded-full bg-[#3A2419] text-[#FFAD18] px-2.5 py-0.5 text-[10px] font-bold dark:bg-[#FFAD18] dark:text-[#382317]">
                 Kamar {invoice.room_number}
               </span>
             </div>
-            <p className="text-xs text-neutral-500 mt-0.5">
-              WA: <span className="font-bold text-neutral-700 dark:text-neutral-300">{invoice.tenant_phone}</span> · Faktur: <span className="font-mono font-bold">{invoice.invoice_number}</span>
+            <p className="text-xs text-[#8F7968] dark:text-[#C8B5A5] mt-0.5">
+              WA: <span className="font-bold text-[#382317] dark:text-[#FFF3E5]">{invoice.tenant_phone}</span> · Faktur: <span className="font-mono font-bold">{invoice.invoice_number}</span>
             </p>
           </div>
 
           <div className="text-right">
-            <span className="text-xs font-semibold text-neutral-400">Total Tagihan</span>
-            <p className="text-base font-black text-neutral-900 dark:text-[#D9FF43]">
+            <span className="text-xs font-semibold text-[#8F7968] dark:text-[#C8B5A5]">Total Tagihan</span>
+            <p className="text-base font-black text-[#B45D0E] dark:text-[#FFAD18]">
               {formatRupiah(invoice.total_amount)}
             </p>
             {invoice.reminder_count ? (
@@ -285,12 +285,12 @@ export function InvoiceReminderModal({
             rows={8}
             value={customText}
             onChange={(e) => setCustomText(e.target.value)}
-            className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 p-4 font-mono text-xs text-neutral-900 focus:ring-2 focus:ring-[#0A0A0A] focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-100"
+            className="w-full rounded-2xl border border-[#EADBC8] bg-[#FFF6E3] p-4 font-mono text-xs text-[#382317] focus:ring-2 focus:ring-[#FFAD18] focus:outline-none dark:bg-[#35231C] dark:border-[#513C30] dark:text-[#FFF3E5]"
           />
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-neutral-100 pt-4 dark:border-white/10">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-[#EADBC8] pt-4 dark:border-[#513C30]">
           <Button
             type="button"
             variant="outline"
@@ -300,8 +300,8 @@ export function InvoiceReminderModal({
           >
             {isCopied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="text-emerald-600 font-bold">Tersalin!</span>
+                <Check className="h-3.5 w-3.5 text-[#397A54]" />
+                <span className="text-[#397A54] font-bold">Tersalin!</span>
               </>
             ) : (
               <>
@@ -316,7 +316,7 @@ export function InvoiceReminderModal({
               href={`https://wa.me/${(invoice.tenant_phone || "").replace(/[^\d]/g, "")}?text=${encodeURIComponent(customText)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-neutral-50 dark:bg-neutral-800 dark:border-neutral-700 dark:text-white transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#EADBC8] bg-[#FFFDF8] px-4 py-2 text-xs font-bold text-[#382317] hover:bg-[#FFF0CE] dark:bg-[#35231C] dark:border-[#513C30] dark:text-[#FFF3E5] transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span>Buka WA ↗</span>
@@ -324,11 +324,11 @@ export function InvoiceReminderModal({
 
             <Button
               type="button"
-              variant="lime"
+              variant="honey"
               size="sm"
               disabled={isSending}
               onClick={handleSendViaN8n}
-              className="gap-1.5 text-xs font-black shadow-lime-glow"
+              className="gap-1.5 text-xs font-black shadow-honey-glow"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{isSending ? "Mengirim..." : "Kirim via n8n ⚡"}</span>

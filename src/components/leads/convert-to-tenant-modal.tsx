@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Lead, Room } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import { notify } from "@/lib/notify";
 import { formatRupiah } from "@/lib/utils";
 import {
@@ -125,15 +124,25 @@ export function ConvertToTenantModal({
 
     setIsSubmitting(true);
     try {
-      // 1. Tambah Tenant
-      const newTenant = KostStorage.addTenant({
+      // 1. Buat penghuni langsung di Cloud Database
+      const newTenant = await KostApiClient.createTenant({
         property_id: room.property_id || lead.property_id,
         full_name: lead.name,
         phone_number: lead.phone,
       });
 
-      // 2. Tugaskan Tenant ke Kamar & Buat Kontrak Sewa Relasional
-      KostStorage.assignTenantToRoom(room.id, newTenant.id, endDateStr);
+      // 2. Buat kontrak sewa aktif (trigger database menandai kamar occupied)
+      await KostApiClient.createLease({
+        property_id: room.property_id || lead.property_id,
+        room_id: room.id,
+        tenant_id: newTenant.id,
+        start_date: startDate,
+        end_date: endDateStr,
+        rent_amount: parsedRent,
+        deposit_amount: parsedDeposit,
+        billing_cycle_day: new Date(startDate).getDate() || 1,
+        status: "active",
+      });
 
       // 3. Update status lead ke "won" dengan catatan konversi
       await KostApiClient.updateLead(lead.id, {
@@ -184,9 +193,9 @@ export function ConvertToTenantModal({
           <Button
             type="submit"
             form={formId}
-            variant="lime"
+            variant="honey"
             disabled={isSubmitting || !selectedRoomId}
-            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-lime-glow"
+            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-honey-glow"
           >
             <CheckCircle2 className="h-4 w-4" />
             <span>{isSubmitting ? "Menyimpan..." : "Konfirmasi Jadi Penghuni"}</span>
@@ -197,7 +206,7 @@ export function ConvertToTenantModal({
       <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Banner Info Calon Penghuni */}
         <div className="flex items-center gap-3 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#0A0A0A] text-[#D9FF43] font-black text-sm">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#3A2419] text-[#FFAD18] font-black text-sm">
             <Sparkles className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -336,7 +345,7 @@ export function ConvertToTenantModal({
             <span className="font-extrabold text-[var(--app-ink-strong)]">
               Total Pembayaran Pertama
             </span>
-            <span className="text-base font-black tabular-nums text-emerald-700 dark:text-[#D9FF43]">
+            <span className="text-base font-black tabular-nums text-[#397A54] dark:text-[#FFAD18]">
               {formatRupiah(
                 (parseInt(rentAmount, 10) || 0) + (parseInt(depositAmount, 10) || 0)
               )}

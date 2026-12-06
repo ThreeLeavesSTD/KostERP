@@ -141,6 +141,12 @@ export const KostStorage = {
   saveFinanceBudgets: (rows: FinanceBudget[]) => setFinanceItem(STORAGE_KEYS.BUDGETS, rows),
   getRoomInvestments: (): RoomInvestment[] => getItem(STORAGE_KEYS.INVESTMENTS, []),
   saveRoomInvestments: (rows: RoomInvestment[]) => setFinanceItem(STORAGE_KEYS.INVESTMENTS, rows),
+  clearTenantRuntimeCaches: () => {
+    if (typeof window === "undefined") return;
+    try {
+      Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+    } catch {}
+  },
   // Initialize storage with defaults if empty
   init: () => {
     if (typeof window === "undefined") return;

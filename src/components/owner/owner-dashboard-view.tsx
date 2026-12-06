@@ -41,7 +41,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CommandPopover } from "@/components/ui/command-popover";
-import * as XLSX from "xlsx";
 import {
   AreaChart,
   Area,
@@ -101,9 +100,9 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
   const netMarginPercent = totalPeriodIncome > 0 ? Math.round(totalPeriodNet / totalPeriodIncome * 1000) / 10 : null;
   // 2. Data Okupansi & Penghuni (Donut & Room Types Distribution)
   const occupancyChartData = [
-    { name: "Terisi (Aktif)", value: metrics.occupiedRooms, color: "#0A0A0A" },
-    { name: "Siap Huni (Tersedia)", value: metrics.availableRooms, color: "#D9FF43" },
-    { name: "Perbaikan (Maintenance)", value: metrics.maintenanceRooms, color: "#F59E0B" },
+    { name: "Terisi (Aktif)", value: metrics.occupiedRooms, color: "#3A2419" },
+    { name: "Siap Huni (Tersedia)", value: metrics.availableRooms, color: "#FFAD18" },
+    { name: "Perbaikan (Maintenance)", value: metrics.maintenanceRooms, color: "#F98419" },
   ];
 
   // Room Types Distribution Breakdown
@@ -131,7 +130,8 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
   // Expiring Leases Watchlist (< 30 days or active)
   const activeLeases = leases.filter((l) => l.status === "active");
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    const XLSX = await import("xlsx");
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ Periode: currentMonthKey, "Uang Masuk (Kas)": currentKpis.revenue, "Uang Keluar (Kas)": currentKpis.costs, "Laba Bersih (Basis Kas)": currentKpis.profit, "Saldo Kas": currentKpis.cash }]), "Ringkasan Keuangan");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entries.map(e => ({ Tanggal: e.date, Keterangan: e.title, Jenis: e.type === "income" ? "Uang Masuk" : "Uang Keluar", Kategori: e.category, Nominal: e.amount, Rekening: data.wallets.find(w => w.id === e.wallet_id)?.name || e.payment_method || "Belum dialokasikan" }))), "Transaksi Keuangan");
@@ -184,18 +184,18 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-7">
       {/* Top Header & Export Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="app-display-title text-xl font-black text-neutral-900 dark:text-white sm:text-2xl">
-              Executive Dashboard & Financial Analytics
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="app-page-title">
+              Executive Dashboard &amp; Financial Analytics
             </h2>
-            <Badge variant="lime">Live Tracking</Badge>
+            <Badge variant="honey">Live Tracking</Badge>
           </div>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-1">
-            Pantau uang masuk, uang keluar, tagihan, dan okupansi penghuni dari satu dashboard.
+          <p className="app-page-subtitle mt-1.5">
+            Pantau uang masuk, uang keluar, tagihan, dan okupansi penghuni dari satu dashboard BeeKost.
           </p>
         </div>
 
@@ -205,8 +205,8 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
             {financeTab && (
               <Button
                 onClick={() => onNavigateTab?.(financeTab)}
-                variant="lime"
-                className="flex-1 sm:flex-none gap-2 text-xs font-bold shadow-lime-glow"
+                variant="honey"
+                className="flex-1 sm:flex-none gap-2 text-xs font-bold shadow-honey-glow"
               >
                 <Wallet className="h-4 w-4" />
                 <span>Buka Keuangan</span>
@@ -225,7 +225,7 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
               variant="default"
               className="hidden sm:inline-flex gap-2 shadow-spatial font-bold text-xs"
             >
-              <Wallet className="h-4 w-4 text-[#D9FF43]" />
+              <Wallet className="h-4 w-4 text-[#FFAD18] dark:text-[#382317]" />
               <span>Kelola Tagihan</span>
             </Button>
 
@@ -259,118 +259,125 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
       {error && <div role="alert" className="rounded-xl border border-orange-400/20 bg-orange-400/10 p-4 text-xs text-orange-600 dark:text-orange-200">Sinkronisasi finance gagal. Angka dari cache ditampilkan. {error} <button onClick={() => refresh()} className="ml-2 font-semibold underline">Coba lagi</button></div>}
       <p className="text-xs text-neutral-500 dark:text-neutral-400">{loading ? "Memuat keuangan..." : local ? "Mode lokal · tersimpan di browser" : "Terhubung ke Supabase"} · Basis kas: uang masuk dihitung saat diterima, uang keluar saat dibayar. Angka memakai pencatatan yang sama dengan menu Keuangan.</p>
 
-      {/* Flagship Hero Showcase Bento Card (Cosmic Obsidian & Star Ambience) */}
-      <div className="relative overflow-hidden rounded-[28px] p-5 sm:p-9 bg-[#0B0C0E] border border-white/10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] text-white flex flex-col justify-between min-h-[350px]">
-        {/* Breathing Radial Aura Behind Hero */}
+      {/* Flagship NoBee Hero Showcase Bento Card */}
+      <div className="relative overflow-hidden rounded-[26px] sm:rounded-[28px] border border-[#E2AA44] bg-[linear-gradient(122deg,#FFEBC1_0%,#FFD582_56%,#FFB244_100%)] p-5 sm:p-8 text-[#382317] shadow-[0_14px_32px_rgba(145,86,16,0.12)] flex flex-col justify-between min-h-[250px] sm:min-h-[310px] dark:border-[#513C30] dark:bg-[linear-gradient(135deg,#2B1B14_0%,#3A2419_58%,#211510_100%)] dark:text-[#FFF3E5] dark:shadow-[0_20px_44px_rgba(10,5,2,0.45)]">
+        {/* Static subtle top-right honey ambient radial glow */}
         <div
-          className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-radial from-[#D9FF43]/15 via-transparent to-transparent blur-3xl pointer-events-none"
-          style={{ animation: "auraPulse 6s ease-in-out infinite" }}
+          aria-hidden="true"
+          className="absolute -top-24 -right-24 w-80 h-80 rounded-full pointer-events-none"
+          style={{
+            background: "radial-gradient(circle, rgba(255, 253, 248, 0.55) 0%, transparent 70%)",
+          }}
         />
 
-        {/* Cosmic Star Ambience */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <span className="star-particle" style={{ top: "18%", left: "12%", ["--star-size" as any]: "3px", ["--star-delay" as any]: "0s", ["--star-duration" as any]: "4.5s" }} />
-          <span className="star-particle" style={{ top: "32%", right: "24%", ["--star-size" as any]: "4.5px", ["--star-delay" as any]: "1.2s", ["--star-duration" as any]: "5.2s" }} />
-          <span className="star-particle" style={{ top: "74%", left: "30%", ["--star-size" as any]: "3.5px", ["--star-delay" as any]: "2.1s", ["--star-duration" as any]: "4s" }} />
-          <span className="star-particle" style={{ top: "82%", right: "14%", ["--star-size" as any]: "4px", ["--star-delay" as any]: "0.8s", ["--star-duration" as any]: "6s" }} />
-          <span className="star-particle" style={{ top: "22%", right: "48%", ["--star-size" as any]: "3px", ["--star-delay" as any]: "2.8s", ["--star-duration" as any]: "5s" }} />
-          <span className="star-particle" style={{ top: "62%", left: "78%", ["--star-size" as any]: "4.5px", ["--star-delay" as any]: "1.6s", ["--star-duration" as any]: "4.8s" }} />
-        </div>
-
-        {/* Top Badges */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2">
-          <span className="px-3.5 py-1 text-xs font-bold text-neutral-200 rounded-full border border-white/10 bg-[#171821] backdrop-blur-md shadow-xs">
-            Bulan Berjalan · {monthLabel(currentMonthKey)}
-          </span>
-          <span className="text-xs font-semibold text-neutral-400">
-            Kost ERP Pro Analytics
-          </span>
-        </div>
-
-        {/* Large Title & Subtitle */}
-        <div className="relative z-10 my-5">
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            {propertyInfo.name}
-          </h1>
-          <p className="text-sm font-medium text-neutral-400 mt-1 max-w-xl">
-            Operasional Properti{propertyInfo.city ? ` · ${propertyInfo.city}` : propertyInfo.address ? ` · ${propertyInfo.address.split(",")[0]}` : ""} · {metrics.totalRooms} Unit Kamar Total · Smart WA Webhook
-          </p>
-        </div>
-
-        {/* High-Contrast Obsidian Metric Badges */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3.5 my-3">
-          {/* Metric 1: Okupansi */}
-          <div className="rounded-2xl p-4 flex items-center gap-3.5 transition-all duration-300 hover:scale-[1.02] border border-white/[0.09] hover:border-[#D9FF43]/40 bg-[#14151F] shadow-sm">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D9FF43] text-[#0A0A0A] shadow-xs">
-              <Building2 className="h-5 w-5" />
+        {/* Hero Top Row with 1 Primary 3D NoBee Mascot */}
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 text-xs font-bold text-[#754A17] rounded-full border border-[#E6C68A] bg-[#FFFDF8]/85 dark:border-[#513C30] dark:bg-[#251915]/90 dark:text-[#FFDA91]">
+                Bulan Berjalan · {monthLabel(currentMonthKey)}
+              </span>
+              <span className="text-xs font-bold text-[#7A5438] dark:text-[#C8B5A5]">
+                BeeKost Analytics
+              </span>
             </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+
+            <div className="my-4">
+              <h1 className="app-display-title text-[clamp(1.65rem,1.2rem+1.8vw,2.35rem)] font-extrabold text-[#382317] dark:text-[#FFF8F0]">
+                {propertyInfo.name}
+              </h1>
+              <p className="text-sm font-medium leading-[1.5] text-[#6E533E] dark:text-[#C8B5A5] mt-1.5 max-w-xl">
+                Operasional Properti{propertyInfo.city ? ` · ${propertyInfo.city}` : propertyInfo.address ? ` · ${propertyInfo.address.split(",")[0]}` : ""} · {metrics.totalRooms} Unit Kamar Total · Smart WA Webhook
+              </p>
+            </div>
+          </div>
+
+          <img
+            src="/mascots/beekost-dashboard.webp"
+            alt=""
+            aria-hidden="true"
+            className="animate-bee-float h-24 w-24 sm:h-32 sm:w-32 shrink-0 object-contain drop-shadow-[0_12px_20px_rgba(145,86,16,0.22)]"
+          />
+        </div>
+
+        {/* High-Contrast Metric Pods (2+1 Bento on Mobile, 3-col on Desktop) */}
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 my-2">
+          {/* Metric 1: Okupansi */}
+          <div className="rounded-2xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-3.5 transition-[transform,border-color] duration-200 ease-out active:scale-[0.985] border border-[#E6C68A] bg-[#FFFDF8]/88 hover:border-[#F98419] dark:border-[#513C30] dark:bg-[#251915]/90 dark:hover:border-[#FFAD18]">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFAD18] text-[#382317] shadow-xs">
+              <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.65rem] sm:text-[0.6875rem] font-bold uppercase tracking-[0.04em] sm:tracking-[0.06em] text-[#8F7968] dark:text-[#C8B5A5]">
                 Tingkat Okupansi
               </p>
-              <p className="text-xl font-black text-white leading-tight font-mono">
-                {metrics.occupancyRate}% <span className="text-xs font-medium text-neutral-400 font-sans">({metrics.occupiedRooms}/{metrics.totalRooms} Unit)</span>
+              <p className="font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#382317] dark:text-[#FFF8F0] leading-tight tabular-nums">
+                {metrics.occupancyRate}%{" "}
+                <span className="mt-0.5 block sm:mt-0 sm:inline font-sans text-[0.6875rem] sm:text-xs font-semibold tracking-normal text-[#8F7968] dark:text-[#C8B5A5]">
+                  ({metrics.occupiedRooms}/{metrics.totalRooms} Unit)
+                </span>
               </p>
             </div>
           </div>
 
           {/* Metric 2: Revenue */}
-          <div className="rounded-2xl p-4 flex items-center gap-3.5 transition-all duration-300 hover:scale-[1.02] border border-white/[0.09] hover:border-[#D9FF43]/40 bg-[#14151F] shadow-sm">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D9FF43]/15 text-[#D9FF43] border border-[#D9FF43]/30 shadow-xs">
+          <div className="col-span-2 sm:col-span-1 order-first sm:order-none rounded-2xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-3.5 transition-[transform,border-color] duration-200 ease-out active:scale-[0.985] border border-[#E6C68A] bg-[#FFFDF8]/88 hover:border-[#F98419] dark:border-[#513C30] dark:bg-[#251915]/90 dark:hover:border-[#FFAD18]">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF0CE] text-[#B45D0E] border border-[#E6B85C] shadow-xs dark:bg-[#FFAD18]/20 dark:text-[#FFDA91] dark:border-[#FFAD18]/40">
               <DollarSign className="h-5 w-5" />
             </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-[#8F7968] dark:text-[#C8B5A5]">
                 Uang Masuk (Kas)
               </p>
-              <p className="text-xl font-black text-white leading-tight font-mono">
+              <p className="font-display text-xl font-extrabold tracking-[-0.02em] text-[#382317] dark:text-[#FFF8F0] leading-tight tabular-nums">
                 {formatRupiah(metrics.currentMonthRevenue)}
               </p>
             </div>
           </div>
 
           {/* Metric 3: Total Tunggakan */}
-          <div
+          <button
+            type="button"
             onClick={() => onNavigateTab && onNavigateTab("billing")}
-            className="rounded-2xl p-4 flex items-center gap-3.5 transition-all duration-300 hover:scale-[1.02] cursor-pointer border border-white/[0.09] hover:border-rose-500/40 bg-[#14151F] shadow-sm"
+            className="text-left rounded-2xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-3.5 transition-[transform,border-color] duration-200 ease-out active:scale-[0.985] cursor-pointer border border-[#E6C68A] bg-[#FFFDF8]/88 hover:border-[#B85B48] dark:border-[#513C30] dark:bg-[#251915]/90"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 text-rose-400 shadow-xs border border-rose-500/30">
-              <AlertCircle className="h-5 w-5" />
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-[#B85B48]/15 text-[#B85B48] shadow-xs border border-[#B85B48]/30 dark:text-[#FFB4A3]">
+              <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-                Total Tunggakan Sewa
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.65rem] sm:text-[0.6875rem] font-bold uppercase tracking-[0.04em] sm:tracking-[0.06em] text-[#8F7968] dark:text-[#C8B5A5]">
+                Tunggakan Sewa
               </p>
-              <p className="text-xl font-black text-rose-400 leading-tight font-mono">
+              <p className="font-display text-lg sm:text-xl font-extrabold tracking-[-0.02em] text-[#B85B48] dark:text-[#FFB4A3] leading-tight tabular-nums">
                 {formatRupiah(metrics.totalUnpaidAmount)}
               </p>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Bottom Card Footer */}
-        <div className="relative z-10 mt-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-3 border-t border-white/10">
+        <div className="relative z-10 mt-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-3 border-t border-[#382317]/10 dark:border-[#513C30]">
           <div className="flex items-center gap-2">
             <div className="flex items-center -space-x-1.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D9FF43] text-[10px] font-bold text-neutral-900 ring-2 ring-[#0B0C0E]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFAD18] text-[10px] font-bold text-[#382317] ring-2 ring-[#FFF8ED] dark:ring-[#2B1B14]">
                 {metrics.availableRooms}
               </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-bold text-black ring-2 ring-[#0B0C0E]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3A2419] text-[10px] font-bold text-[#FFF8ED] ring-2 ring-[#FFF8ED] dark:bg-[#FFF3E5] dark:text-[#382317] dark:ring-[#2B1B14]">
                 {metrics.occupiedRooms}
               </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-black ring-2 ring-[#0B0C0E]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F98419] text-[10px] font-bold text-[#FFFDF8] ring-2 ring-[#FFF8ED] dark:ring-[#2B1B14]">
                 {metrics.maintenanceRooms}
               </span>
             </div>
-            <span className="text-xs font-semibold text-neutral-300">
+            <span className="text-xs font-semibold text-[#5C4535] dark:text-[#C8B5A5]">
               {metrics.availableRooms} Kamar Siap Huni · Status Terhubung
             </span>
           </div>
 
           <Button
-            variant="lime"
+            variant="honey"
             onClick={() => onNavigateTab && onNavigateTab("rooms")}
-            className="gap-2 shadow-lime-glow font-black text-xs hover:scale-105 transition-transform"
+            className="gap-2 shadow-honey-glow font-black text-xs hover:scale-105 transition-transform"
           >
             <span>Inventaris Kamar</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -381,7 +388,7 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
       {/* 4 Core High-Level KPI Stat Cards with Staggered Cascading Entrance */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Saldo kas properti */}
-        <div style={{ animation: "popupSpringIn 0.35s var(--spring-smooth) both", animationDelay: "0ms" }}>
+        <div className="min-w-0">
           <StatCard
             title="Saldo Kas"
             value={formatRupiah(currentKpis.cash)}
@@ -396,7 +403,7 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
         </div>
 
         {/* Realisasi Kas Masuk (Revenue) */}
-        <div style={{ animation: "popupSpringIn 0.35s var(--spring-smooth) both", animationDelay: "60ms" }}>
+        <div className="min-w-0">
           <StatCard
             title="Uang Masuk (Kas)"
             value={formatRupiah(currentMonthData.income)}
@@ -413,7 +420,7 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
         </div>
 
         {/* Biaya yang sudah dibayarkan */}
-        <div style={{ animation: "popupSpringIn 0.35s var(--spring-smooth) both", animationDelay: "120ms" }}>
+        <div className="min-w-0">
           <StatCard
             title="Uang Keluar (Kas)"
             value={formatRupiah(currentMonthData.expense)}
@@ -428,7 +435,7 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
         </div>
 
         {/* Laba bersih bulan berjalan */}
-        <div style={{ animation: "popupSpringIn 0.35s var(--spring-smooth) both", animationDelay: "180ms" }}>
+        <div className="min-w-0">
           <StatCard
             title="Laba Bersih"
             value={formatRupiah(currentKpis.profit)}
@@ -444,25 +451,25 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
       </div>
 
       {/* SECTION 1: DIAGRAM GARIS PEMASUKAN DAN PENGELUARAN (CASHFLOW TREND TRACKER) */}
-      <div className="rounded-3xl border border-white/80 bg-white p-4 sm:p-7 shadow-spatial dark:bg-[#18181B] dark:border-white/10">
+      <div className="rounded-3xl border border-[#EADBC8] bg-[#FFFDF8] p-4 sm:p-7 shadow-spatial dark:bg-[#251915] dark:border-[#513C30]">
         {/* Chart Header & Controls */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-neutral-100 pb-5 dark:border-white/10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#EADBC8]/70 pb-5 dark:border-[#513C30]">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-black tracking-tight text-neutral-900 dark:text-white">
+              <h3 className="text-base font-black tracking-tight text-[#382317] dark:text-[#FFF8F0]">
                 Diagram Arus Kas: Pemasukan vs Pengeluaran
               </h3>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-black ${
                   netMarginPercent !== null && netMarginPercent >= 0
-                    ? "bg-[#D9FF43] text-[#0A0A0A]"
-                    : "bg-rose-500 text-white"
+                    ? "bg-[#FFF0CE] border border-[#E6B85C] text-[#382317] dark:bg-[#FFAD18] dark:text-[#382317]"
+                    : "bg-[#B85B48] text-white"
                 }`}
               >
                 Net Margin {netMarginPercent === null ? "—" : `${netMarginPercent}%`}
               </span>
             </div>
-            <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mt-0.5">
+            <p className="text-xs font-medium text-[#8F7968] dark:text-[#C8B5A5] mt-0.5">
               Seluruh pendapatan diterima, biaya dibayarkan, dan laba bersih pada periode yang dipilih.
             </p>
           </div>
@@ -483,57 +490,57 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
 
         {/* Metric Ticker Summary Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5">
-          <div className="rounded-2xl bg-neutral-50 p-4 border border-neutral-100 dark:bg-neutral-800/60 dark:border-white/5">
+          <div className="rounded-2xl bg-[#FFF8ED] p-4 border border-[#EADBC8] dark:bg-[#35231C]/75 dark:border-[#513C30]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
+              <span className="text-xs font-bold text-[#8F7968] dark:text-[#C8B5A5]">
                 Total Pemasukan (Gross)
               </span>
-              <span className="flex items-center text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full dark:bg-emerald-950/60">
+              <span className="flex items-center text-[10px] font-bold text-[#397A54] bg-[#397A54]/12 px-2 py-0.5 rounded-full dark:text-[#7CE0A3]">
                 <ArrowUpRight className="h-3 w-3 mr-0.5" /> Penerimaan
               </span>
             </div>
-            <p className="text-xl font-black text-neutral-900 dark:text-white mt-1">
+            <p className="text-xl font-black text-[#382317] dark:text-[#FFF8F0] mt-1 tabular-nums">
               {formatRupiah(totalPeriodIncome)}
             </p>
-            <p className="text-[10px] text-neutral-400 mt-0.5">Sewa kamar & kas masuk operasional</p>
+            <p className="text-[10px] text-[#8F7968] dark:text-[#C8B5A5] mt-0.5">Sewa kamar & kas masuk operasional</p>
           </div>
 
-          <div className="rounded-2xl bg-neutral-50 p-4 border border-neutral-100 dark:bg-neutral-800/60 dark:border-white/5">
+          <div className="rounded-2xl bg-[#FFF8ED] p-4 border border-[#EADBC8] dark:bg-[#35231C]/75 dark:border-[#513C30]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
+              <span className="text-xs font-bold text-[#8F7968] dark:text-[#C8B5A5]">
                 Total Pengeluaran (Beban)
               </span>
-              <span className="flex items-center text-[10px] font-bold text-neutral-700 bg-neutral-200 px-2 py-0.5 rounded-full dark:bg-neutral-700 dark:text-neutral-200">
+              <span className="flex items-center text-[10px] font-bold text-[#8C5116] bg-[#FFF0CE] px-2 py-0.5 rounded-full dark:bg-[#49322C] dark:text-[#FFDA91]">
                 <ArrowDownRight className="h-3 w-3 mr-0.5" /> Biaya Operasional
               </span>
             </div>
-            <p className="text-xl font-black text-neutral-900 dark:text-white mt-1">
+            <p className="text-xl font-black text-[#382317] dark:text-[#FFF8F0] mt-1 tabular-nums">
               {formatRupiah(totalPeriodExpense)}
             </p>
-            <p className="text-[10px] text-neutral-400 mt-0.5">Listrik induk, WiFi, gaji, kebersihan</p>
+            <p className="text-[10px] text-[#8F7968] dark:text-[#C8B5A5] mt-0.5">Listrik induk, WiFi, gaji, kebersihan</p>
           </div>
 
-          <div className="rounded-2xl bg-[#0A0A0A] p-4 text-white shadow-spatial border border-neutral-800">
+          <div className="rounded-2xl bg-[#3A2419] p-4 text-[#FFF3E5] shadow-spatial border border-[#513C30]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-400">Laba Bersih Operasional</span>
+              <span className="text-xs font-bold text-[#C8B5A5]">Laba Bersih Operasional</span>
               <span
                 className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
                   netMarginPercent !== null && netMarginPercent >= 0
-                    ? "text-[#0A0A0A] bg-[#D9FF43]"
-                    : "text-white bg-rose-500"
+                    ? "text-[#382317] bg-[#FFAD18]"
+                    : "text-white bg-[#B85B48]"
                 }`}
               >
                 {netMarginPercent === null ? "Margin —" : `${netMarginPercent}% Margin`}
               </span>
             </div>
             <p
-              className={`text-xl font-black mt-1 ${
-                totalPeriodNet >= 0 ? "text-[#D9FF43]" : "text-rose-400"
+              className={`text-xl font-black mt-1 tabular-nums ${
+                totalPeriodNet >= 0 ? "text-[#FFDA91]" : "text-[#FFB4A3]"
               }`}
             >
               {totalPeriodNet >= 0 ? `+${formatRupiah(totalPeriodNet)}` : formatRupiah(totalPeriodNet)}
             </p>
-            <p className="text-[10px] text-neutral-400 mt-0.5">Arus kas bersih setelah biaya</p>
+            <p className="text-[10px] text-[#C8B5A5] mt-0.5">Arus kas bersih setelah biaya</p>
           </div>
         </div>
 
@@ -543,23 +550,23 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
             <AreaChart data={displayedCashflowData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
               <defs>
                 <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#397A54" stopOpacity={0.32} />
+                  <stop offset="95%" stopColor="#397A54" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0A0A0A" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#0A0A0A" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#8F7968" stopOpacity={0.22} />
+                  <stop offset="95%" stopColor="#8F7968" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="netGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#D9FF43" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#D9FF43" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#FFAD18" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#FFAD18" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
 
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
-              <XAxis dataKey="period" stroke="#888888" fontSize={11} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EADBC8" opacity={0.55} />
+              <XAxis dataKey="period" stroke="#8F7968" fontSize={11} tickLine={false} />
               <YAxis
-                stroke="#888888"
+                stroke="#8F7968"
                 fontSize={11}
                 tickLine={false}
                 tickFormatter={(val) => {
@@ -570,39 +577,39 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
                 }}
               />
               <Tooltip
-                cursor={{ stroke: "#D9FF43", strokeWidth: 1.5, strokeDasharray: "4 4" }}
+                cursor={{ stroke: "#FFAD18", strokeWidth: 1.5, strokeDasharray: "4 4" }}
                 content={({ active, payload, label }) => {
                   if (active && payload && payload.length) {
                     const inc = (payload.find((p) => p.dataKey === "Pemasukan")?.value as number) || 0;
                     const exp = (payload.find((p) => p.dataKey === "Pengeluaran")?.value as number) || 0;
                     const net = (payload.find((p) => p.dataKey === "LabaBersih")?.value as number) ?? (inc - exp);
                     return (
-                      <div className="rounded-2xl bg-[#0B0C0E]/95 backdrop-blur-xl border border-white/10 p-3.5 shadow-2xl text-white text-xs min-w-[210px]">
-                        <p className="font-black text-neutral-400 text-[11px] mb-2 border-b border-white/10 pb-1.5 flex items-center justify-between">
+                      <div className="rounded-2xl bg-[#251915]/95 backdrop-blur-xl border border-[#513C30] p-3.5 shadow-2xl text-[#FFF3E5] text-xs min-w-[210px]">
+                        <p className="font-black text-[#C8B5A5] text-[11px] mb-2 border-b border-[#513C30] pb-1.5 flex items-center justify-between">
                           <span>Periode</span>
-                          <span className="text-white font-bold">{label}</span>
+                          <span className="text-[#FFF8F0] font-bold">{label}</span>
                         </p>
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between">
-                            <span className="flex items-center gap-1.5 text-neutral-300">
-                              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                            <span className="flex items-center gap-1.5 text-[#C8B5A5]">
+                              <span className="h-2 w-2 rounded-full bg-[#397A54]" />
                               Pemasukan:
                             </span>
-                            <span className="font-bold text-emerald-400">{formatRupiah(inc)}</span>
+                            <span className="font-bold text-[#7CE0A3]">{formatRupiah(inc)}</span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="flex items-center gap-1.5 text-neutral-300">
-                              <span className="h-2 w-2 rounded-full bg-neutral-400" />
+                            <span className="flex items-center gap-1.5 text-[#C8B5A5]">
+                              <span className="h-2 w-2 rounded-full bg-[#B85B48]" />
                               Pengeluaran:
                             </span>
-                            <span className="font-bold text-neutral-300">{formatRupiah(exp)}</span>
+                            <span className="font-bold text-[#FFB4A3]">{formatRupiah(exp)}</span>
                           </div>
-                          <div className="flex items-center justify-between border-t border-white/10 pt-1.5 mt-1 font-black">
-                            <span className="flex items-center gap-1.5 text-[#D9FF43]">
-                              <span className="h-2 w-2 rounded-full bg-[#D9FF43]" />
+                          <div className="flex items-center justify-between border-t border-[#513C30] pt-1.5 mt-1 font-black">
+                            <span className="flex items-center gap-1.5 text-[#FFDA91]">
+                              <span className="h-2 w-2 rounded-full bg-[#FFAD18]" />
                               Laba Bersih:
                             </span>
-                            <span className={net >= 0 ? "text-[#D9FF43]" : "text-rose-400"}>{formatRupiah(net)}</span>
+                            <span className={net >= 0 ? "text-[#FFDA91]" : "text-[#FFB4A3]"}>{formatRupiah(net)}</span>
                           </div>
                         </div>
                       </div>
@@ -616,69 +623,69 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
               <Area
                 type="monotone"
                 dataKey="Pemasukan"
-                stroke="#10B981"
+                stroke="#397A54"
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#incomeGradient)"
-                activeDot={{ r: 6, fill: "#10B981", stroke: "#0B0C0E", strokeWidth: 3 }}
+                activeDot={{ r: 6, fill: "#397A54", stroke: "#FFFDF8", strokeWidth: 3 }}
               />
 
               {/* Area 2: Pengeluaran */}
               <Area
                 type="monotone"
                 dataKey="Pengeluaran"
-                stroke="#0A0A0A"
+                stroke="#B85B48"
                 strokeWidth={2.5}
                 strokeDasharray="4 4"
                 fillOpacity={1}
                 fill="url(#expenseGradient)"
-                activeDot={{ r: 5, fill: "#FFFFFF", stroke: "#0B0C0E", strokeWidth: 2.5 }}
+                activeDot={{ r: 5, fill: "#B85B48", stroke: "#FFFDF8", strokeWidth: 2.5 }}
               />
 
               {/* Line 3: Laba Bersih */}
               <Line
                 type="monotone"
                 dataKey="LabaBersih"
-                stroke="#84CC16"
+                stroke="#F98419"
                 strokeWidth={3}
-                dot={{ r: 4, fill: "#D9FF43", strokeWidth: 2, stroke: "#0A0A0A" }}
-                activeDot={{ r: 7, fill: "#D9FF43", stroke: "#0B0C0E", strokeWidth: 3 }}
+                dot={{ r: 4, fill: "#FFAD18", strokeWidth: 2, stroke: "#382317" }}
+                activeDot={{ r: 7, fill: "#FFAD18", stroke: "#382317", strokeWidth: 3 }}
               />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
         {/* Legend Custom Strip */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-6 border-t border-neutral-100 pt-4 text-xs dark:border-white/10">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-6 border-t border-[#EADBC8]/70 pt-4 text-xs dark:border-[#513C30]">
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-[#10B981]" />
-            <span className="font-bold text-neutral-800 dark:text-neutral-200">Pemasukan (Gross Income)</span>
+            <span className="h-3 w-3 rounded-full bg-[#397A54]" />
+            <span className="font-bold text-[#382317] dark:text-[#FFF3E5]">Pemasukan (Gross Income)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-[#0A0A0A] dark:bg-white" />
-            <span className="font-bold text-neutral-800 dark:text-neutral-200">Pengeluaran (Operasional)</span>
+            <span className="h-3 w-3 rounded-full bg-[#B85B48]" />
+            <span className="font-bold text-[#382317] dark:text-[#FFF3E5]">Pengeluaran (Operasional)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-[#D9FF43] ring-1 ring-black/20" />
-            <span className="font-bold text-neutral-800 dark:text-neutral-200">Laba Bersih (Net Profit)</span>
+            <span className="h-3 w-3 rounded-full bg-[#FFAD18] ring-1 ring-[#382317]/20" />
+            <span className="font-bold text-[#382317] dark:text-[#FFF3E5]">Laba Bersih (Net Profit)</span>
           </div>
         </div>
       </div>
 
       {/* SECTION 2: DIAGRAM PENGHUNI & OKUPANSI ANALYTICS */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="app-deferred-section grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         {/* Left 5 Cols: Donut Chart Status Okupansi Kamar */}
-        <div className="lg:col-span-5 rounded-3xl border border-white/80 bg-white p-6 shadow-spatial dark:bg-[#18181B] dark:border-white/10 flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-4 dark:border-white/10">
+        <div className="lg:col-span-5 rounded-3xl border border-[#EADBC8] bg-[#FFFDF8] p-6 shadow-spatial dark:bg-[#251915] dark:border-[#513C30] flex flex-col justify-between">
+          <div className="flex items-center justify-between border-b border-[#EADBC8]/70 pb-4 dark:border-[#513C30]">
             <div>
-              <h3 className="text-sm font-black tracking-tight text-neutral-900 dark:text-white">
+              <h3 className="text-sm font-black tracking-tight text-[#382317] dark:text-[#FFF8F0]">
                 Diagram Okupansi & Status Kamar
               </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-[#8F7968] dark:text-[#C8B5A5]">
                 Komposisi ketersediaan unit sewa saat ini
               </p>
             </div>
-            <Badge variant="obsidian">{metrics.totalRooms} Unit Total</Badge>
+            <Badge variant="default">{metrics.totalRooms} Unit Total</Badge>
           </div>
 
           <div className="my-3 flex h-52 items-center justify-center relative">
@@ -700,9 +707,10 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
                 <Tooltip
                   formatter={(val: number) => [`${val} Kamar`, ""]}
                   contentStyle={{
-                    backgroundColor: "#0A0A0A",
+                    backgroundColor: "#251915",
+                    borderColor: "#513C30",
                     borderRadius: "1rem",
-                    color: "#fff",
+                    color: "#FFF3E5",
                     fontSize: "12px",
                     fontWeight: "bold",
                   }}
@@ -712,14 +720,14 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
 
             {/* Centered Rate Badge */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-black text-neutral-900 dark:text-white">
+              <span className="text-2xl font-black text-[#382317] dark:text-[#FFF8F0]">
                 {metrics.occupancyRate}%
               </span>
-              <span className="text-[10px] font-bold text-neutral-400 uppercase">Okupansi</span>
+              <span className="text-[10px] font-bold text-[#8F7968] dark:text-[#C8B5A5] uppercase">Okupansi</span>
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-neutral-100 pt-3 text-xs dark:border-white/10">
+          <div className="space-y-2 border-t border-[#EADBC8]/70 pt-3 text-xs dark:border-[#513C30]">
             {occupancyChartData.map((item) => (
               <div key={item.name} className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -727,11 +735,11 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
                     className="h-3 w-3 rounded-full ring-1 ring-black/10"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="font-bold text-neutral-700 dark:text-neutral-300">
+                  <span className="font-bold text-[#5C4535] dark:text-[#C8B5A5]">
                     {item.name}
                   </span>
                 </div>
-                <span className="font-black text-neutral-900 dark:text-white">
+                <span className="font-black text-[#382317] dark:text-[#FFF8F0] tabular-nums">
                   {item.value} Unit (
                   {metrics.totalRooms > 0
                     ? Math.round((item.value / metrics.totalRooms) * 100)
@@ -744,7 +752,7 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
         </div>
 
         {/* Right 7 Cols: Tren Historis Okupansi & Distribusi Tipe Unit */}
-        <div className="lg:col-span-7 rounded-3xl border border-white/80 bg-white p-6 shadow-spatial dark:bg-[#18181B] dark:border-white/10 flex flex-col justify-between">
+        <div className="lg:col-span-7 rounded-3xl border border-[#EADBC8] bg-[#FFFDF8] p-6 shadow-spatial dark:bg-[#251915] dark:border-[#513C30] flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--app-border-soft)] pb-4">
             <div>
               <h3 className="text-sm font-black tracking-tight text-[var(--app-ink-strong)]">
@@ -772,11 +780,11 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
               <div className="h-52 w-full mt-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={monthlyCashflowData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" opacity={0.6} />
-                    <XAxis dataKey="period" stroke="#888888" fontSize={11} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EADBC8" opacity={0.55} />
+                    <XAxis dataKey="period" stroke="#8F7968" fontSize={11} tickLine={false} />
                     <YAxis
                       domain={[50, 100]}
-                      stroke="#888888"
+                      stroke="#8F7968"
                       fontSize={11}
                       tickLine={false}
                       tickFormatter={(val) => `${val}%`}
@@ -784,9 +792,10 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
                     <Tooltip
                       formatter={(val: number) => [`${val}% Okupansi`, ""]}
                       contentStyle={{
-                        backgroundColor: "#0A0A0A",
+                        backgroundColor: "#251915",
+                        borderColor: "#513C30",
                         borderRadius: "1rem",
-                        color: "#fff",
+                        color: "#FFF3E5",
                         fontSize: "12px",
                         fontWeight: "bold",
                       }}
@@ -794,20 +803,20 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
                     <Line
                       type="monotone"
                       dataKey="okupansi"
-                      stroke="#0A0A0A"
+                      stroke="#F98419"
                       strokeWidth={3.5}
-                      dot={{ r: 5, fill: "#D9FF43", stroke: "#0A0A0A", strokeWidth: 2 }}
-                      activeDot={{ r: 7, fill: "#D9FF43" }}
+                      dot={{ r: 5, fill: "#FFAD18", stroke: "#382317", strokeWidth: 2 }}
+                      activeDot={{ r: 7, fill: "#FFAD18" }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
 
-              <div className="mt-3 flex items-center justify-between rounded-2xl bg-neutral-50 p-3 text-xs dark:bg-neutral-800/60">
-                <span className="font-semibold text-neutral-600 dark:text-neutral-300">
-                  Rata-rata Retensi Sewa Penghuni: <strong className="text-neutral-900 dark:text-white">8.4 Bulan</strong>
+              <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#FFF8ED] border border-[#EADBC8] p-3 text-xs dark:bg-[#35231C]/75 dark:border-[#513C30]">
+                <span className="font-semibold text-[#5C4535] dark:text-[#C8B5A5]">
+                  Rata-rata Retensi Sewa Penghuni: <strong className="text-[#382317] dark:text-[#FFF8F0]">8.4 Bulan</strong>
                 </span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="font-bold text-[#397A54] dark:text-[#7CE0A3]">
                   Tingkat Perpanjangan 88%
                 </span>
               </div>
@@ -815,27 +824,27 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
           ) : (
             <div className="my-3 space-y-3">
               {roomTypesList.map((rt) => (
-                <div key={rt.name} className="rounded-2xl border border-neutral-100 bg-neutral-50 p-3 text-xs dark:bg-neutral-800/50 dark:border-white/5">
+                <div key={rt.name} className="rounded-2xl border border-[#EADBC8] bg-[#FFF8ED] p-3 text-xs dark:bg-[#35231C]/75 dark:border-[#513C30]">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-extrabold text-neutral-900 dark:text-white text-sm">
+                    <span className="font-extrabold text-[#382317] dark:text-[#FFF8F0] text-sm">
                       {rt.name}
                     </span>
-                    <span className="font-bold text-neutral-600 dark:text-neutral-300">
+                    <span className="font-bold text-[#8F7968] dark:text-[#C8B5A5]">
                       {rt.occupied}/{rt.total} Terisi ({rt.rate}%)
                     </span>
                   </div>
 
                   {/* Progress Bar */}
-                  <div className="w-full h-2.5 rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden">
+                  <div className="w-full h-2.5 rounded-full bg-[#EADBC8]/70 dark:bg-[#49322C] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#0A0A0A] dark:bg-[#D9FF43] transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-[#FFDA91] to-[#FFAD18] transition-all duration-500"
                       style={{ width: `${rt.rate}%` }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between mt-1 text-[11px] text-neutral-400">
+                  <div className="flex items-center justify-between mt-1 text-[11px] text-[#8F7968] dark:text-[#C8B5A5]">
                     <span>Estimasi Omzet: {formatRupiah(rt.revenue)}/bln</span>
-                    <span className="font-semibold text-neutral-700 dark:text-neutral-300">
+                    <span className="font-semibold text-[#382317] dark:text-[#FFF3E5]">
                       {rt.total - rt.occupied} Kamar Kosong
                     </span>
                   </div>
@@ -845,8 +854,8 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
           )}
 
           {/* Quick CTA Bottom */}
-          <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-3 dark:border-white/10">
-            <span className="text-xs font-semibold text-neutral-500">
+          <div className="mt-3 flex items-center justify-between border-t border-[#EADBC8]/70 pt-3 dark:border-[#513C30]">
+            <span className="text-xs font-semibold text-[#8F7968] dark:text-[#C8B5A5]">
               {activeLeases.length} Kontrak Sewa Aktif Terdaftar
             </span>
             <Button
@@ -863,51 +872,51 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
       </div>
 
       {/* SECTION 3: RECENT AUDIT CASHFLOW & PENDING INVOICES WATCHLIST */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="app-deferred-section grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         {/* Left 7 Cols: Log Arus Kas Masuk Terverifikasi */}
-        <div className="lg:col-span-7 rounded-3xl border border-white/80 bg-white shadow-spatial dark:bg-[#18181B] dark:border-white/10 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-neutral-100 p-5 dark:border-white/10">
+        <div className="lg:col-span-7 rounded-3xl border border-[#EADBC8] bg-[#FFFDF8] shadow-spatial dark:bg-[#251915] dark:border-[#513C30] overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#EADBC8]/70 p-5 dark:border-[#513C30]">
             <div>
-              <h3 className="text-sm font-black tracking-tight text-neutral-900 dark:text-white">
+              <h3 className="text-sm font-black tracking-tight text-[#382317] dark:text-[#FFF8F0]">
                 Pemasukan Terbaru
               </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-[#8F7968] dark:text-[#C8B5A5]">
                 Pembayaran sewa dan pendapatan manual dari daftar transaksi
               </p>
             </div>
-            <Badge variant="lime">Live Audit</Badge>
+            <Badge variant="honey">Live Audit</Badge>
           </div>
 
-          <div className="divide-y divide-neutral-100 dark:divide-white/5">
+          <div className="divide-y divide-[#EADBC8]/60 dark:divide-[#513C30]">
             {metrics.recentPayments.length === 0 ? (
-              <div className="p-8 text-center text-xs text-neutral-500">
+              <div className="p-8 text-center text-xs text-[#8F7968] dark:text-[#C8B5A5]">
                 Belum ada uang masuk yang tercatat.
               </div>
             ) : (
               metrics.recentPayments.slice(0, 5).map((pay) => (
                 <div
                   key={pay.id}
-                  className="flex items-center justify-between p-4 px-5 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40"
+                  className="flex items-center justify-between p-4 px-5 transition-colors hover:bg-[#FFF0CE]/40 dark:hover:bg-[#35231C]/50"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#D9FF43]/25 text-neutral-900 dark:text-[#D9FF43]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF0CE] border border-[#E6B85C] text-[#382317] dark:bg-[#FFAD18]/20 dark:border-[#FFAD18]/40 dark:text-[#FFDA91]">
                       <ArrowUpRight className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-extrabold text-neutral-900 dark:text-white">
+                      <p className="text-xs font-extrabold text-[#382317] dark:text-[#FFF8F0]">
                         Kamar {pay.room_number} • {pay.tenant_name}
                       </p>
-                      <p className="text-[11px] text-neutral-400">
+                      <p className="text-[11px] text-[#8F7968] dark:text-[#C8B5A5]">
                         {pay.invoice_number} • Metode: {pay.payment_method}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <p className="text-xs font-black text-neutral-900 dark:text-white">
+                    <p className="text-xs font-black text-[#382317] dark:text-[#FFF8F0] tabular-nums">
                       +{formatRupiah(pay.amount)}
                     </p>
-                    <p className="text-[10px] font-medium text-neutral-400">
+                    <p className="text-[10px] font-medium text-[#8F7968] dark:text-[#C8B5A5]">
                       {formatDateIndo(pay.paid_at)}
                     </p>
                   </div>
@@ -918,18 +927,18 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
         </div>
 
         {/* Right 5 Cols: Pending Invoices Watchlist */}
-        <div className="lg:col-span-5 rounded-3xl border border-white/80 bg-white shadow-spatial dark:bg-[#18181B] dark:border-white/10 p-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-3xl border border-[#EADBC8] bg-[#FFFDF8] shadow-spatial dark:bg-[#251915] dark:border-[#513C30] p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-3.5 dark:border-white/10">
+            <div className="flex items-center justify-between border-b border-[#EADBC8]/70 pb-3.5 dark:border-[#513C30]">
               <div>
-                <h3 className="text-sm font-black tracking-tight text-neutral-900 dark:text-white">
+                <h3 className="text-sm font-black tracking-tight text-[#382317] dark:text-[#FFF8F0]">
                   Watchlist Tagihan Belum Lunas
                 </h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs text-[#8F7968] dark:text-[#C8B5A5]">
                   Prioritas penagihan & reminder WhatsApp
                 </p>
               </div>
-              <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+              <span className="rounded-full bg-[#B85B48]/15 px-2.5 py-0.5 text-xs font-bold text-[#9C493B] dark:bg-[#B85B48]/25 dark:text-[#FFB4A3]">
                 {metrics.unpaidInvoicesCount} Tertunda
               </span>
             </div>
@@ -941,27 +950,27 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
                 .map((inv) => (
                   <div
                     key={inv.id}
-                    className="flex items-center justify-between rounded-2xl bg-neutral-50 p-3 text-xs dark:bg-neutral-800/50"
+                    className="flex items-center justify-between rounded-2xl bg-[#FFF8ED] border border-[#EADBC8]/70 p-3 text-xs dark:bg-[#35231C]/75 dark:border-[#513C30]"
                   >
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-neutral-900 dark:text-white">
+                        <span className="font-bold text-[#382317] dark:text-[#FFF8F0]">
                           Kamar {inv.room_number}
                         </span>
-                        <span className="text-[10px] text-neutral-400">({inv.tenant_name})</span>
+                        <span className="text-[10px] text-[#8F7968] dark:text-[#C8B5A5]">({inv.tenant_name})</span>
                       </div>
-                      <p className="text-[10px] text-rose-600 font-semibold mt-0.5">
+                      <p className="text-[10px] text-[#B85B48] dark:text-[#FFB4A3] font-semibold mt-0.5">
                         Jatuh tempo: {formatDateIndo(inv.due_date)}
                       </p>
                     </div>
 
                     <div className="text-right">
-                      <p className="font-black text-neutral-900 dark:text-white">
+                      <p className="font-black text-[#382317] dark:text-[#FFF8F0] tabular-nums">
                         {formatRupiah(receivables([inv]).total)}
                       </p>
                       <button
                         onClick={() => onNavigateTab && onNavigateTab("billing")}
-                        className="text-[10px] font-bold text-blue-600 hover:underline mt-0.5"
+                        className="text-[10px] font-bold text-[#B45D0E] dark:text-[#FFAD18] hover:underline mt-0.5"
                       >
                         Kirim WA ↗
                       </button>
@@ -971,7 +980,7 @@ export function OwnerDashboardView({ onNavigateTab }: OwnerDashboardViewProps) {
             </div>
           </div>
 
-          <div className="mt-4 border-t border-neutral-100 pt-3 dark:border-white/10">
+          <div className="mt-4 border-t border-[#EADBC8]/70 pt-3 dark:border-[#513C30]">
             <Button
               variant="default"
               size="sm"

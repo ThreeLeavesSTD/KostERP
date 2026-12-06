@@ -17,6 +17,7 @@ import { RoomType } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
 import { notify } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 import { formatRupiahInput, parseRupiahInput } from "@/lib/utils";
 
 interface RoomTypeModalProps {
@@ -49,6 +50,7 @@ export function RoomTypeModal({
   onSuccess,
 }: RoomTypeModalProps) {
   const formId = useId();
+  const { activeBusiness, activeProperty } = useAuth();
   const [name, setName] = useState("");
   const [basePrice, setBasePrice] = useState<number>(1500000);
   const [roomSize, setRoomSize] = useState("");
@@ -105,6 +107,15 @@ export function RoomTypeModal({
 
   const handleUploadPhotos = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    if (!activeBusiness?.id || !activeProperty?.id) {
+      notify.alert({
+        title: "Workspace belum dipilih",
+        message: "Pilih Bisnis & Kost Room aktif sebelum mengunggah foto kamar.",
+        variant: "danger",
+      });
+      return;
+    }
+
     setIsUploadingPhotos(true);
     const supabase = createClient();
     const newUrls: string[] = [...photos];
@@ -116,7 +127,7 @@ export function RoomTypeModal({
 
       for (const file of Array.from(files)) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-        const path = `room-types/${folderSlug}/${Date.now()}-${safeName}`;
+        const path = `${activeBusiness.id}/${activeProperty.id}/room-types/${folderSlug}/${Date.now()}-${safeName}`;
         const { error } = await supabase.storage.from("room-photos").upload(path, file);
 
         if (error) {
@@ -211,9 +222,9 @@ export function RoomTypeModal({
           <Button
             type="submit"
             form={formId}
-            variant="lime"
+            variant="honey"
             disabled={isSubmitting}
-            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+            className="flex-1 sm:flex-initial font-black shadow-honey-glow"
           >
             {isSubmitting ? "Menyimpan..." : roomTypeToEdit ? "Simpan Perubahan Tipe" : "Buat Tipe Kamar"}
           </Button>
@@ -223,7 +234,7 @@ export function RoomTypeModal({
       <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Sync Info Banner */}
         <div className="flex items-start gap-2.5 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3 text-xs font-medium text-[var(--app-ink)]">
-          <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#D9FF43]/20 text-emerald-700 dark:text-[#D9FF43]">
+          <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#FFF0CE] dark:bg-[#FFAD18]/20 text-[#B45D0E] dark:text-[#FFAD18]">
             <Globe className="h-3.5 w-3.5" />
           </div>
           <p className="leading-snug">
@@ -330,6 +341,9 @@ export function RoomTypeModal({
               onChange={(e) => setCustomFacility(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
+                  if (e.nativeEvent.isComposing || e.keyCode === 229) {
+                    return;
+                  }
                   e.preventDefault();
                   handleAddCustomFacility(e);
                 }
@@ -375,6 +389,8 @@ export function RoomTypeModal({
                 <img
                   src={url}
                   alt={`Tipe ${name} ${idx + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
                 <button

@@ -65,7 +65,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
   const getBadgeStyle = (variant?: string) => {
     switch (variant) {
       case "lime":
-        return "border-lime-500/40 bg-[#D9FF43]/20 text-neutral-900 dark:text-[#D9FF43]";
+        return "border-[#FFAD18]/45 bg-[#FFF0CE] text-[#6E4427] dark:bg-[#FFAD18]/20 dark:text-[#FFDA91]";
       case "emerald":
         return "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
       case "amber":
@@ -80,7 +80,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
   const getHighlightStyle = (color?: string) => {
     switch (color) {
       case "lime":
-        return "text-[#0A0A0A] dark:text-[#D9FF43]";
+        return "text-[#B45D0E] dark:text-[#FFAD18]";
       case "emerald":
         return "text-emerald-600 dark:text-emerald-400";
       case "rose":
@@ -108,11 +108,11 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] p-4 shadow-sm hover:border-[#D9FF43]/80 hover:shadow-lime-glow transition-all duration-200 my-2">
+    <div className="w-full rounded-2xl border border-[#EADBC8] dark:border-[#513C30] bg-[#FFFDF8] dark:bg-[#251915] p-4 shadow-sm hover:border-[#FFAD18] hover:shadow-honey-glow transition-all duration-200 my-2">
       {/* 1. Header: Icon, Title, Subtitle, & Badge */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#D9FF43] dark:text-[#0A0A0A] shadow-xs shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#3A2419] text-[#FFAD18] dark:bg-[#FFAD18] dark:text-[#382317] shadow-xs shrink-0">
             {getCardIcon()}
           </div>
           <div>
@@ -140,7 +140,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
 
       {/* 2. Highlight Box (e.g. Price, Token Code, Total Amount) */}
       {card.highlight && (
-        <div className="mt-3 rounded-xl bg-neutral-50 dark:bg-[#18181C] border border-neutral-200/70 dark:border-neutral-800/80 p-3 flex items-center justify-between">
+        <div className="mt-3 rounded-xl bg-[#FFF6E3] dark:bg-[#35231C] border border-[#EADBC8] dark:border-[#513C30] p-3 flex items-center justify-between">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
               {card.highlight.label}
@@ -153,7 +153,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
           {card.type === "token" && card.rawItem?.token_code && (
             <button
               onClick={() => handleCopy(card.rawItem.token_code)}
-              className="flex items-center gap-1 text-xs font-bold text-neutral-700 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-[#D9FF43] bg-white dark:bg-[#202025] px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 transition-colors shadow-xs"
+              className="flex items-center gap-1 text-xs font-bold text-[#6E4427] hover:text-[#382317] dark:text-[#FFF3E5] dark:hover:text-[#FFAD18] bg-[#FFFDF8] dark:bg-[#251915] px-2.5 py-1.5 rounded-lg border border-[#EADBC8] dark:border-[#513C30] transition-colors shadow-xs"
               title="Salin Kode Token"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
@@ -169,7 +169,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
           {card.facts.map((fact, idx) => (
             <div
               key={idx}
-              className="rounded-lg bg-neutral-50/70 dark:bg-[#161619] p-2 border border-neutral-100 dark:border-neutral-800/60"
+              className="rounded-lg bg-[#FFF6E3]/80 dark:bg-[#35231C]/80 p-2 border border-[#EADBC8]/70 dark:border-[#513C30]"
             >
               <span className="text-[10px] font-medium text-neutral-400 dark:text-neutral-500 block">
                 {fact.label}
@@ -188,7 +188,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
           {card.tags.map((tag, idx) => (
             <span
               key={idx}
-              className="rounded-md bg-neutral-100 dark:bg-[#1A1A1E] border border-neutral-200/80 dark:border-neutral-800 px-2 py-0.5 text-[10px] font-bold text-neutral-600 dark:text-neutral-300"
+              className="rounded-md bg-[#FFF0CE] dark:bg-[#35231C] border border-[#EADBC8] dark:border-[#513C30] px-2 py-0.5 text-[10px] font-bold text-[#6E4427] dark:text-[#FFDA91]"
             >
               {tag}
             </span>
@@ -198,7 +198,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
 
       {/* 5. Description / Notes */}
       {card.description && (
-        <p className="mt-2.5 text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400 bg-neutral-50/50 dark:bg-[#151518] p-2 rounded-lg border border-neutral-100 dark:border-neutral-800/60">
+        <p className="mt-2.5 text-[11px] leading-relaxed text-[#6E4427] dark:text-[#C8B5A5] bg-[#FFF6E3]/70 dark:bg-[#35231C]/70 p-2 rounded-lg border border-[#EADBC8]/70 dark:border-[#513C30]">
           {card.description}
         </p>
       )}
@@ -212,7 +212,7 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
                 <button
                   key={idx}
                   onClick={() => handleCopy(action.copyText!)}
-                  className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-[#1A1A1E] px-3 py-1.5 text-xs font-bold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="rounded-xl border border-[#EADBC8] dark:border-[#513C30] bg-[#FFF6E3] dark:bg-[#35231C] px-3 py-1.5 text-xs font-bold text-[#382317] dark:text-[#FFF3E5] hover:bg-[#FFF0CE] dark:hover:bg-[#49322C] transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{action.title}</span>
@@ -224,14 +224,14 @@ export function AdaptiveCard({ card, onNavigateTab }: AdaptiveCardProps) {
               <Button
                 key={idx}
                 size="sm"
-                variant={action.style === "lime" ? "lime" : "default"}
+                variant={action.style === "lime" ? "honey" : "default"}
                 onClick={() => {
                   if (action.targetTab && onNavigateTab) {
                     onNavigateTab(action.targetTab);
                   }
                 }}
                 className={`h-8 text-[11px] font-black gap-1 cursor-pointer ${
-                  action.style === "lime" ? "shadow-lime-glow" : ""
+                  action.style === "lime" ? "shadow-honey-glow" : ""
                 }`}
               >
                 <span>{action.title}</span>
@@ -321,7 +321,7 @@ export function FormattedMarkdown({ text }: { text: string }) {
           const bulletContent = trimmed.replace(/^[*•-]\s+/, "");
           return (
             <div key={idx} className="flex items-start gap-2 pl-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A] dark:bg-[#D9FF43] mt-2 shrink-0" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F98419] dark:bg-[#FFAD18] mt-2 shrink-0" />
               <div className="flex-1">
                 <InlineMarkdownSpan text={bulletContent} />
               </div>
@@ -390,7 +390,7 @@ function InlineMarkdownSpan({ text }: { text: string }) {
           return (
             <code
               key={i}
-              className="rounded-md bg-neutral-100 dark:bg-[#1C1C20] px-1.5 py-0.5 font-mono text-[11px] font-bold text-neutral-800 dark:text-[#D9FF43] border border-neutral-200/80 dark:border-neutral-700"
+              className="rounded-md bg-[#FFF0CE] dark:bg-[#35231C] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#382317] dark:text-[#FFAD18] border border-[#EADBC8] dark:border-[#513C30]"
             >
               {part.slice(1, -1)}
             </code>

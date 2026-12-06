@@ -1006,7 +1006,7 @@ export const initialFinanceWallets: FinanceWallet[] = [
     category_name: "Cash",
     type: "cash",
     initial_balance: 1500000,
-    color: "#D9FF43",
+    color: "#FFAD18",
     icon: "cash",
     is_default: false,
     created_at: "2026-01-01T00:00:00Z",

@@ -192,9 +192,9 @@ export function LeadModal({
           <Button
             type="submit"
             form={formId}
-            variant="lime"
+            variant="honey"
             disabled={isSubmitting}
-            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+            className="flex-1 sm:flex-initial font-black shadow-honey-glow"
           >
             {isSubmitting ? "Menyimpan..." : leadToEdit ? "Simpan Perubahan" : "Tambah Lead"}
           </Button>

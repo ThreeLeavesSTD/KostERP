@@ -88,7 +88,7 @@ export function CommandPopover({
         }}
         className={cn(
           "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-ink)] shadow-xs transition-all active:scale-95",
-          open && "border-[#D9FF43] bg-[var(--app-accent-soft)]",
+          open && "border-[#FFAD18] bg-[var(--app-accent-soft)]",
           triggerClassName
         )}
       >
@@ -99,9 +99,10 @@ export function CommandPopover({
         <div
           id={menuId}
           role="menu"
+          data-align={align}
           className={cn(
             "app-command-popover absolute top-full z-50 mt-2 animate-in fade-in zoom-in-95 duration-150",
-            align === "right" ? "right-0" : "left-0"
+            align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left"
           )}
         >
           {items.map((item, idx) => (
@@ -129,7 +130,7 @@ export function CommandPopover({
                     item.tone === "danger"
                       ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                       : item.tone === "accent"
-                      ? "bg-[#D9FF43] text-[#0A0A0A]"
+                      ? "bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] text-[#382317]"
                       : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-strong)]"
                   )}
                 >

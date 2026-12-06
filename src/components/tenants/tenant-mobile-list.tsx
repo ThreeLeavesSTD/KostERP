@@ -85,7 +85,7 @@ export function TenantMobileList({
               <article className="min-w-0 p-4">
                 <div className="flex items-center gap-3">
                   {/* Circular Avatar */}
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0B0C0E] text-xs font-black text-[#D9FF43] border border-white/10">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3A2419] text-xs font-black text-[#FFAD18] border border-[#513C30]/40">
                     {initials}
                   </div>
 
@@ -106,7 +106,7 @@ export function TenantMobileList({
                       </h3>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         {roomNumber ? (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#D9FF43] px-2 py-0.5 text-[10px] font-black text-[#0A0A0A] tabular-nums">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFAD18] px-2 py-0.5 text-[10px] font-black text-[#382317] tabular-nums">
                             <DoorClosed className="h-2.5 w-2.5" />
                             Kamar {roomNumber}
                           </span>
@@ -132,7 +132,7 @@ export function TenantMobileList({
                     href={`https://wa.me/${tenant.phone_number.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#D9FF43] px-3.5 text-xs font-black text-[#0A0A0A] shadow-xs transition-transform active:scale-[0.97] tabular-nums"
+                    className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] px-3.5 text-xs font-black text-[#382317] shadow-xs transition-transform active:scale-[0.97] tabular-nums"
                   >
                     <Phone className="h-3.5 w-3.5" />
                     <span>{tenant.phone_number}</span>

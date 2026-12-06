@@ -154,8 +154,8 @@ export function TokenPurchaseModal({
           <Button
             type="submit"
             form={formId}
-            variant="lime"
-            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-lime-glow"
+            variant="honey"
+            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-honey-glow"
           >
             <Zap className="h-4 w-4" />
             <span>Simpan Transaksi Token</span>
@@ -269,7 +269,7 @@ export function TokenPurchaseModal({
 
           <div className="flex items-center justify-between border-t border-[var(--app-border-soft)] pt-2.5 text-xs">
             <span className="font-semibold text-[var(--app-ink-muted)]">Laba Bersih Kost:</span>
-            <span className="text-sm font-black tabular-nums text-emerald-700 dark:text-[#D9FF43]">
+            <span className="text-sm font-black tabular-nums text-[#397A54] dark:text-[#FFAD18]">
               {margin >= 0 ? `+${formatRupiah(margin)}` : formatRupiah(margin)}
             </span>
           </div>

@@ -123,8 +123,8 @@ export function TenantFormModal({
           <Button
             type="submit"
             form={formId}
-            variant="lime"
-            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+            variant="honey"
+            className="flex-1 sm:flex-initial font-black shadow-honey-glow"
           >
             {tenantToEdit ? "Simpan Perubahan" : "Daftarkan Penghuni"}
           </Button>

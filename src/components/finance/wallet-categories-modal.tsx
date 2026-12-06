@@ -115,31 +115,31 @@ export function WalletCategoriesModal({
     >
       <div className="space-y-4">
         {/* Header matching Reference Screenshot 3 */}
-        <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-white/10">
+        <div className="flex items-center justify-between pb-3 border-b border-[#EADBC8] dark:border-[#513C30]">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D9FF43]/20 text-[#0A0A0A] dark:text-[#D9FF43] border border-[#D9FF43]/30 text-xl font-black">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0CE] text-[#B45D0E] dark:bg-[#FFAD18]/20 dark:text-[#FFAD18] border border-[#FFAD18]/35 text-xl font-black">
               🗂️
             </div>
             <div>
-              <h3 className="text-base font-black text-neutral-900 dark:text-white">
+              <h3 className="text-base font-black text-[#382317] dark:text-[#FFF3E5]">
                 Kelola Kategori
               </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-[#8F7968] dark:text-[#C8B5A5]">
                 Kustomisasi tipe dan ikon dompet kamu
               </p>
             </div>
           </div>
         </div>
 
-        {/* Kind Toggle Tabs matching Reference Screenshot 3 */}
+        {/* Kind Toggle Tabs */}
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setActiveKind("asset")}
             className={`flex items-center justify-center gap-2 rounded-2xl py-2.5 px-4 text-xs font-black transition-all ${
               activeKind === "asset"
-                ? "bg-[#D9FF43] text-[#0A0A0A] shadow-lime-glow font-black"
-                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-900 dark:text-neutral-400"
+                ? "bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] text-[#382317] shadow-honey-glow font-black"
+                : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
             }`}
           >
             <TrendingUp className="h-4 w-4" />
@@ -151,8 +151,8 @@ export function WalletCategoriesModal({
             onClick={() => setActiveKind("liability")}
             className={`flex items-center justify-center gap-2 rounded-2xl py-2.5 px-4 text-xs font-black transition-all ${
               activeKind === "liability"
-                ? "bg-rose-600 text-white shadow-spatial font-black"
-                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-900 dark:text-neutral-400"
+                ? "bg-[#B85B48] text-[#FFFDF8] shadow-spatial font-black"
+                : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
             }`}
           >
             <TrendingDown className="h-4 w-4" />
@@ -164,7 +164,7 @@ export function WalletCategoriesModal({
         {isAdding ? (
           <form
             onSubmit={handleAddCategory}
-            className="p-3 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 space-y-2 animate-in fade-in duration-200"
+            className="p-3 rounded-2xl bg-[#FFF6E3] dark:bg-[#35231C] border border-[#EADBC8] dark:border-[#513C30] space-y-2 animate-in fade-in duration-200"
           >
             <input
               type="text"
@@ -172,7 +172,7 @@ export function WalletCategoriesModal({
               placeholder={`Nama kategori ${activeKind === "asset" ? "aset" : "kewajiban"} baru...`}
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold focus:outline-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+              className="w-full rounded-xl border border-[#EADBC8] bg-[#FFFDF8] px-3 py-2 text-xs font-bold focus:outline-none dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
               autoFocus
             />
             <div className="flex justify-end gap-2">
@@ -187,9 +187,9 @@ export function WalletCategoriesModal({
               </Button>
               <Button
                 type="submit"
-                variant="lime"
+                variant="honey"
                 size="sm"
-                className="text-xs font-black shadow-lime-glow"
+                className="text-xs font-black shadow-honey-glow"
               >
                 Simpan Kategori
               </Button>
@@ -199,7 +199,7 @@ export function WalletCategoriesModal({
           <button
             type="button"
             onClick={() => setIsAdding(true)}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-neutral-200 dark:border-white/10 p-3 text-xs font-bold text-neutral-500 hover:text-neutral-900 hover:border-neutral-400 dark:hover:text-white dark:hover:border-white/30 transition-all"
+            className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#EADBC8] dark:border-[#513C30] p-3 text-xs font-bold text-[#8F7968] hover:text-[#382317] hover:border-[#FFAD18] dark:hover:text-[#FFF3E5] transition-all"
           >
             <Plus className="h-4 w-4" />
             <span>
@@ -213,13 +213,13 @@ export function WalletCategoriesModal({
           {categories.map((cat) => (
             <div
               key={cat.id}
-              className="flex items-center justify-between p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/80 hover:bg-neutral-100/80 dark:bg-neutral-900/90 dark:border-white/10 dark:hover:bg-neutral-800/80 transition-colors"
+              className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FFF6E3] border border-[#EADBC8] hover:bg-[#FFF0CE] dark:bg-[#35231C] dark:border-[#513C30] dark:hover:bg-[#49322C] transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-lg font-black dark:bg-emerald-950/40">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#397A54]/15 text-[#397A54] dark:text-[#7DD3A2] border border-[#397A54]/25 text-lg font-black">
                   {getCategoryEmoji(cat)}
                 </div>
-                <h4 className="text-xs font-black text-neutral-900 dark:text-white">
+                <h4 className="text-xs font-black text-[#382317] dark:text-[#FFF3E5]">
                   {cat.name}
                 </h4>
               </div>
@@ -227,7 +227,7 @@ export function WalletCategoriesModal({
               <button
                 type="button"
                 onClick={() => handleDeleteCategory(cat)}
-                className="p-1.5 rounded-xl text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                className="p-1.5 rounded-xl text-[#8F7968] hover:text-[#B85B48] hover:bg-[#B85B48]/10 transition-colors"
                 title="Hapus Kategori"
               >
                 <Trash2 className="h-4 w-4" />
@@ -237,7 +237,7 @@ export function WalletCategoriesModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end pt-3 border-t border-neutral-100 dark:border-white/10">
+        <div className="flex justify-end pt-3 border-t border-[#EADBC8] dark:border-[#513C30]">
           <Button
             variant="default"
             size="sm"

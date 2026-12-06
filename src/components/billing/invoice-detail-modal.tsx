@@ -89,7 +89,7 @@ Batas Waktu: ${formatDateIndo(invoice.due_date)}`;
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-neutral-200 pb-5 dark:border-white/10 gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3A2419] text-[#FFAD18] dark:bg-[#FFAD18] dark:text-[#382317]">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -200,7 +200,7 @@ Batas Waktu: ${formatDateIndo(invoice.due_date)}`;
               <tfoot className="bg-neutral-50 border-t border-neutral-200 dark:bg-neutral-800/80 dark:border-neutral-700 font-black">
                 <tr>
                   <td className="px-4 py-3 uppercase text-neutral-600 dark:text-neutral-400">Total Tagihan</td>
-                  <td className="px-4 py-3 text-right text-sm text-neutral-900 dark:text-[#D9FF43]">
+                  <td className="px-4 py-3 text-right text-sm text-[#B45D0E] dark:text-[#FFAD18]">
                     {formatRupiah(invoice.total_amount)}
                   </td>
                 </tr>

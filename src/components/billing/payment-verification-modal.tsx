@@ -143,8 +143,8 @@ export function PaymentVerificationModal({
             type="submit"
             form={formId}
             disabled={loadingWallets || isSaving || !wallets.length || summary.outstanding <= 0}
-            variant="lime"
-            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-lime-glow"
+            variant="honey"
+            className="flex-1 sm:flex-initial gap-1.5 font-black shadow-honey-glow"
           >
             <CheckCircle2 className="h-4 w-4" />
             <span>
@@ -182,7 +182,7 @@ export function PaymentVerificationModal({
             </div>
             <div>
               <span className="block text-[var(--app-ink-muted)]">Sisa</span>
-              <strong className="mt-1 block font-black text-emerald-700 dark:text-[#D9FF43]">
+              <strong className="mt-1 block font-black text-[#397A54] dark:text-[#FFAD18]">
                 {formatRupiah(summary.outstanding)}
               </strong>
             </div>
@@ -295,7 +295,7 @@ export function PaymentVerificationModal({
               type="button"
               data-compact-target="true"
               onClick={handleCopyReceipt}
-              className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[var(--app-ink-strong)] hover:underline dark:text-[#D9FF43]"
+              className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#B45D0E] hover:underline dark:text-[#FFAD18]"
             >
               {isCopied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
               <span>{isCopied ? "Tersalin!" : "Salin Kuitansi"}</span>

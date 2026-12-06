@@ -20,9 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import { UserRole } from "@/types";
-import { createClient } from "@/lib/supabase/client";
 import { getPermissionsForRole } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,18 +36,16 @@ export function ProfileView({
   onNavigateTab,
   onLogout,
 }: ProfileViewProps) {
-  const { profile: authProfile, user, refreshProfile } = useAuth();
-  
-  // Ambil fallback data profil lokal jika session baru terinisialisasi
-  const defaultLocalProfile = KostStorage.getUserProfile();
-  const [profile, setProfile] = useState<any>(() => authProfile || defaultLocalProfile);
+  const { profile: authProfile, user, activeBusiness, activeProperty, refreshProfile } = useAuth();
+
+  const [profile, setProfile] = useState<any>(() => authProfile || null);
   const [isEditing, setIsEditing] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   // Form edit state
-  const [fullName, setFullName] = useState(() => (authProfile || defaultLocalProfile)?.full_name || "");
-  const [email, setEmail] = useState(() => (authProfile || defaultLocalProfile)?.email || user?.email || "");
-  const [phone, setPhone] = useState(() => (authProfile || defaultLocalProfile)?.phone_number || "");
+  const [fullName, setFullName] = useState(() => authProfile?.full_name || "");
+  const [email, setEmail] = useState(() => authProfile?.email || user?.email || "");
+  const [phone, setPhone] = useState(() => authProfile?.phone_number || "");
 
   // Password state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -58,37 +54,22 @@ export function ProfileView({
   const [passwordMessage, setPasswordMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
-    const active = authProfile || KostStorage.getUserProfile();
-    if (active) {
-      setProfile(active);
-      setFullName(active.full_name || "");
-      setEmail(active.email || user?.email || "");
-      setPhone(active.phone_number || "");
+    if (authProfile) {
+      setProfile(authProfile);
+      setFullName(authProfile.full_name || "");
+      setEmail(authProfile.email || user?.email || "");
+      setPhone(authProfile.phone_number || "");
     }
   }, [authProfile, user]);
 
-  const activeProfile = profile || authProfile || defaultLocalProfile;
+  const activeProfile = profile || authProfile;
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeProfile) return;
 
     try {
-      if (currentRole === "owner") {
-        KostStorage.updateUserProfile({
-          full_name: fullName.trim(),
-          phone_number: phone.trim(),
-          email: email.trim(),
-        });
-      } else if (activeProfile.id) {
-        KostStorage.updateStaffAccount(activeProfile.id, {
-          full_name: fullName.trim(),
-          phone_number: phone.trim(),
-          email: email.trim(),
-        });
-      }
-
-      if (activeProfile.id) {
+      if (activeProfile.id && currentRole !== "owner") {
         await KostApiClient.updateStaff(activeProfile.id, {
           full_name: fullName.trim(),
           phone_number: phone.trim(),
@@ -113,8 +94,8 @@ export function ProfileView({
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPassword || newPassword.length < 3) {
-      setPasswordMessage({ type: "error", text: "Password baru tidak boleh kosong." });
+    if (!newPassword || newPassword.length < 8) {
+      setPasswordMessage({ type: "error", text: "Password baru minimal 8 karakter." });
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -123,25 +104,10 @@ export function ProfileView({
     }
 
     try {
-      // 1. Update ke Supabase Auth jika ada sesi aktif
-      try {
-        const supabase = createClient();
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session) {
-          await supabase.auth.updateUser({ password: newPassword });
-        }
-      } catch {
-        // Fallback untuk akun offline/lokal
-      }
-
-      // 2. Update kredensial staf lokal jika staff login
-      if (activeProfile?.id) {
-        KostStorage.updateStaffAccount(activeProfile.id, { password: newPassword });
-      }
-
+      await KostApiClient.changeOwnPassword(newPassword);
       setPasswordMessage({
         type: "success",
-        text: "Password akun berhasil diperbarui secara aman!",
+        text: "Password akun berhasil diperbarui di Cloud Auth!",
       });
       setCurrentPassword("");
       setNewPassword("");
@@ -171,21 +137,21 @@ export function ProfileView({
             <h2 className="app-page-title">
               Profil & Keamanan
             </h2>
-            <Badge variant="lime">
+            <Badge variant="honey">
               {currentRole === "owner" ? "Owner Properti" : currentRole === "admin" ? "Admin Operasional" : "Staff"}
             </Badge>
           </div>
           <p className="app-page-subtitle mt-1">
-            Kelola data identitas, preferensi akun, dan pengaturan kredensial keamanan sistem ERP.
+            Kelola data identitas, preferensi akun, dan pengaturan kredensial keamanan akun BeeKost.
           </p>
         </div>
 
         {currentRole === "owner" && (
           <Button
-            variant="lime"
+            variant="honey"
             size="sm"
             onClick={() => onNavigateTab && onNavigateTab("staff-management")}
-            className="w-full sm:w-auto gap-2 font-black text-xs shadow-lime-glow shrink-0"
+            className="w-full sm:w-auto gap-2 font-black text-xs shadow-honey-glow shrink-0"
           >
             <Users className="h-4 w-4" />
             <span>Kelola Staf & Role ↗</span>
@@ -194,7 +160,7 @@ export function ProfileView({
       </div>
 
       {saveSuccess && (
-        <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-4 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-2xl bg-[#397A54]/10 border border-[#397A54]/25 p-4 text-xs font-bold text-[#397A54] dark:text-[#7DD3A2]">
           <Check className="h-4 w-4 shrink-0" />
           <span>Informasi profil Anda berhasil disimpan!</span>
         </div>
@@ -205,63 +171,65 @@ export function ProfileView({
         {/* Left 4 Cols: Identity Showcase Card */}
         <div className="lg:col-span-4 flex flex-col gap-4">
           {/* Avatar & Main Badge Card */}
-          <div className="rounded-3xl bg-[#0A0A0A] p-6 text-white shadow-spatial border border-neutral-800 flex flex-col items-center text-center">
+          <div className="obsidian-card rounded-3xl p-6 text-[#FFF3E5] shadow-spatial border border-[#513C30] flex flex-col items-center text-center">
             {/* Avatar Pill */}
             <div className="relative mb-4">
-              <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-[#D9FF43] text-[#0A0A0A] text-2xl font-black shadow-lime-glow">
+              <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-[#382317] text-2xl font-black shadow-honey-glow">
                 {initials}
               </div>
-              <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-[#0A0A0A] text-[#D9FF43] ring-4 ring-[#0A0A0A]">
+              <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-[#3A2419] text-[#FFAD18] ring-4 ring-[#251915]">
                 <Shield className="h-4 w-4" />
               </span>
             </div>
 
-            <h3 className="text-lg font-black text-white">{rawName}</h3>
-            <p className="text-xs text-neutral-400 font-medium mt-0.5">
+            <h3 className="text-lg font-black text-[#FFF3E5]">{rawName}</h3>
+            <p className="text-xs text-[#C8B5A5] font-medium mt-0.5">
               {activeProfile?.login_id ? `ID Login: ${activeProfile.login_id}` : activeProfile?.email || "-"}
             </p>
 
             <div className="mt-4 flex items-center gap-2">
-              <span className="rounded-full bg-[#D9FF43] px-3 py-1 text-[11px] font-black text-[#0A0A0A]">
+              <span className="rounded-full bg-[#FFAD18] px-3 py-1 text-[11px] font-black text-[#382317]">
                 {activeProfile?.role_name || (currentRole === "owner" ? "Super Owner" : currentRole === "admin" ? "Staff Admin" : "Staff Kebersihan")}
               </span>
-              <span className="rounded-full bg-neutral-800 px-3 py-1 text-[11px] font-semibold text-neutral-300">
+              <span className="rounded-full bg-[#35231C] px-3 py-1 text-[11px] font-semibold text-[#FFF3E5]">
                 Sesi Aktif
               </span>
             </div>
 
-            <div className="w-full mt-6 pt-5 border-t border-neutral-800 space-y-3 text-left text-xs">
+            <div className="w-full mt-6 pt-5 border-t border-[#513C30] space-y-3 text-left text-xs">
               {activeProfile?.login_id && (
-                <div className="flex items-center justify-between text-neutral-400">
+                <div className="flex items-center justify-between text-[#C8B5A5]">
                   <span className="flex items-center gap-1.5">
-                    <KeyRound className="h-3.5 w-3.5 text-[#D9FF43]" />
+                    <KeyRound className="h-3.5 w-3.5 text-[#FFAD18]" />
                     <span>ID Login Staf:</span>
                   </span>
-                  <code className="font-mono font-bold text-[#D9FF43] bg-neutral-800 px-2 py-0.5 rounded-lg text-[11px]">
+                  <code className="font-mono font-bold text-[#FFAD18] bg-[#35231C] px-2 py-0.5 rounded-lg text-[11px]">
                     {activeProfile.login_id}
                   </code>
                 </div>
               )}
-              <div className="flex items-center justify-between text-neutral-400">
+              <div className="flex items-center justify-between text-[#C8B5A5]">
                 <span className="flex items-center gap-1.5">
                   <Building2 className="h-3.5 w-3.5" />
-                  <span>Properti:</span>
+                  <span>Bisnis / Room:</span>
                 </span>
-                <span className="font-bold text-white">{activeProfile?.property_name || "Kost Putri Graha Asri"}</span>
+                <span className="font-bold text-[#FFF3E5] text-right truncate max-w-[180px]">
+                  {activeProperty?.name || activeProfile?.property_name || activeBusiness?.name || "Kost Room"}
+                </span>
               </div>
-              <div className="flex items-center justify-between text-neutral-400">
+              <div className="flex items-center justify-between text-[#C8B5A5]">
                 <span className="flex items-center gap-1.5">
                   <Mail className="h-3.5 w-3.5" />
                   <span>Email Kontak:</span>
                 </span>
-                <span className="font-medium text-white">{activeProfile?.email || user?.email || "-"}</span>
+                <span className="font-medium text-[#FFF3E5]">{activeProfile?.email || user?.email || "-"}</span>
               </div>
-              <div className="flex items-center justify-between text-neutral-400">
+              <div className="flex items-center justify-between text-[#C8B5A5]">
                 <span className="flex items-center gap-1.5">
                   <Phone className="h-3.5 w-3.5" />
                   <span>WhatsApp:</span>
                 </span>
-                <span className="font-medium text-[#D9FF43]">{activeProfile?.phone_number || "-"}</span>
+                <span className="font-medium text-[#FFAD18]">{activeProfile?.phone_number || "-"}</span>
               </div>
             </div>
           </div>
@@ -342,24 +310,24 @@ export function ProfileView({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     required
-                    className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-semibold text-neutral-900 disabled:opacity-60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                    className="w-full rounded-2xl border border-[#EADBC8] bg-[#FFF6E3] px-4 py-3 text-xs font-semibold text-[#382317] disabled:opacity-60 focus:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#FFAD18] dark:bg-[#35231C] dark:border-[#513C30] dark:text-[#FFF3E5]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#8F7968] dark:text-[#C8B5A5] mb-1.5">
                     Username / ID Akun
                   </label>
                   <input
                     type="text"
                     disabled
                     value={activeProfile?.username || activeProfile?.login_id || "-"}
-                    className="w-full rounded-2xl border border-neutral-200 bg-neutral-100 px-4 py-3 text-xs font-semibold text-neutral-500 dark:bg-neutral-800/40 dark:border-neutral-700 dark:text-neutral-400 cursor-not-allowed"
+                    className="w-full rounded-2xl border border-[#EADBC8] bg-[#FFF0CE]/60 px-4 py-3 text-xs font-semibold text-[#8F7968] dark:bg-[#251915] dark:border-[#513C30] dark:text-[#C8B5A5] cursor-not-allowed"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#8F7968] dark:text-[#C8B5A5] mb-1.5">
                     Nomor WhatsApp (E.164)
                   </label>
                   <input
@@ -367,12 +335,12 @@ export function ProfileView({
                     disabled={!isEditing}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-semibold text-neutral-900 disabled:opacity-60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                    className="w-full rounded-2xl border border-[#EADBC8] bg-[#FFF6E3] px-4 py-3 text-xs font-semibold text-[#382317] disabled:opacity-60 focus:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#FFAD18] dark:bg-[#35231C] dark:border-[#513C30] dark:text-[#FFF3E5]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#8F7968] dark:text-[#C8B5A5] mb-1.5">
                     Alamat Email
                   </label>
                   <input
@@ -380,7 +348,7 @@ export function ProfileView({
                     disabled={!isEditing}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-semibold text-neutral-900 disabled:opacity-60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                    className="w-full rounded-2xl border border-[#EADBC8] bg-[#FFF6E3] px-4 py-3 text-xs font-semibold text-[#382317] disabled:opacity-60 focus:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#FFAD18] dark:bg-[#35231C] dark:border-[#513C30] dark:text-[#FFF3E5]"
                   />
                 </div>
               </div>
@@ -405,9 +373,9 @@ export function ProfileView({
                   </Button>
                   <Button
                     type="submit"
-                    variant="lime"
+                    variant="honey"
                     size="sm"
-                    className="gap-1.5 font-black text-xs shadow-lime-glow"
+                    className="gap-1.5 font-black text-xs shadow-honey-glow"
                   >
                     <Save className="h-3.5 w-3.5" />
                     <span>Simpan Perubahan</span>
@@ -442,58 +410,66 @@ export function ProfileView({
             )}
 
             <form onSubmit={handleChangePassword} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">
-                    Password Saat Ini
-                  </label>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="app-field">
+                  <label htmlFor="profile-current-password">Password Saat Ini</label>
                   <input
+                    id="profile-current-password"
+                    name="currentPassword"
                     type="password"
+                    autoComplete="current-password"
+                    enterKeyHint="next"
                     placeholder="••••••••"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-semibold text-neutral-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                    className="app-input"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">
-                    Password Baru
-                  </label>
+                <div className="app-field">
+                  <label htmlFor="profile-new-password">Password Baru</label>
                   <input
+                    id="profile-new-password"
+                    name="newPassword"
                     type="password"
-                    placeholder="Ketik password baru"
+                    autoComplete="new-password"
+                    enterKeyHint="next"
+                    minLength={8}
+                    placeholder="Min. 8 karakter"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
-                    className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-semibold text-neutral-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                    className="app-input"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1.5">
-                    Konfirmasi Password
-                  </label>
+                <div className="app-field">
+                  <label htmlFor="profile-confirm-password">Konfirmasi Password</label>
                   <input
+                    id="profile-confirm-password"
+                    name="confirmPassword"
                     type="password"
+                    autoComplete="new-password"
+                    enterKeyHint="done"
+                    minLength={8}
                     placeholder="Ulangi password baru"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    className="w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-semibold text-neutral-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A0A0A] dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                    className="app-input"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-[11px] text-neutral-400">
-                  Password tersimpan secara aman pada sistem ERP Kost.
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-[11px] font-medium text-[var(--app-ink-muted)]">
+                  Password tersimpan secara aman pada sistem BeeKost.
                 </span>
                 <Button
                   type="submit"
                   variant="default"
                   size="sm"
-                  className="font-bold text-xs"
+                  className="w-full font-bold text-xs sm:w-auto"
                 >
                   Perbarui Password
                 </Button>

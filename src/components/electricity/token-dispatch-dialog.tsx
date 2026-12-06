@@ -108,17 +108,17 @@ export function TokenDispatchDialog({
             </p>
             <p className="text-neutral-500 font-medium">{transaction.tenant_phone}</p>
           </div>
-          <span className="rounded-full bg-[#D9FF43] px-3 py-1 text-[11px] font-extrabold text-[#0A0A0A]">
+          <span className="rounded-full bg-[#FFAD18] px-3 py-1 text-[11px] font-extrabold text-[#382317]">
             Token PLN
           </span>
         </div>
 
         {/* WhatsApp Message Preview */}
         <div>
-          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
+          <label className="block text-xs font-bold text-[#6E4427] dark:text-[#C8B5A5]">
             Pratinjau Format Pesan WhatsApp:
           </label>
-          <div className="mt-1.5 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 font-mono text-xs whitespace-pre-wrap text-neutral-900 dark:bg-neutral-800/80 dark:border-neutral-700 dark:text-neutral-100">
+          <div className="mt-1.5 rounded-2xl border border-[#EADBC8] bg-[#FFF6E3] p-4 font-mono text-xs whitespace-pre-wrap text-[#382317] dark:bg-[#35231C] dark:border-[#513C30] dark:text-[#FFF3E5]">
             {messageText}
           </div>
         </div>
@@ -128,10 +128,10 @@ export function TokenDispatchDialog({
           <div
             className={`rounded-2xl p-3.5 text-xs font-semibold ${
               statusMessage.type === "success"
-                ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+                ? "bg-[#397A54]/15 text-[#397A54] dark:text-[#7DD3A2]"
                 : statusMessage.type === "error"
-                ? "bg-rose-100 text-rose-900"
-                : "bg-neutral-100 text-neutral-900 border border-neutral-200 dark:bg-neutral-800 dark:text-white"
+                ? "bg-[#B85B48]/15 text-[#B85B48] dark:text-[#FF9E8A]"
+                : "bg-[#FFF6E3] text-[#382317] border border-[#EADBC8] dark:bg-[#35231C] dark:text-[#FFF3E5]"
             }`}
           >
             {statusMessage.text}
@@ -149,8 +149,8 @@ export function TokenDispatchDialog({
           >
             {isCopied ? (
               <>
-                <Check className="h-4 w-4 text-emerald-600" />
-                <span className="text-emerald-600 font-bold">Tersalin ke Clipboard!</span>
+                <Check className="h-4 w-4 text-[#397A54]" />
+                <span className="text-[#397A54] font-bold">Tersalin ke Clipboard!</span>
               </>
             ) : (
               <>
@@ -165,7 +165,7 @@ export function TokenDispatchDialog({
             href={waDirectUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-neutral-50 dark:bg-neutral-800 dark:border-neutral-700 dark:text-white transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#EADBC8] bg-[#FFFDF8] px-4 py-2 text-xs font-bold text-[#382317] hover:bg-[#FFF0CE] dark:bg-[#35231C] dark:border-[#513C30] dark:text-[#FFF3E5] transition-colors"
           >
             <ExternalLink className="h-4 w-4" />
             <span>Buka WhatsApp ↗</span>
@@ -174,10 +174,10 @@ export function TokenDispatchDialog({
           {/* Trigger n8n Webhook */}
           <Button
             type="button"
-            variant="lime"
+            variant="honey"
             disabled={isSendingWebhook}
             onClick={handleTriggerWebhook}
-            className="gap-1.5 text-xs font-black shadow-lime-glow"
+            className="gap-1.5 text-xs font-black shadow-honey-glow"
           >
             <Send className="h-4 w-4" />
             <span>{isSendingWebhook ? "Mengirim..." : "Kirim via n8n ⚡"}</span>

@@ -171,7 +171,7 @@ export function TransactionsView({
           aria-label={`Edit ${entry.title}`}
           disabled={!enabled || busy}
           onClick={() => onEdit(entry)}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-3 text-xs text-neutral-400 hover:bg-white/10 hover:text-[#D9FF43] disabled:opacity-40"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-3 text-xs text-[var(--app-muted)] hover:bg-[var(--app-pill)] hover:text-[#B45D0E] dark:hover:text-[#FFAD18] disabled:opacity-40"
         >
           <Pencil size={14} />
           {mobile && "Edit"}
@@ -268,7 +268,7 @@ export function TransactionsView({
               <SlidersHorizontal size={16} />
               Filter
               {filterCount > 0 && (
-                <span className="rounded-full bg-[#D9FF43] px-1.5 text-[10px] font-black text-[#161910] tabular-nums">
+                <span className="rounded-full bg-[#FFAD18] px-1.5 text-[10px] font-black text-[#382317] tabular-nums">
                   {filterCount}
                 </span>
               )}
@@ -279,7 +279,7 @@ export function TransactionsView({
             id="transaction-filters"
             className={`${
               filtersOpen ? "grid" : "hidden"
-            } gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:flex sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0`}
+            } gap-3 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface-2)]/60 p-3 sm:flex sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0`}
           >
             <select
               aria-label="Filter kategori transaksi"
@@ -317,12 +317,12 @@ export function TransactionsView({
               ))}
               <option value="unassigned">Belum dialokasikan</option>
             </select>
-            <label className="flex min-h-11 items-center gap-3 text-xs text-neutral-400">
+            <label className="flex min-h-11 items-center gap-3 text-xs text-[var(--app-muted)]">
               <input
                 type="checkbox"
                 checked={allMonths}
                 onChange={(e) => setAllMonths(e.target.checked)}
-                className="h-5 w-5 accent-[#D9FF43]"
+                className="h-5 w-5 accent-[#FFAD18]"
               />
               Semua bulan
             </label>
@@ -348,12 +348,12 @@ export function TransactionsView({
           <>
             {/* Mobile Grouped Swipe-to-Reveal Feed (mobile-apps-nobee signature) */}
             <div className="space-y-2 sm:hidden">
-              <div className="flex items-center justify-between px-1 text-[11px] font-medium text-neutral-500">
+              <div className="flex items-center justify-between px-1 text-[11px] font-medium text-[var(--app-muted)]">
                 <span className="tabular-nums">{filtered.length} entri</span>
                 <span>Geser kiri untuk Edit / Hapus</span>
               </div>
 
-              <div className="app-feed-group app-feed-divider !border-white/10 !bg-[#13161b]">
+              <div className="app-feed-group app-feed-divider">
                 {filtered.map((e) => {
                   const rowKey = `${e.source}-${e.id}`;
                   const wallet = walletForEntry(e);
@@ -399,7 +399,7 @@ export function TransactionsView({
                     <SwipeableRow
                       key={rowKey}
                       actions={swipeActions}
-                      contentClassName="!bg-[#13161b]"
+                      contentClassName="!bg-[var(--app-surface)]"
                     >
                       <article className="p-3.5">
                         <button
@@ -415,8 +415,8 @@ export function TransactionsView({
                           <span
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] ${
                               e.type === "income"
-                                ? "bg-[#D9FF43]/15 text-[#D9FF43]"
-                                : "bg-orange-400/15 text-orange-300"
+                                ? "bg-[#397A54]/15 text-[#397A54] dark:bg-[#FFAD18]/18 dark:text-[#FFAD18]"
+                                : "bg-[#FFF0CE] text-[#B45D0E] dark:bg-[#F98419]/15 dark:text-[#FFDA91]"
                             }`}
                           >
                             {e.type === "income" ? (
@@ -427,8 +427,8 @@ export function TransactionsView({
                           </span>
 
                           <div className="min-w-0 flex-1">
-                            <h4 className="truncate text-sm font-bold text-white">{e.title}</h4>
-                            <p className="mt-0.5 truncate text-[11px] font-medium text-neutral-400">
+                            <h4 className="truncate text-sm font-bold text-[var(--app-ink-strong)]">{e.title}</h4>
+                            <p className="mt-0.5 truncate text-[11px] font-medium text-[var(--app-muted)]">
                               {e.category} · {wallet?.name || e.payment_method || "Kas"}
                             </p>
                           </div>
@@ -437,18 +437,18 @@ export function TransactionsView({
                             <div>
                               <p
                                 className={`text-sm font-extrabold tabular-nums ${
-                                  e.type === "income" ? "text-[#D9FF43]" : "text-white"
+                                  e.type === "income" ? "text-[#397A54] dark:text-[#FFAD18]" : "text-[var(--app-ink-strong)]"
                                 }`}
                               >
                                 {e.type === "income" ? "+" : "-"}
                                 {formatRupiah(e.amount)}
                               </p>
-                              <time className="text-[10px] font-medium text-neutral-500">
+                              <time className="text-[10px] font-medium text-[var(--app-muted)]">
                                 {formatDateIndo(e.date)}
                               </time>
                             </div>
                             <ChevronDown
-                              className={`h-4 w-4 shrink-0 text-neutral-500 transition-transform duration-200 ${
+                              className={`h-4 w-4 shrink-0 text-[var(--app-muted)] transition-transform duration-200 ${
                                 isExpanded ? "rotate-180" : ""
                               }`}
                             />
@@ -456,40 +456,40 @@ export function TransactionsView({
                         </button>
 
                         {isExpanded && (
-                          <div className="mt-3 space-y-3 border-t border-white/[0.08] pt-3 animate-in fade-in slide-in-from-top-1 duration-150">
+                          <div className="mt-3 space-y-3 border-t border-[var(--app-border)] pt-3 animate-in fade-in slide-in-from-top-1 duration-150">
                             <dl className="space-y-1.5 text-xs">
                               <div className="flex justify-between gap-3">
-                                <dt className="text-neutral-500">Kategori</dt>
-                                <dd className="text-right font-medium text-neutral-200">
+                                <dt className="text-[var(--app-muted)]">Kategori</dt>
+                                <dd className="text-right font-medium text-[var(--app-ink-strong)]">
                                   {e.category}
                                 </dd>
                               </div>
                               <div className="flex justify-between gap-3">
-                                <dt className="text-neutral-500">Wallet</dt>
-                                <dd className="text-right font-medium text-neutral-200">
+                                <dt className="text-[var(--app-muted)]">Wallet</dt>
+                                <dd className="text-right font-medium text-[var(--app-ink-strong)]">
                                   {wallet?.name || e.payment_method || "Belum dialokasikan"} ·{" "}
                                   {walletCategoryLabel(wallet)}
                                 </dd>
                               </div>
                               <div className="flex justify-between gap-3">
-                                <dt className="text-neutral-500">Kamar</dt>
-                                <dd className="font-medium text-neutral-200">
+                                <dt className="text-[var(--app-muted)]">Kamar</dt>
+                                <dd className="font-medium text-[var(--app-ink-strong)]">
                                   {roomNum ? `Kamar ${roomNum}` : "Bersama"}
                                 </dd>
                               </div>
                               {e.notes && (
                                 <div className="flex justify-between gap-3">
-                                  <dt className="text-neutral-500">Catatan</dt>
-                                  <dd className="text-right text-neutral-300">{e.notes}</dd>
+                                  <dt className="text-[var(--app-muted)]">Catatan</dt>
+                                  <dd className="text-right text-[var(--app-ink)]">{e.notes}</dd>
                                 </div>
                               )}
                             </dl>
                             {autoInvoice && (
-                              <p className="text-[11px] text-neutral-500">
+                              <p className="text-[11px] text-[var(--app-muted)]">
                                 Penerimaan invoice · terhubung ke menu Tagihan
                               </p>
                             )}
-                            <div className="flex justify-end border-t border-white/[0.06] pt-2">
+                            <div className="flex justify-end border-t border-[var(--app-border)] pt-2">
                               {entryActions(e, true)}
                             </div>
                           </div>
@@ -527,15 +527,15 @@ export function TransactionsView({
                       <tr key={`${e.source}-${e.id}`}>
                         <td className="whitespace-nowrap">{formatDateIndo(e.date)}</td>
                         <td className="min-w-48">
-                          <span className="font-medium text-white">{e.title}</span>
-                          <p className="mt-1 text-[11px] text-neutral-500">
+                          <span className="font-medium text-[var(--app-ink-strong)]">{e.title}</span>
+                          <p className="mt-1 text-[11px] text-[var(--app-muted)]">
                             {e.category}
                             {autoInvoice ? " · Dari invoice" : ""}
                           </p>
                         </td>
                         <td className="whitespace-nowrap">
                           <span>{wallet?.name || e.payment_method || "Belum dialokasikan"}</span>
-                          <p className="mt-1 text-[10px] text-neutral-500">
+                          <p className="mt-1 text-[10px] text-[var(--app-muted)]">
                             {walletCategoryLabel(wallet)}
                           </p>
                         </td>
@@ -544,16 +544,16 @@ export function TransactionsView({
                         </td>
                         <td>
                           <span
-                            className={`whitespace-nowrap rounded-md px-2 py-1 text-[11px] ${
+                            className={`whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold ${
                               e.type === "income"
-                                ? "bg-[#D9FF43]/10 text-[#D9FF43]"
-                                : "bg-orange-300/10 text-orange-200"
+                                ? "bg-[#397A54]/15 text-[#397A54] dark:bg-[#FFAD18]/18 dark:text-[#FFAD18]"
+                                : "bg-[#FFF0CE] text-[#B45D0E] dark:bg-[#F98419]/15 dark:text-[#FFDA91]"
                             }`}
                           >
                             {e.type === "income" ? "Uang Masuk" : "Uang Keluar"}
                           </span>
                         </td>
-                        <td className="!text-right whitespace-nowrap font-medium tabular-nums text-white">
+                        <td className="!text-right whitespace-nowrap font-semibold tabular-nums text-[var(--app-ink-strong)]">
                           {formatRupiah(e.amount)}
                         </td>
                         <td>{entryActions(e)}</td>

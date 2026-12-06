@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import dynamic from "next/dynamic";
 import {
   Target,
   UserPlus,
@@ -45,14 +46,23 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { notify } from "@/lib/notify";
 import { formatRupiah, formatDateIndo } from "@/lib/utils";
-import { LeadModal } from "./lead-modal";
-import { SurveyModal } from "./survey-modal";
-import { ConvertToTenantModal } from "./convert-to-tenant-modal";
-import { KostStorage } from "@/lib/storage";
 import { SequentialPipelineFunnel } from "./sequential-pipeline-funnel";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SwipeableRow } from "@/components/ui/swipeable-row";
 import { triggerHaptic } from "@/lib/fluid-motion";
+
+const LeadModal = dynamic(
+  () => import("./lead-modal").then((m) => m.LeadModal),
+  { ssr: false }
+);
+const SurveyModal = dynamic(
+  () => import("./survey-modal").then((m) => m.SurveyModal),
+  { ssr: false }
+);
+const ConvertToTenantModal = dynamic(
+  () => import("./convert-to-tenant-modal").then((m) => m.ConvertToTenantModal),
+  { ssr: false }
+);
 
 interface LeadsViewProps {
   currentRole?: UserRole;
@@ -153,9 +163,9 @@ function formatDateTimeIndo(dateStr?: string | null): string {
 export function LeadsView({ currentRole }: LeadsViewProps) {
   const [activeSubTab, setActiveSubTab] = useState<"leads" | "surveys">("leads");
   const [viewMode, setViewMode] = useState<"kanban" | "table">("kanban");
-  const [leads, setLeads] = useState<Lead[]>(() => KostStorage.getLeads());
-  const [surveys, setSurveys] = useState<SurveySchedule[]>(() => KostStorage.getSurveys());
-  const [isLoading, setIsLoading] = useState(() => KostStorage.getLeads().length === 0);
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [surveys, setSurveys] = useState<SurveySchedule[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Drag & Drop State
   const [draggedLeadId, setDraggedLeadId] = useState<string | null>(null);
@@ -195,10 +205,9 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
   useEffect(() => {
     loadData();
 
-    // Listen to real-time storage mutations
-    const handleStorageChange = (e: any) => {
+    const handleWorkspaceRefresh = (e: any) => {
       if (
-        !e.detail?.key ||
+        !e?.detail?.key ||
         e.detail.key === "kost_erp_leads" ||
         e.detail.key === "kost_erp_surveys"
       ) {
@@ -206,9 +215,11 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
       }
     };
 
-    window.addEventListener("kost_storage_change", handleStorageChange);
+    window.addEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+    window.addEventListener("kost_storage_change", handleWorkspaceRefresh);
     return () => {
-      window.removeEventListener("kost_storage_change", handleStorageChange);
+      window.removeEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+      window.removeEventListener("kost_storage_change", handleWorkspaceRefresh);
     };
   }, [loadData]);
 
@@ -616,8 +627,8 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
               setLeadToEdit(null);
               setIsLeadModalOpen(true);
             }}
-            variant="lime"
-            className="flex-1 sm:flex-none gap-2 shadow-lime-glow text-xs font-black"
+            variant="honey"
+            className="flex-1 sm:flex-none gap-2 shadow-honey-glow text-xs font-black"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Lead</span>
@@ -679,7 +690,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
               Akumulasi prospek
             </p>
           </div>
-          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#D9FF43]/25 text-[#254600] dark:text-[#D9FF43]">
+          <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[13px] bg-[#FFF0CE] dark:bg-[#FFAD18]/20 text-[#B45D0E] dark:text-[#FFAD18]">
             <DollarSign className="h-5 w-5" />
           </div>
         </div>
@@ -779,12 +790,11 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
             ].map((ch) => (
               <button
                 key={ch.id}
+                type="button"
+                data-compact-target="true"
+                data-selected={selectedChannel === ch.id}
                 onClick={() => setSelectedChannel(ch.id)}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition-all shrink-0 ${
-                  selectedChannel === ch.id
-                    ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A] shadow-xs"
-                    : "bg-white text-neutral-600 border border-neutral-200/80 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-white/10 dark:text-neutral-300"
-                }`}
+                className="app-chip !min-h-[36px] text-xs font-bold shrink-0"
               >
                 {ch.label}
               </button>
@@ -795,8 +805,8 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
           {/* 1. KANBAN PIPELINE VIEW (DRAG & DROP)                     */}
           {/* ======================================================== */}
           {viewMode === "kanban" && (
-            <div className="overflow-x-auto pb-6 pt-1 hide-scrollbar">
-              <div className="flex items-start gap-4 min-w-[1240px]">
+            <div className="overflow-x-auto pb-6 pt-1 hide-scrollbar snap-x snap-mandatory">
+              <div className="flex items-start gap-3 sm:gap-4 w-max min-w-full">
                 {PIPELINE_STAGES.map((stage) => {
                   const StageIcon = stage.icon;
                   // Filter leads belonging to this stage
@@ -815,10 +825,10 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                       onDragOver={(e) => handleDragOver(e, stage.id)}
                       onDragLeave={handleDragLeave}
                       onDrop={() => handleDropOnStage(stage.id)}
-                      className={`flex flex-col w-72 shrink-0 rounded-3xl border transition-all duration-200 ${
+                      className={`flex flex-col w-[82vw] max-w-[310px] sm:w-72 shrink-0 snap-start rounded-3xl border transition-[border-color,transform,background-color] duration-200 ${
                         isDragOver
-                          ? "border-2 border-dashed border-[#0A0A0A] dark:border-white bg-[#D9FF43]/15 scale-[1.01] shadow-spatial-lg"
-                          : `${stage.color} border-neutral-200/70 dark:border-white/10`
+                          ? "border-2 border-dashed border-[#FFAD18] bg-[#FFF0CE]/70 dark:bg-[#FFAD18]/15 scale-[1.01] shadow-spatial-lg"
+                          : `${stage.color} border-[#EADBC8] dark:border-[#513C30]`
                       }`}
                     >
                       {/* Column Header */}
@@ -858,13 +868,13 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                       </div>
 
                       {/* Column Cards Container (Drop Zone) */}
-                      <div className="p-2.5 space-y-2.5 min-h-[480px] max-h-[calc(100vh-280px)] overflow-y-auto">
+                      <div className="p-2.5 space-y-2.5 min-h-[360px] sm:min-h-[480px] max-h-[62dvh] sm:max-h-[calc(100dvh-280px)] overflow-y-auto">
                         {stageLeads.length === 0 ? (
                           <div
                             className={`flex flex-col items-center justify-center rounded-2xl border border-dashed py-10 px-3 text-center transition-all ${
                               isDragOver
-                                ? "border-[#0A0A0A] bg-[#D9FF43]/20 dark:border-white text-neutral-900 dark:text-white"
-                                : "border-neutral-300/80 dark:border-neutral-700 text-neutral-400"
+                                ? "border-[#FFAD18] bg-[#FFF0CE]/80 dark:bg-[#FFAD18]/20 text-[#382317] dark:text-[#FFF3E5]"
+                                : "border-[#EADBC8] dark:border-[#513C30] text-[#8F7968]"
                             }`}
                           >
                             <GripVertical className="h-5 w-5 mb-1 opacity-40" />
@@ -890,9 +900,9 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                                   setDraggedLeadId(null);
                                   setDragOverStage(null);
                                 }}
-                                className={`group relative rounded-2xl border border-white/90 bg-white p-3.5 shadow-spatial hover:shadow-spatial-lg hover:border-[#0A0A0A]/30 dark:bg-[#1C1C20] dark:border-white/10 dark:hover:border-white/30 transition-all cursor-grab active:cursor-grabbing ${
+                                className={`group relative rounded-2xl border border-[#EADBC8] bg-[#FFFDF8] p-3.5 shadow-spatial hover:shadow-spatial-lg hover:border-[#FFAD18] dark:bg-[#251915] dark:border-[#513C30] dark:hover:border-[#FFAD18]/60 transition-all cursor-grab active:cursor-grabbing ${
                                   isBeingDragged
-                                    ? "opacity-40 scale-95 ring-2 ring-[#0A0A0A] dark:ring-white rotate-1"
+                                    ? "opacity-40 scale-95 ring-2 ring-[#FFAD18] rotate-1"
                                     : ""
                                 }`}
                               >
@@ -999,7 +1009,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                                       <button
                                         onClick={() => handleOpenConvertForLead(lead)}
                                         title="Konversi Jadi Penghuni Resmi"
-                                        className="flex items-center gap-1 rounded-full bg-[#D9FF43] px-2 py-0.5 text-[10px] font-black text-[#0A0A0A] hover:scale-105 transition-all shadow-xs"
+                                        className="flex items-center gap-1 rounded-full bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] px-2 py-0.5 text-[10px] font-black text-[#382317] hover:scale-105 transition-all shadow-xs"
                                       >
                                         <Sparkles className="h-3 w-3" />
                                         <span>Penghuni</span>
@@ -1072,7 +1082,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
                 <button
                   onClick={() => setSelectedFilter("all")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.97] shrink-0 ${
                     selectedFilter === "all"
                       ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs"
                       : "bg-white text-neutral-600 border border-neutral-200/80 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-white/10 dark:text-neutral-300"
@@ -1082,7 +1092,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                 </button>
                 <button
                   onClick={() => setSelectedFilter("new")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.97] shrink-0 ${
                     selectedFilter === "new"
                       ? "bg-blue-600 text-white shadow-xs"
                       : "bg-white text-neutral-600 border border-neutral-200/80 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-white/10 dark:text-neutral-300"
@@ -1103,7 +1113,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                 </button>
                 <button
                   onClick={() => setSelectedFilter("follow_up")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.97] shrink-0 ${
                     selectedFilter === "follow_up"
                       ? "bg-amber-600 text-white shadow-xs"
                       : "bg-white text-neutral-600 border border-neutral-200/80 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-white/10 dark:text-neutral-300"
@@ -1121,7 +1131,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                 </button>
                 <button
                   onClick={() => setSelectedFilter("survey_scheduled")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.97] shrink-0 ${
                     selectedFilter === "survey_scheduled"
                       ? "bg-indigo-600 text-white shadow-xs"
                       : "bg-white text-neutral-600 border border-neutral-200/80 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-white/10 dark:text-neutral-300"
@@ -1132,7 +1142,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                 </button>
                 <button
                   onClick={() => setSelectedFilter("won")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.97] shrink-0 ${
                     selectedFilter === "won"
                       ? "bg-emerald-600 text-white shadow-xs"
                       : "bg-white text-neutral-600 border border-neutral-200/80 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-white/10 dark:text-neutral-300"
@@ -1142,7 +1152,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                 </button>
                 <button
                   onClick={() => setSelectedFilter("lost")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.97] shrink-0 ${
                     selectedFilter === "lost"
                       ? "bg-rose-600 text-white shadow-xs"
                       : "bg-white text-neutral-600 border border-neutral-200/80 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-white/10 dark:text-neutral-300"
@@ -1186,7 +1196,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                             },
                           ]}
                         >
-                          <article className="p-4">
+                          <article className="app-deferred-row p-4">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
@@ -1241,7 +1251,7 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                               {lead.status === "won" && (
                                 <Button
                                   size="sm"
-                                  variant="lime"
+                                  variant="honey"
                                   onClick={() => handleOpenConvertForLead(lead)}
                                   className="h-10 gap-1 text-xs font-black"
                                 >
@@ -1399,8 +1409,9 @@ export function LeadsView({ currentRole }: LeadsViewProps) {
                                   {lead.status === "won" && (
                                     <Button
                                       size="sm"
+                                      variant="honey"
                                       onClick={() => handleOpenConvertForLead(lead)}
-                                      className="h-7 px-2.5 text-[11px] font-bold gap-1 rounded-full bg-[#D9FF43] text-[#0A0A0A] hover:bg-[#c9ef30]"
+                                      className="h-7 px-2.5 text-[11px] font-bold gap-1 rounded-full shadow-xs"
                                       title="Konversi Jadi Penghuni"
                                     >
                                       <Sparkles className="h-3.5 w-3.5" />

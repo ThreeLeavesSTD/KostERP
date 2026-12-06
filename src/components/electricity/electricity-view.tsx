@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   Zap,
   Plus,
@@ -15,7 +16,6 @@ import {
 } from "lucide-react";
 import { ElectricityTransaction } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import {
   formatRupiah,
   formatDateIndo,
@@ -23,15 +23,20 @@ import {
   getTokenPaymentStatusInfo,
 } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { TokenPurchaseModal } from "./token-purchase-modal";
-import { TokenDispatchDialog } from "./token-dispatch-dialog";
 import { triggerHaptic } from "@/lib/fluid-motion";
 import { ChevronDown } from "lucide-react";
 
+const TokenPurchaseModal = dynamic(
+  () => import("./token-purchase-modal").then((m) => m.TokenPurchaseModal),
+  { ssr: false }
+);
+const TokenDispatchDialog = dynamic(
+  () => import("./token-dispatch-dialog").then((m) => m.TokenDispatchDialog),
+  { ssr: false }
+);
+
 export function ElectricityView() {
-  const [transactions, setTransactions] = useState<ElectricityTransaction[]>(() => {
-    return typeof window !== "undefined" ? KostStorage.getElectricityTransactions() : [];
-  });
+  const [transactions, setTransactions] = useState<ElectricityTransaction[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
   const [selectedTxForDispatch, setSelectedTxForDispatch] =
@@ -39,7 +44,7 @@ export function ElectricityView() {
   const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null);
   const [expandedTxId, setExpandedTxId] = useState<string | null>(null);
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadData = async () => {
     try {
@@ -55,11 +60,15 @@ export function ElectricityView() {
   useEffect(() => {
     loadData();
 
-    const handleStorageChange = () => {
-      setTransactions(KostStorage.getElectricityTransactions());
+    const handleWorkspaceRefresh = () => {
+      loadData();
     };
-    window.addEventListener("kost_storage_change", handleStorageChange);
-    return () => window.removeEventListener("kost_storage_change", handleStorageChange);
+    window.addEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+    window.addEventListener("kost_storage_change", handleWorkspaceRefresh);
+    return () => {
+      window.removeEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+      window.removeEventListener("kost_storage_change", handleWorkspaceRefresh);
+    };
   }, []);
 
   const filtered = transactions.filter((t) => {
@@ -104,8 +113,8 @@ export function ElectricityView() {
             triggerHaptic(6);
             setIsPurchaseModalOpen(true);
           }}
-          variant="lime"
-          className="w-full sm:w-auto gap-2 shadow-lime-glow text-xs font-black shrink-0"
+          variant="honey"
+          className="w-full sm:w-auto gap-2 shadow-honey-glow text-xs font-black shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>Input Token PLN</span>
@@ -113,64 +122,54 @@ export function ElectricityView() {
       </div>
 
       {/* Bento Metric Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div 
-          className="rounded-[22px] border border-neutral-200/80 bg-white p-5 shadow-spatial transition-all duration-300 hover:shadow-spatial-hover dark:bg-[#18181B] dark:border-white/10"
-          style={{ animation: "staggerIn 0.4s var(--spring-smooth) both", animationDelay: "0ms" }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Total Transaksi</span>
-            <div className="rounded-2xl bg-neutral-100 p-2.5 text-neutral-900 dark:bg-neutral-800 dark:text-white">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="app-surface-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">
+              Total Transaksi
+            </span>
+            <div className="rounded-[12px] bg-[var(--app-surface-subtle)] p-2 text-[var(--app-ink-strong)] shrink-0">
               <Zap className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
-            {totalTokens} <span className="text-sm font-normal text-neutral-400">Unit</span>
+          <p className="mt-3 text-xl sm:text-2xl font-black tracking-tight tabular-nums text-[var(--app-ink-strong)]">
+            {totalTokens} <span className="text-xs sm:text-sm font-medium text-[var(--app-ink-muted)]">Unit</span>
           </p>
-          <p className="mt-1 text-[11px] font-medium text-neutral-500">Distribusi token ke penghuni</p>
+          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[var(--app-ink-muted)] truncate">
+            Distribusi token
+          </p>
         </div>
 
-        <div 
-          className="rounded-[22px] border border-neutral-200/80 bg-white p-5 shadow-spatial transition-all duration-300 hover:shadow-spatial-hover dark:bg-[#18181B] dark:border-white/10"
-          style={{ animation: "staggerIn 0.4s var(--spring-smooth) both", animationDelay: "55ms" }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Omzet Penjualan</span>
-            <div className="rounded-2xl bg-neutral-100 p-2.5 text-neutral-900 dark:bg-neutral-800 dark:text-white">
+        <div className="app-surface-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">
+              Omzet Jual
+            </span>
+            <div className="rounded-[12px] bg-[var(--app-surface-subtle)] p-2 text-[var(--app-ink-strong)] shrink-0">
               <Coins className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
+          <p className="mt-3 text-lg sm:text-2xl font-black tracking-tight tabular-nums text-[var(--app-ink-strong)] truncate">
             {formatRupiah(totalVolume)}
           </p>
-          <p className="mt-1 text-[11px] font-medium text-neutral-500">Total akumulasi harga jual</p>
+          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[var(--app-ink-muted)] truncate">
+            Akumulasi penjualan
+          </p>
         </div>
 
-        <div 
-          className="relative overflow-hidden rounded-[22px] border border-white/[0.09] bg-[#0B0C0E] p-5 shadow-spatial text-white transition-all duration-300 hover:border-[#D9FF43]/40"
-          style={{ animation: "staggerIn 0.4s var(--spring-smooth) both", animationDelay: "110ms" }}
-        >
-          {/* Subtle cosmic glow */}
-          <div 
-            className="absolute -right-10 -top-10 h-32 w-32 rounded-full pointer-events-none blur-2xl"
-            style={{
-              background: "radial-gradient(circle, rgba(217, 255, 67, 0.15) 0%, transparent 70%)",
-            }}
-          />
-          <span className="star-particle" style={{ top: "20%", right: "25%", "--star-size": "3px", "--star-delay": "0.5s", "--star-duration": "4s" } as React.CSSProperties} />
-          
-          <div className="relative z-10 flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+        <div className="obsidian-card col-span-2 sm:col-span-1 relative overflow-hidden rounded-[22px] p-4 sm:p-5 text-[#FFF3E5] hover:border-[#FFAD18]/50">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[#C8B5A5]">
               Laba Bersih Kost
             </span>
-            <div className="rounded-2xl bg-[#D9FF43] p-2.5 text-[#0A0A0A] shadow-xs">
+            <div className="rounded-[12px] bg-[#FFAD18] p-2 text-[#382317] shadow-xs shrink-0">
               <TrendingUp className="h-4 w-4" />
             </div>
           </div>
-          <p className="relative z-10 mt-3 text-2xl font-black tracking-tight text-[#D9FF43] font-mono">
+          <p className="mt-3 text-xl sm:text-2xl font-black tracking-tight tabular-nums text-[#FFAD18]">
             +{formatRupiah(totalProfit)}
           </p>
-          <p className="relative z-10 mt-1 text-[11px] font-medium text-neutral-400">
+          <p className="mt-1 text-[11px] font-medium text-[#C8B5A5]">
             Margin keuntungan bersih token
           </p>
         </div>
@@ -233,7 +232,7 @@ export function ElectricityView() {
                         <p className="text-sm font-black tabular-nums text-[var(--app-ink-strong)]">
                           {formatRupiah(tx.selling_price)}
                         </p>
-                        <p className="text-[10px] font-black tabular-nums text-[#65A30D] dark:text-[#D9FF43]">
+                        <p className="text-[10px] font-black tabular-nums text-[#397A54] dark:text-[#FFAD18]">
                           +{formatRupiah(tx.profit_margin)}
                         </p>
                       </div>
@@ -400,7 +399,7 @@ export function ElectricityView() {
 
                       {/* Profit */}
                       <td className="px-5 py-4">
-                        <span className="rounded-full bg-[#D9FF43]/30 px-3 py-1 text-xs font-black text-neutral-900 dark:text-[#D9FF43]">
+                        <span className="rounded-full bg-[#FFF0CE] dark:bg-[#FFAD18]/20 px-3 py-1 text-xs font-black text-[#B45D0E] dark:text-[#FFAD18]">
                           +{formatRupiah(tx.profit_margin)}
                         </span>
                       </td>

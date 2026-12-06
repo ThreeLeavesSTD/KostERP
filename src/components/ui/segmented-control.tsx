@@ -83,8 +83,8 @@ export function SegmentedControl<T extends string>({
                   "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums leading-none",
                   isActive
                     ? tone === "accent"
-                      ? "bg-[#0A0A0A]/15 text-[#0A0A0A]"
-                      : "bg-[#D9FF43] text-[#0A0A0A]"
+                      ? "bg-[#382317]/15 text-[#382317]"
+                      : "bg-[#FFAD18] text-[#382317]"
                     : "bg-black/5 text-current dark:bg-white/10"
                 )}
               >

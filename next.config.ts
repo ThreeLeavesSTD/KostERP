@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   rewrites: async () => {
     return [
       {
-        source: "/:path((?!api|_next|favicon.ico).*)",
+        source: "/:path((?!api|_next|favicon\\.ico|manifest\\.json|mascots|icon-192\\.png|icon-512\\.png|apple-touch-icon\\.png).*)",
         destination: "/",
       },
     ];

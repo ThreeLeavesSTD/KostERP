@@ -4,14 +4,68 @@ export type InvoiceStatus = 'unpaid' | 'paid' | 'overdue';
 export type TokenPaymentStatus = 'paid_cash' | 'paid_transfer' | 'invoiced' | 'unpaid';
 export type UserRole = 'owner' | 'admin' | 'cleaning_staff' | string;
 
+export interface Business {
+  id: string;
+  name: string;
+  slug?: string | null;
+  owner_user_id?: string | null;
+  timezone: string;
+  plan_tier?: string;
+  created_at: string;
+  updated_at?: string;
+}
+
 export interface Property {
   id: string;
+  business_id?: string;
   name: string;
   address: string;
   city: string;
   phone?: string;
   description?: string;
   cover_image?: string;
+  demo_mode?: boolean;
+  initialized?: boolean;
+  public_showcase_enabled?: boolean;
+  public_slug?: string | null;
+  timezone?: string;
+  created_at: string;
+}
+
+export interface BusinessMember {
+  id: string;
+  business_id: string;
+  user_id: string | null;
+  email: string;
+  login_id?: string | null;
+  display_name: string;
+  phone_number?: string | null;
+  role: UserRole;
+  business_role_id?: string | null;
+  role_name?: string;
+  permissions?: string[];
+  property_scope?: string[] | null;
+  status: 'invited' | 'active' | 'revoked';
+  must_change_password: boolean;
+  version: number;
+  invited_at?: string;
+  joined_at?: string | null;
+  created_at: string;
+}
+
+export interface BusinessInvitation {
+  id: string;
+  business_id: string;
+  role: 'admin' | 'cleaning_staff';
+  business_role_id?: string | null;
+  role_name?: string;
+  property_scope?: string[] | null;
+  invited_email?: string | null;
+  code_hint?: string | null;
+  max_uses: number;
+  uses_count: number;
+  expires_at: string;
+  revoked_at?: string | null;
   created_at: string;
 }
 
@@ -201,12 +255,18 @@ export interface OwnerDashboardMetrics {
 
 export interface StaffAccount {
   id: string;
+  business_id?: string;
   property_id: string;
   full_name: string;
   username: string;
   password?: string;
   role: UserRole | string;
   custom_role_id?: string | null;
+  role_name?: string;
+  property_scope?: string[] | null;
+  status?: 'invited' | 'active' | 'revoked';
+  must_change_password?: boolean;
+  version?: number;
   phone_number: string;
   email?: string;
   login_id?: string | null;
@@ -229,8 +289,12 @@ export interface UserProfile {
   role_name?: string;
   permissions?: string[];
   avatar_url?: string;
+  business_id?: string | null;
+  business_name?: string | null;
   property_name?: string;
   property_id?: string | null;
+  property_scope?: string[] | null;
+  must_change_password?: boolean;
   is_active?: boolean;
   created_at?: string;
   updated_at?: string;
@@ -238,20 +302,30 @@ export interface UserProfile {
 
 export type FeaturePermission =
   | "owner-dashboard"
+  | "finance"
+  | "expenses"
+  | "pnl"
+  | "unit-ekonomi"
+  | "budget"
+  | "reports"
   | "ai-assistant"
   | "cashflow"
   | "rooms"
+  | "room-types"
   | "tenants"
   | "electricity"
   | "billing"
   | "owner-audit"
   | "staff-management"
+  | "property-settings"
   | "profile"
   | "leads";
 
 export interface RolePermissionConfig {
   id: string;
+  business_id?: string;
   property_id?: string;
+  slug?: string;
   name: string;
   description: string;
   badge_color?: "lime" | "info" | "warning" | "destructive" | "success" | "secondary" | string;

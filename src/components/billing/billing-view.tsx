@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   Receipt,
   Search,
@@ -24,20 +25,35 @@ import {
 } from "lucide-react";
 import { Invoice, InvoiceStatus } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import { formatRupiah, formatDateIndo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { notify } from "@/lib/notify";
-import { PaymentVerificationModal } from "./payment-verification-modal";
-import { InvoiceFormModal } from "./invoice-form-modal";
-import { InvoiceReminderModal } from "./invoice-reminder-modal";
-import { InvoiceDetailModal } from "./invoice-detail-modal";
-import { BroadcastReminderModal } from "./broadcast-reminder-modal";
 import { InvoiceMobileList } from "./invoice-mobile-list";
 import { FinancePropertyPicker, useFinanceWorkspace } from "@/lib/finance-workspace-context";
 import { invoicePaymentSummary } from "@/lib/finance";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CommandPopover } from "@/components/ui/command-popover";
+
+const PaymentVerificationModal = dynamic(
+  () => import("./payment-verification-modal").then((m) => m.PaymentVerificationModal),
+  { ssr: false }
+);
+const InvoiceFormModal = dynamic(
+  () => import("./invoice-form-modal").then((m) => m.InvoiceFormModal),
+  { ssr: false }
+);
+const InvoiceReminderModal = dynamic(
+  () => import("./invoice-reminder-modal").then((m) => m.InvoiceReminderModal),
+  { ssr: false }
+);
+const InvoiceDetailModal = dynamic(
+  () => import("./invoice-detail-modal").then((m) => m.InvoiceDetailModal),
+  { ssr: false }
+);
+const BroadcastReminderModal = dynamic(
+  () => import("./broadcast-reminder-modal").then((m) => m.BroadcastReminderModal),
+  { ssr: false }
+);
 
 function normalizedInvoice(invoice: Invoice): Invoice {
   const summary = invoicePaymentSummary(invoice);
@@ -76,14 +92,18 @@ export function BillingView() {
   };
 
   useEffect(() => {
-    setInvoices(KostStorage.getInvoices().filter(invoice => invoice.property_id === activePropertyId).map(normalizedInvoice));
+    setInvoices([]);
     void loadData();
 
-    const handleStorageChange = () => {
-      setInvoices(KostStorage.getInvoices().filter(invoice => invoice.property_id === activePropertyId).map(normalizedInvoice));
+    const handleWorkspaceRefresh = () => {
+      void loadData();
     };
-    window.addEventListener("kost_storage_change", handleStorageChange);
-    return () => window.removeEventListener("kost_storage_change", handleStorageChange);
+    window.addEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+    window.addEventListener("kost_storage_change", handleWorkspaceRefresh);
+    return () => {
+      window.removeEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+      window.removeEventListener("kost_storage_change", handleWorkspaceRefresh);
+    };
   }, [activePropertyId]);
 
   const filteredInvoices = invoices.filter((inv) => {
@@ -206,9 +226,9 @@ export function BillingView() {
             <Button
               onClick={() => setIsBroadcastModalOpen(true)}
               variant="outline"
-              className="hidden sm:inline-flex gap-2 shadow-spatial text-xs font-bold border-amber-500/40 text-amber-900 dark:text-amber-300 bg-white dark:bg-[#18181B] hover:bg-amber-50"
+              className="hidden sm:inline-flex gap-2 shadow-spatial text-xs font-bold border-[#FFAD18]/45 text-[#8C5116] dark:text-[#FFDA91] bg-[#FFFDF8] dark:bg-[#251915] hover:bg-[#FFF0CE]"
             >
-              <BellRing className="h-4 w-4 text-amber-600 dark:text-[#D9FF43]" />
+              <BellRing className="h-4 w-4 text-[#F98419] dark:text-[#FFAD18]" />
               <span>Broadcast Pengingat ({unpaidInvoices.length})</span>
             </Button>
           )}
@@ -218,7 +238,7 @@ export function BillingView() {
             variant="outline"
             className="hidden sm:inline-flex gap-2 shadow-spatial text-xs font-bold"
           >
-            <Zap className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
+            <Zap className="h-4 w-4 text-[#8F7968] dark:text-[#C8B5A5]" />
             <span>Generate Bulanan Otomatis</span>
           </Button>
 
@@ -228,8 +248,8 @@ export function BillingView() {
                 setInvoiceToEdit(null);
                 setIsFormModalOpen(true);
               }}
-              variant="lime"
-              className="flex-1 sm:flex-none gap-2 font-black text-xs shadow-lime-glow"
+              variant="honey"
+              className="flex-1 sm:flex-none gap-2 font-black text-xs shadow-honey-glow"
             >
               <Plus className="h-4 w-4" />
               <span>Buat Invoice Baru</span>
@@ -266,20 +286,20 @@ export function BillingView() {
         </div>
       </div>
 
-      {/* Bento Metric Summary Strip (2x2 on mobile, 4-col on desktop) */}
+      {/* Bento Metric Summary Strip (2+1+1 Bento on mobile, 2x2 on tablet, 4-col on desktop) */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
         {/* Total Unpaid */}
-        <div className="obsidian-card rounded-[22px] p-4 sm:p-5 text-white">
+        <div className="obsidian-card col-span-2 sm:col-span-1 rounded-[22px] p-4 sm:p-5 text-[#FFF3E5]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-neutral-400 truncate">Belum Terbayar</span>
-            <div className="rounded-[12px] bg-[#D9FF43] p-2 text-[#0A0A0A] shrink-0">
+            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[#C8B5A5] truncate">Belum Terbayar</span>
+            <div className="rounded-[12px] bg-[#FFAD18] p-2 text-[#382317] shrink-0">
               <AlertCircle className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-lg sm:text-2xl font-black tracking-tight tabular-nums text-[#D9FF43] truncate">
+          <p className="mt-3 text-lg sm:text-2xl font-black tracking-tight tabular-nums text-[#FFAD18] truncate">
             {formatRupiah(totalUnpaidNominal)}
           </p>
-          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-neutral-400 tabular-nums truncate">
+          <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[#C8B5A5] tabular-nums truncate">
             {unpaidCount + overdueCount} kamar menunggak
           </p>
         </div>
@@ -313,7 +333,7 @@ export function BillingView() {
         </div>
 
         {/* Reminders Dispatched */}
-        <div className="app-surface-card p-4 sm:p-5">
+        <div className="app-surface-card col-span-2 sm:col-span-1 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">Pengingat WA</span>
             <div className="rounded-[12px] bg-[var(--app-surface-subtle)] p-2 text-[var(--app-ink-strong)] shrink-0">
@@ -334,7 +354,7 @@ export function BillingView() {
           shape="rounded"
           value={selectedTab}
           onChange={(val) => setSelectedTab(val)}
-          className="sm:min-w-[420px]"
+          className="w-full sm:w-auto sm:min-w-[400px]"
           options={[
             { value: "all", label: "Semua", badge: invoices.length },
             { value: "unpaid", label: "Belum", badge: unpaidCount },
@@ -395,7 +415,7 @@ export function BillingView() {
                       <td className="px-5 py-4">
                         <button
                           onClick={() => setSelectedInvoiceForDetail(inv)}
-                          className="font-mono font-black text-neutral-900 hover:text-neutral-600 dark:text-white dark:hover:text-[#D9FF43] transition-colors text-left"
+                          className="font-mono font-black text-[#382317] hover:text-[#B45D0E] dark:text-[#FFF3E5] dark:hover:text-[#FFAD18] transition-colors text-left"
                         >
                           {inv.invoice_number}
                         </button>
@@ -431,7 +451,7 @@ export function BillingView() {
                           Sewa Pokok: <span className="font-bold text-neutral-800 dark:text-neutral-200">{formatRupiah(inv.subtotal_rent)}</span>
                         </p>
                         {inv.additional_fees > 0 && (
-                          <p className="text-[11px] font-semibold text-neutral-900 dark:text-[#D9FF43] mt-0.5">
+                          <p className="text-[11px] font-semibold text-[#B45D0E] dark:text-[#FFAD18] mt-0.5">
                             + Biaya/Token: {formatRupiah(inv.additional_fees)}
                           </p>
                         )}
@@ -515,9 +535,9 @@ export function BillingView() {
 
                               <Button
                                 size="sm"
-                                variant="lime"
+                                variant="honey"
                                 onClick={() => setSelectedInvoiceForVerify(inv)}
-                                className="h-8 gap-1 text-xs font-black shadow-lime-glow"
+                                className="h-8 gap-1 text-xs font-black shadow-honey-glow"
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 <span>Verifikasi ↗</span>

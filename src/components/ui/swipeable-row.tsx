@@ -264,8 +264,8 @@ export function SwipeableRow({
                     ? "app-swipe-action-danger bg-rose-600 text-white shadow-sm"
                     : "app-swipe-action-danger bg-rose-500/90 text-white"
                   : action.tone === "accent"
-                  ? "bg-[#D9FF43] text-[#0A0A0A]"
-                  : "bg-neutral-200/90 text-neutral-900 dark:bg-neutral-800 dark:text-white"
+                  ? "bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] text-[#382317]"
+                  : "bg-[#FFF0CE] text-[#382317] dark:bg-[#35231C] dark:text-[#FFF3E5]"
               )}
             >
               {action.icon}

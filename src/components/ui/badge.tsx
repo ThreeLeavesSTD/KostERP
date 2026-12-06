@@ -2,21 +2,25 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info" | "lime" | "obsidian" | "glass";
+  variant?: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info" | "lime" | "honey" | "obsidian" | "glass";
 }
 
 export function Badge({ className, variant = "default", ...props }: BadgeProps) {
+  const honeyBadge =
+    "bg-[#FFF0CE] text-[#382317] font-extrabold border border-[#E6B85C] dark:bg-[#FFAD18]/20 dark:text-[#FFDA91] dark:border-[#FFAD18]/40";
+
   const variantClasses = {
-    default: "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]",
-    secondary: "bg-neutral-200/70 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200",
-    obsidian: "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]",
-    lime: "bg-[#D9FF43] text-[#0A0A0A] font-bold border border-[#C8F902]/60",
-    glass: "bg-white/70 backdrop-blur-md border border-white/60 text-neutral-800 dark:bg-white/10 dark:text-white dark:border-white/10",
-    destructive: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900",
-    outline: "text-foreground border border-neutral-300 dark:border-neutral-700",
-    success: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900",
-    warning: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900",
-    info: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-900",
+    default: "bg-[#3A2419] text-[#FFF8ED] dark:bg-[#FFAD18] dark:text-[#382317]",
+    secondary: "bg-[var(--app-surface-subtle)] text-[var(--app-ink-strong)] border border-[var(--app-border)]",
+    obsidian: "bg-[#3A2419] text-[#FFF8ED] dark:bg-[#FFAD18] dark:text-[#382317]",
+    lime: honeyBadge,
+    honey: honeyBadge,
+    glass: "bg-[var(--app-surface-translucent)] backdrop-blur-md border border-[var(--app-border)] text-[var(--app-ink-strong)]",
+    destructive: "bg-[#B85B48]/15 text-[#9C493B] dark:bg-[#B85B48]/25 dark:text-[#FFB4A3] border border-[#B85B48]/35",
+    outline: "text-[var(--app-ink-strong)] border border-[var(--app-border)]",
+    success: "bg-[#397A54]/15 text-[#2D6A38] dark:bg-[#397A54]/25 dark:text-[#8EE0AE] border border-[#397A54]/30",
+    warning: "bg-[#FFAD18]/20 text-[#8C5116] dark:bg-[#FFAD18]/20 dark:text-[#FFDA91] border border-[#FFAD18]/40",
+    info: "bg-[#FFF0CE] text-[#754A17] dark:bg-[#35231C] dark:text-[#FFDA91] border border-[var(--app-border)]",
   };
 
   return (

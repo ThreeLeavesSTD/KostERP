@@ -182,19 +182,19 @@ ${c.resolution_notes ? `Catatan Pengelola: "${c.resolution_notes}"\n\n` : ""}Jik
     >
       <div className="space-y-5">
         {/* Supabase DB & CS AI Architecture Banner */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl bg-neutral-900 p-4 text-white dark:bg-neutral-950 border border-neutral-800">
+        <div className="obsidian-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl p-4 text-[#FFF3E5] border border-[#513C30]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D9FF43] text-[#0A0A0A] shadow-lime-glow">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFAD18] text-[#382317] shadow-honey-glow">
               <Bot className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-white">
+                <span className="text-xs font-black text-[#FFF3E5]">
                   WhatsApp CS AI Assistant · Supabase Integration
                 </span>
-                <span className="flex h-2 w-2 rounded-full bg-[#D9FF43] animate-pulse" />
+                <span className="flex h-2 w-2 rounded-full bg-[#FFAD18] animate-pulse" />
               </div>
-              <p className="text-[11px] text-neutral-400 mt-0.5">
+              <p className="text-[11px] text-[#C8B5A5] mt-0.5">
                 Pesan WhatsApp penghuni dianalisa otomatis oleh CS AI dan tercatat pada database Supabase.
               </p>
             </div>
@@ -202,9 +202,9 @@ ${c.resolution_notes ? `Catatan Pengelola: "${c.resolution_notes}"\n\n` : ""}Jik
 
           <Button
             size="sm"
-            variant="lime"
+            variant="honey"
             onClick={() => setIsSimulating(!isSimulating)}
-            className="h-8 gap-1 text-[11px] font-black shadow-lime-glow shrink-0"
+            className="h-8 gap-1 text-[11px] font-black shadow-honey-glow shrink-0"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{isSimulating ? "Tutup Simulator" : "Simulasi Chat WA Penghuni ⚡"}</span>
@@ -215,57 +215,57 @@ ${c.resolution_notes ? `Catatan Pengelola: "${c.resolution_notes}"\n\n` : ""}Jik
         {isSimulating && (
           <form
             onSubmit={handleRunSimulation}
-            className="rounded-3xl bg-neutral-50 p-5 border border-neutral-200 dark:bg-neutral-800/60 dark:border-neutral-700 space-y-3"
+            className="rounded-3xl bg-[#FFF6E3] p-5 border border-[#EADBC8] dark:bg-[#35231C] dark:border-[#513C30] space-y-3"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-neutral-200 dark:border-neutral-700">
-              <h4 className="text-xs font-black text-neutral-900 dark:text-white flex items-center gap-1.5">
-                <MessageSquare className="h-4 w-4 text-[#D9FF43]" />
+            <div className="flex items-center justify-between pb-2 border-b border-[#EADBC8] dark:border-[#513C30]">
+              <h4 className="text-xs font-black text-[#382317] dark:text-[#FFF3E5] flex items-center gap-1.5">
+                <MessageSquare className="h-4 w-4 text-[#F98419] dark:text-[#FFAD18]" />
                 <span>Simulasi Chat Masuk dari WhatsApp Penghuni ke CS AI</span>
               </h4>
-              <span className="text-[10px] text-neutral-400 font-mono">Webhook: /api/webhooks/whatsapp</span>
+              <span className="text-[10px] text-[#8F7968] font-mono">Webhook: /api/webhooks/whatsapp</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <label className="block font-bold text-neutral-500 mb-1">Nama Penghuni</label>
+                <label className="block font-bold text-[#8F7968] dark:text-[#C8B5A5] mb-1">Nama Penghuni</label>
                 <input
                   type="text"
                   value={simTenantName}
                   onChange={(e) => setSimTenantName(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-neutral-200 p-2 text-xs font-semibold dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="w-full rounded-xl border border-[#EADBC8] bg-[#FFFDF8] p-2 text-xs font-semibold dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-neutral-500 mb-1">No. WhatsApp</label>
+                <label className="block font-bold text-[#8F7968] dark:text-[#C8B5A5] mb-1">No. WhatsApp</label>
                 <input
                   type="tel"
                   value={simTenantPhone}
                   onChange={(e) => setSimTenantPhone(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-neutral-200 p-2 text-xs font-semibold dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="w-full rounded-xl border border-[#EADBC8] bg-[#FFFDF8] p-2 text-xs font-semibold dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-neutral-500 mb-1">Nomor Kamar</label>
+                <label className="block font-bold text-[#8F7968] dark:text-[#C8B5A5] mb-1">Nomor Kamar</label>
                 <input
                   type="text"
                   value={simRoomNumber}
                   onChange={(e) => setSimRoomNumber(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-neutral-200 p-2 text-xs font-semibold dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="w-full rounded-xl border border-[#EADBC8] bg-[#FFFDF8] p-2 text-xs font-semibold dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
                 />
               </div>
             </div>
 
             <div className="text-xs">
-              <label className="block font-bold text-neutral-500 mb-1">Pesan Chat WhatsApp Penghuni</label>
+              <label className="block font-bold text-[#8F7968] dark:text-[#C8B5A5] mb-1">Pesan Chat WhatsApp Penghuni</label>
               <textarea
                 rows={2}
                 value={simMessage}
                 onChange={(e) => setSimMessage(e.target.value)}
                 required
-                className="w-full rounded-xl border border-neutral-200 p-2 text-xs font-medium dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                className="w-full rounded-xl border border-[#EADBC8] bg-[#FFFDF8] p-2 text-xs font-medium dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
               />
             </div>
 
@@ -273,7 +273,7 @@ ${c.resolution_notes ? `Catatan Pengelola: "${c.resolution_notes}"\n\n` : ""}Jik
               <Button type="button" size="sm" variant="ghost" onClick={() => setIsSimulating(false)}>
                 Batal
               </Button>
-              <Button type="submit" size="sm" variant="lime" className="gap-1 font-bold">
+              <Button type="submit" size="sm" variant="honey" className="gap-1 font-bold">
                 <Send className="h-3.5 w-3.5" />
                 <span>Kirim & Eksekusi Analisa CS AI ↗</span>
               </Button>
@@ -306,8 +306,8 @@ ${c.resolution_notes ? `Catatan Pengelola: "${c.resolution_notes}"\n\n` : ""}Jik
                     }}
                     className={`w-full text-left rounded-2xl p-3.5 border transition-all ${
                       isSelected
-                        ? "bg-[#0A0A0A] text-white border-neutral-900 shadow-spatial dark:bg-white dark:text-[#0A0A0A]"
-                        : "bg-white text-neutral-900 hover:bg-neutral-50 border-neutral-200/80 dark:bg-neutral-800/80 dark:text-white dark:border-white/5"
+                        ? "bg-[#3A2419] text-[#FFF3E5] border-[#3A2419] shadow-spatial dark:bg-[#FFAD18] dark:text-[#382317] dark:border-[#FFAD18]"
+                        : "bg-[#FFFDF8] text-[#382317] hover:bg-[#FFF6E3] border-[#EADBC8] dark:bg-[#251915] dark:text-[#FFF3E5] dark:border-[#513C30]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 mb-1">
@@ -382,8 +382,8 @@ ${c.resolution_notes ? `Catatan Pengelola: "${c.resolution_notes}"\n\n` : ""}Jik
                   </div>
 
                   {/* CS AI Auto-reply Bubble */}
-                  <div className="rounded-2xl rounded-tr-sm bg-[#D9FF43]/20 border border-[#D9FF43]/30 p-3 text-neutral-900 dark:text-neutral-100 text-[11px] leading-relaxed">
-                    <div className="flex items-center gap-1 font-bold text-[#0A0A0A] dark:text-[#D9FF43] mb-1">
+                  <div className="rounded-2xl rounded-tr-sm bg-[#FFF0CE] border border-[#FFAD18]/40 p-3 text-[#382317] dark:bg-[#FFAD18]/18 dark:text-[#FFF3E5] text-[11px] leading-relaxed">
+                    <div className="flex items-center gap-1 font-bold text-[#B45D0E] dark:text-[#FFAD18] mb-1">
                       <Bot className="h-3 w-3" />
                       <span>Balasan Otomatis CS AI WhatsApp:</span>
                     </div>
@@ -392,9 +392,9 @@ ${c.resolution_notes ? `Catatan Pengelola: "${c.resolution_notes}"\n\n` : ""}Jik
                 </div>
 
                 {/* AI Extracted Summary Bento Box */}
-                <div className="rounded-2xl bg-white p-3 border border-neutral-200/70 shadow-xs dark:bg-neutral-900 dark:border-neutral-700 text-xs space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-1">
-                    <Sparkles className="h-3 w-3 text-[#D9FF43]" />
+                <div className="rounded-2xl bg-[#FFFDF8] p-3 border border-[#EADBC8] shadow-xs dark:bg-[#251915] dark:border-[#513C30] text-xs space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8F7968] flex items-center gap-1">
+                    <Sparkles className="h-3 w-3 text-[#F98419] dark:text-[#FFAD18]" />
                     <span>Ekstraksi Cerdas Masalah (AI Summary):</span>
                   </span>
                   <p className="font-bold text-neutral-900 dark:text-white leading-normal">

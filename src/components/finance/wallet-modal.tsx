@@ -123,7 +123,7 @@ export function WalletModal({
           icon: selectedIcon,
           account_number: accountNumber.trim() || undefined,
           type,
-          color: walletKind === "asset" ? "#D9FF43" : "#F43F5E",
+          color: walletKind === "asset" ? "#FFAD18" : "#B85B48",
         });
         notify.success("Akun Dibuat", `Akun "${name.trim()}" berhasil ditambahkan ke daftar rekening.`);
       }
@@ -190,8 +190,8 @@ export function WalletModal({
             <Button
               type="submit"
               form={formId}
-              variant="lime"
-              className="gap-1.5 font-black shadow-lime-glow"
+              variant="honey"
+              className="gap-1.5 font-black shadow-honey-glow"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Simpan</span>
@@ -206,7 +206,7 @@ export function WalletModal({
           <span className="app-label">Icon Dompet</span>
           <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface-subtle)] p-3">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#0A0A0A] text-lg font-black text-[#D9FF43]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#3A2419] text-lg font-black text-[#FFAD18]">
                 {currentIconObj.icon}
               </div>
               <div className="min-w-0">
@@ -246,7 +246,7 @@ export function WalletModal({
                     }}
                     className={`flex items-center gap-2 rounded-[11px] border px-2.5 py-2 text-left text-xs font-bold transition-all active:scale-95 ${
                       selected
-                        ? "border-[#D9FF43] bg-[#D9FF43] text-[#0A0A0A]"
+                        ? "border-[#FFAD18] bg-[#FFAD18] text-[#382317]"
                         : "border-[var(--app-border-soft)] bg-[var(--app-surface)] text-[var(--app-ink)]"
                     }`}
                   >

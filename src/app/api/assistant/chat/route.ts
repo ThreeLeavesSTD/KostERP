@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
 
-const BACKEND_BASE = process.env.BACKEND_URL
-  ? `${process.env.BACKEND_URL.replace(/\/+$/, "")}/api`
-  : process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000/api";
 const DEFAULT_N8N_WEBHOOK =
   process.env.N8N_WEBHOOK_CHATBOT ||
   process.env.NEXT_PUBLIC_N8N_WEBHOOK_CHATBOT ||
@@ -13,7 +10,6 @@ function extractReply(data: any): string {
   if (!data || typeof data !== "object") return "";
   if (Array.isArray(data)) return extractReply(data[0]);
 
-  // Direct string properties
   if (typeof data.output === "string") return data.output;
   if (typeof data.response === "string") return data.response;
   if (typeof data.reply === "string") return data.reply;
@@ -23,7 +19,6 @@ function extractReply(data: any): string {
   if (typeof data.result === "string") return data.result;
   if (typeof data.data === "string") return data.data;
 
-  // Nested object properties
   if (data.response && typeof data.response === "object") return extractReply(data.response);
   if (data.output && typeof data.output === "object") return extractReply(data.output);
   if (data.data && typeof data.data === "object") return extractReply(data.data);
@@ -56,31 +51,7 @@ export async function POST(req: Request) {
     }
     const sessionId = session_id || "kost-concierge-web-session";
 
-    // 1. Coba delegasikan ke Backend Express (/api/webhooks/chatbot) yang membaca backend/.env
-    try {
-      const backendController = new AbortController();
-      const backendTimeoutId = setTimeout(() => backendController.abort(), 35000);
-      const backendRes = await fetch(`${BACKEND_BASE}/webhooks/chatbot`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: trimmedMessage,
-          context,
-          session_id: sessionId,
-        }),
-        signal: backendController.signal,
-      });
-      clearTimeout(backendTimeoutId);
-
-      if (backendRes.ok) {
-        const backendData = await backendRes.json();
-        return NextResponse.json(backendData);
-      }
-    } catch {
-      // Backend Express offline atau sedang tidak berjalan -> fallback langsung ke webhook n8n dari env
-    }
-
-    // 2. Webhook endpoint diambil dari environment variable
+    // Webhook endpoint diambil dari environment variable Next.js server
     const targetUrl =
       process.env.N8N_WEBHOOK_CHATBOT ||
       process.env.NEXT_PUBLIC_N8N_WEBHOOK_CHATBOT ||

@@ -10,13 +10,12 @@ import {
   CircleDollarSign,
 } from "lucide-react";
 import { UserRole } from "@/types";
-import { KostStorage } from "@/lib/storage";
 import { useAuth } from "@/lib/auth-context";
-import { useFinanceWorkspace } from "@/lib/finance-workspace-context";
 import { FINANCE_ROUTES } from "@/types/finance";
 import { financeLanding, hasPermission } from "@/lib/permissions";
 import { triggerHaptic } from "@/lib/fluid-motion";
 import { NotificationPopover } from "./notification-popover";
+import { WorkspaceSwitcher } from "./workspace-switcher";
 
 interface HeaderProps {
   currentRole: UserRole;
@@ -25,6 +24,7 @@ interface HeaderProps {
   onLogout: () => void;
   theme: "dark" | "light";
   onToggleTheme: () => void;
+  onOpenAddBusiness?: (tab: "owner" | "join") => void;
 }
 
 const TAB_LABELS: Record<string, string> = {
@@ -55,9 +55,9 @@ export function Header({
   onLogout,
   theme,
   onToggleTheme,
+  onOpenAddBusiness,
 }: HeaderProps) {
   const { profile, user } = useAuth();
-  const { properties, activeProperty } = useFinanceWorkspace();
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -70,9 +70,6 @@ export function Header({
   }, []);
 
   const isFinanceActive = FINANCE_ROUTES.includes(activeTab);
-  const usesFinanceWorkspace =
-    activeTab === "owner-dashboard" || activeTab === "billing" || isFinanceActive;
-  const headerProperty = usesFinanceWorkspace ? activeProperty : properties[0];
 
   const financeTarget = financeLanding(currentRole, profile?.permissions);
   const opsTarget = hasPermission(currentRole, "owner-dashboard", profile?.permissions)
@@ -84,12 +81,10 @@ export function Header({
     : null;
   const showModeSwitch = Boolean(financeTarget && opsTarget);
 
-  // Nama pengguna riil / nama orang yang sedang login
-  const defaultOwner = KostStorage.getUserProfile();
+  // Nama pengguna riil / nama orang yang sedang login dari Supabase Auth & membership
   const displayName =
     profile?.full_name ||
     user?.user_metadata?.full_name ||
-    (currentRole === "owner" ? defaultOwner.full_name : null) ||
     (profile?.login_id ? `Staf (${profile.login_id})` : null) ||
     (user?.email ? user.email.split("@")[0] : null) ||
     currentRole.replace("_", " ");
@@ -105,35 +100,37 @@ export function Header({
 
   const roleSubtitle = profile?.login_id
     ? `ID: ${profile.login_id}`
-    : currentRole === "owner"
-    ? "Owner"
-    : currentRole === "admin"
-    ? "Admin"
-    : "Staff";
-
-  const activeSectionLabel = TAB_LABELS[activeTab] || "Operasional";
+    : profile?.role_name || (currentRole === "owner" ? "Owner" : currentRole === "admin" ? "Admin" : "Staff");
 
   return (
     <header className={`app-header app-topbar ${isScrolled ? "is-scrolled" : ""}`}>
-      {/* Left: Property Name & Active Context Pill */}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <h1
-            title={headerProperty?.name || "Properti Kost"}
-            className="app-display-title truncate text-[15px] font-black text-[var(--app-ink-strong)] sm:text-xl"
-          >
-            {headerProperty?.name || "Properti Kost"}
-          </h1>
-          <span className="hidden lg:inline-flex items-center gap-1 rounded-full border border-[var(--app-border)] bg-[var(--app-surface-subtle)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--app-ink-muted)] shrink-0">
-            <MapPin className="h-3 w-3 shrink-0" />
-            <span className="max-w-[130px] truncate">
-              {headerProperty?.address?.split(",")[0] || headerProperty?.city || "Lokasi"}
-            </span>
+      {/* Left: Brand Mark + Interactive Multi-Tenant Business & Kost Room Switcher */}
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            if (opsTarget) {
+              triggerHaptic(5);
+              onTabChange(opsTarget);
+            }
+          }}
+          aria-label="BeeKost Beranda"
+          className="flex shrink-0 items-center gap-2 rounded-xl p-0.5 transition-transform active:scale-95"
+        >
+          <img
+            src="/mascots/beekost-icon.png"
+            alt="BeeKost"
+            className="h-8 w-8 rounded-[10px] object-cover shadow-xs ring-1 ring-[#EADBC8] dark:ring-[#513C30]"
+          />
+          <span className="hidden lg:inline-block font-display text-[0.9375rem] font-extrabold tracking-[-0.02em] text-[var(--app-ink-strong)]">
+            BeeKost
           </span>
+        </button>
+        <div className="min-w-0 flex-1">
+          <WorkspaceSwitcher
+            onOpenAddBusiness={(mode) => onOpenAddBusiness?.(mode)}
+          />
         </div>
-        <p className="truncate text-[11px] font-semibold text-[var(--app-ink-muted)] sm:hidden">
-          {activeSectionLabel}
-        </p>
       </div>
 
       {/* Center: Fluid 2-Way Gliding Mode Switch (Tablet & Desktop) */}
@@ -205,7 +202,7 @@ export function Header({
         <div
           className={`flex items-center rounded-full border transition-all sm:pr-1 ${
             activeTab === "profile"
-              ? "bg-[#0A0A0A] text-white border-neutral-900 dark:bg-white dark:text-[#0A0A0A]"
+              ? "bg-[#3A2419] text-[#FFF8ED] border-[#3A2419] dark:bg-[#FFAD18] dark:text-[#382317] dark:border-[#FFAD18]"
               : "bg-[var(--app-surface)] border-[var(--app-border)]"
           }`}
           style={{ boxShadow: "0 2px 8px rgb(var(--app-shadow-rgb) / 0.06)" }}
@@ -223,8 +220,8 @@ export function Header({
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-full font-black text-xs uppercase shrink-0 ${
                 activeTab === "profile"
-                  ? "bg-[#D9FF43] text-[#0A0A0A]"
-                  : "bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#D9FF43] dark:text-[#0A0A0A]"
+                  ? "bg-[#FFAD18] text-[#382317] dark:bg-[#3A2419] dark:text-[#FFDA91]"
+                  : "bg-[#FFAD18] text-[#382317] dark:bg-[#FFAD18] dark:text-[#382317]"
               }`}
             >
               {nameInitials}
@@ -232,15 +229,21 @@ export function Header({
 
             <div className="text-left hidden sm:flex flex-col">
               <p
-                className={`text-xs font-black leading-tight max-w-[120px] truncate ${
+                className={`text-xs font-extrabold tracking-[-0.01em] leading-tight max-w-[120px] truncate ${
                   activeTab === "profile"
-                    ? "text-white dark:text-[#0A0A0A]"
+                    ? "text-[#FFF8ED] dark:text-[#382317]"
                     : "text-[var(--app-ink-strong)]"
                 }`}
               >
                 {displayName}
               </p>
-              <p className="text-[10px] font-bold text-[var(--app-ink-muted)] capitalize leading-none mt-0.5">
+              <p
+                className={`text-[0.6875rem] font-semibold capitalize leading-none mt-0.5 ${
+                  activeTab === "profile"
+                    ? "text-[#FFDA91] dark:text-[#5C3A24]"
+                    : "text-[var(--app-ink-muted)]"
+                }`}
+              >
                 {roleSubtitle}
               </p>
             </div>

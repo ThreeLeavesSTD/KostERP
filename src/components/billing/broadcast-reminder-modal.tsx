@@ -108,20 +108,20 @@ export function BroadcastReminderModal({
     >
       <div className="space-y-4">
         {/* Recipient Overview Banner */}
-        <div className="rounded-3xl border border-neutral-800 bg-[#0A0A0A] p-5 shadow-spatial text-white">
+        <div className="obsidian-card rounded-3xl border border-[#513C30] p-5 shadow-spatial text-[#FFF3E5]">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#C8B5A5]">
                 Penerima Siap Broadcast
               </span>
-              <p className="mt-1 text-2xl font-black text-[#D9FF43]">
+              <p className="mt-1 text-2xl font-black text-[#FFAD18]">
                 {unpaidInvoices.length} Penghuni Kamar
               </p>
-              <p className="text-xs text-neutral-300 mt-0.5">
+              <p className="text-xs text-[#FFF3E5]/85 mt-0.5">
                 Total Tertagih: <span className="font-bold">{formatRupiah(totalUnpaidNominal)}</span>
               </p>
             </div>
-            <span className="rounded-2xl bg-white/10 p-3 text-[#D9FF43] backdrop-blur-md">
+            <span className="rounded-2xl bg-[#35231C] p-3 text-[#FFAD18] backdrop-blur-md">
               <Users className="h-6 w-6" />
             </span>
           </div>
@@ -206,7 +206,7 @@ export function BroadcastReminderModal({
                   </span>{" "}
                   <span className="text-neutral-500">· {inv.tenant_name} ({inv.tenant_phone})</span>
                 </div>
-                <span className="font-mono font-bold text-neutral-900 dark:text-[#D9FF43]">
+                <span className="font-mono font-bold text-[#B45D0E] dark:text-[#FFAD18]">
                   {formatRupiah(inv.total_amount)}
                 </span>
               </div>
@@ -217,13 +217,13 @@ export function BroadcastReminderModal({
         {/* Progress Bar when Broadcasting */}
         {isBroadcasting && (
           <div className="space-y-1.5 pt-2">
-            <div className="flex justify-between text-xs font-bold text-neutral-600 dark:text-neutral-300">
+            <div className="flex justify-between text-xs font-bold text-[#6E4427] dark:text-[#C8B5A5]">
               <span>Mengirim Webhook n8n...</span>
               <span>{sentCount} / {unpaidInvoices.length} ({progress}%)</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#FFF0CE] dark:bg-[#35231C]">
               <div
-                className="h-full bg-[#D9FF43] transition-all duration-300"
+                className="h-full bg-gradient-to-r from-[#FFAD18] to-[#F98419] transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -231,7 +231,7 @@ export function BroadcastReminderModal({
         )}
 
         {/* Actions */}
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-4 dark:border-white/10">
+        <div className="flex justify-end gap-2 border-t border-[#EADBC8] pt-4 dark:border-[#513C30]">
           <Button
             type="button"
             variant="ghost"
@@ -244,11 +244,11 @@ export function BroadcastReminderModal({
           </Button>
           <Button
             type="button"
-            variant="lime"
+            variant="honey"
             size="sm"
             disabled={isBroadcasting || unpaidInvoices.length === 0}
             onClick={handleStartBroadcast}
-            className="font-black text-xs shadow-lime-glow gap-1.5"
+            className="font-black text-xs shadow-honey-glow gap-1.5"
           >
             <Send className="h-4 w-4" />
             <span>{isBroadcasting ? "Sedang Mengirim..." : `Broadcast ke ${unpaidInvoices.length} Kamar ⚡`}</span>

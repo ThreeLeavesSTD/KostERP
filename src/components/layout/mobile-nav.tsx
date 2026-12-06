@@ -28,9 +28,7 @@ import { UserRole } from "@/types";
 import { hasPermission, financeLanding } from "@/lib/permissions";
 import { FINANCE_ROUTES } from "@/types/finance";
 import { useAuth } from "@/lib/auth-context";
-import { KostStorage } from "@/lib/storage";
 import { Modal } from "@/components/ui/modal";
-import { AiIcon } from "@/components/ui/ai-icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { triggerHaptic } from "@/lib/fluid-motion";
 
@@ -150,11 +148,9 @@ export function MobileNav({
   const Slot3Icon = slot3.icon;
 
   // Profile Identity metadata for Control Center Card
-  const defaultOwner = KostStorage.getUserProfile();
   const displayName =
     profile?.full_name ||
     user?.user_metadata?.full_name ||
-    (currentRole === "owner" ? defaultOwner.full_name : null) ||
     (profile?.login_id ? `Staf (${profile.login_id})` : null) ||
     (user?.email ? user.email.split("@")[0] : null) ||
     currentRole.replace("_", " ");
@@ -223,7 +219,7 @@ export function MobileNav({
             <span className="app-dock-label">{slot1.label}</span>
           </button>
 
-          {/* Slot 2 (Center): Raised Circular AI Concierge Orb (52x52px + 3.5px cutout ring) */}
+          {/* Slot 2 (Center): Raised Circular BeeAI Concierge Orb (52x52px + 3.5px cutout ring) */}
           <button
             type="button"
             onClick={() => {
@@ -231,20 +227,21 @@ export function MobileNav({
               setMenuOpen(false);
               onTabChange("ai-assistant");
             }}
-            aria-label="Buka Kost AI Concierge"
+            aria-label="Buka BeeKost AI Concierge"
             className="app-dock-item app-dock-add"
           >
             <span className="app-dock-icon" aria-hidden="true">
-              <span
-                className="pointer-events-none absolute inset-[-5px] rounded-full bg-[#D9FF43]/20 blur-sm"
-                style={{ animation: "fabAuraPulse 3.2s ease-in-out infinite" }}
-              />
               <span className="app-dock-orb-glyph relative z-10">
-                <AiIcon size={23} />
+                <img
+                  src="/mascots/beekost-assistant.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-9 w-9 object-contain drop-shadow-sm"
+                />
               </span>
             </span>
             <span className="app-dock-label font-extrabold text-[var(--app-ink-strong)]">
-              AI
+              BeeAI
             </span>
           </button>
 
@@ -320,7 +317,7 @@ export function MobileNav({
             onClick={() => handleDockNav("profile")}
             className="app-profile-card"
           >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0B0C0E] text-sm font-black text-[#D9FF43] border border-white/10 shadow-xs">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-sm font-black text-[#382317] border border-[#E6A83A] shadow-xs">
               {nameInitials}
             </div>
             <div className="min-w-0 flex-1">
@@ -328,12 +325,12 @@ export function MobileNav({
                 <p className="truncate text-sm font-extrabold text-[var(--app-ink-strong)]">
                   {displayName}
                 </p>
-                <span className="shrink-0 rounded-full bg-[#D9FF43] px-2 py-0.5 text-[10px] font-black text-[#0A0A0A]">
+                <span className="shrink-0 rounded-full bg-[#FFF0CE] border border-[#E6B85C] px-2 py-0.5 text-[10px] font-black text-[#382317] dark:bg-[#FFAD18] dark:text-[#382317]">
                   {roleBadge}
                 </span>
               </div>
               <p className="mt-0.5 truncate text-xs font-medium text-[var(--app-ink-muted)]">
-                {profile?.login_id ? `ID: ${profile.login_id}` : user?.email || "Kelola profil & keamanan akun"}
+                {profile?.login_id ? `ID: ${profile.login_id} · BeeKost` : user?.email || "Kelola profil & keamanan BeeKost"}
               </p>
             </div>
             <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)]">
@@ -360,7 +357,7 @@ export function MobileNav({
                       <span
                         className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
                           active
-                            ? "bg-[#0B0C0E] text-[#D9FF43]"
+                            ? "bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-[#382317] shadow-xs"
                             : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-strong)]"
                         }`}
                       >
@@ -395,7 +392,7 @@ export function MobileNav({
                       <span
                         className={`flex h-9 w-9 items-center justify-center rounded-xl ${
                           active
-                            ? "bg-[#0B0C0E] text-[#D9FF43]"
+                            ? "bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-[#382317] shadow-xs"
                             : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-strong)]"
                         }`}
                       >
@@ -430,7 +427,7 @@ export function MobileNav({
                       <span
                         className={`flex h-9 w-9 items-center justify-center rounded-xl ${
                           active
-                            ? "bg-[#0B0C0E] text-[#D9FF43]"
+                            ? "bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-[#382317] shadow-xs"
                             : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-strong)]"
                         }`}
                       >

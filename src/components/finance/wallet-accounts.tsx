@@ -83,18 +83,18 @@ export function WalletAccounts({
   return (
     <>
       <details
-        className="rounded-[22px] border border-white/10 bg-[#13161b] p-4 sm:p-5"
+        className="rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface)] p-4 sm:p-5"
         open={walletsOpen}
         onToggle={(event) => setWalletsOpen(event.currentTarget.open)}
       >
-        <summary className="min-h-11 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-white">
+        <summary className="min-h-11 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-[var(--app-ink-strong)]">
           <div className="flex flex-wrap items-center gap-2">
             <span>Saldo per Wallet</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold tabular-nums text-neutral-300">
+            <span className="rounded-full bg-[var(--app-pill)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--app-ink)]">
               {wallets.length} rekening
             </span>
           </div>
-          <span className="text-[11px] font-medium text-neutral-500">
+          <span className="text-[11px] font-medium text-[var(--app-muted)]">
             Ketuk kartu untuk ubah saldo awal
           </span>
         </summary>
@@ -112,33 +112,33 @@ export function WalletAccounts({
                 type="button"
                 disabled={!enabled}
                 onClick={() => edit(w)}
-                className="app-bento-card !bg-[#181b21] !border-white/10 disabled:opacity-50"
+                className="app-bento-card disabled:opacity-50"
               >
                 <div className="flex w-full items-center justify-between gap-2.5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#D9FF43]/15 text-[#D9FF43] border border-[#D9FF43]/25">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#FFF0CE] text-[#B45D0E] dark:bg-[#FFAD18]/18 dark:text-[#FFAD18] border border-[#FFAD18]/30">
                       <WalletIcon type={w.type} />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-extrabold text-white">{w.name}</p>
-                      <p className="truncate text-[11px] font-semibold text-neutral-400">
+                      <p className="truncate text-sm font-extrabold text-[var(--app-ink-strong)]">{w.name}</p>
+                      <p className="truncate text-[11px] font-semibold text-[var(--app-muted)]">
                         {walletCategoryLabel(w)}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-neutral-500" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--app-muted)]" />
                 </div>
 
                 <div className="w-full">
-                  <p className="app-bento-metric !text-white">{formatRupiah(w.balance)}</p>
+                  <p className="app-bento-metric">{formatRupiah(w.balance)}</p>
                   <div className="mt-2.5 space-y-1.5">
-                    <div className="app-bento-track !bg-white/10">
+                    <div className="app-bento-track">
                       <div
-                        className="h-full rounded-full bg-[#D9FF43] transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-[#FFAD18] to-[#F98419] transition-all duration-500"
                         style={{ width: `${sharePct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-semibold text-neutral-500 tabular-nums">
+                    <div className="flex items-center justify-between text-[10px] font-semibold text-[var(--app-muted)] tabular-nums">
                       <span>Awal: {formatRupiah(w.initial_balance)}</span>
                       <span>{sharePct}% porsi</span>
                     </div>
@@ -153,9 +153,9 @@ export function WalletAccounts({
             type="button"
             disabled={!enabled}
             onClick={() => edit()}
-            className="flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-[20px] border border-dashed border-white/15 bg-white/[0.02] p-4 text-neutral-400 transition-all active:scale-[0.98] hover:border-[#D9FF43]/50 hover:text-white disabled:opacity-40"
+            className="flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-[20px] border border-dashed border-[var(--app-border)] bg-[var(--app-surface-2)]/60 p-4 text-[var(--app-muted)] transition-all active:scale-[0.98] hover:border-[#FFAD18] hover:text-[var(--app-ink-strong)] disabled:opacity-40"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-[#D9FF43]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF0CE] dark:bg-[#FFAD18]/15 text-[#B45D0E] dark:text-[#FFAD18]">
               <Plus className="h-5 w-5" />
             </span>
             <span className="text-xs font-extrabold">Tambah Rekening</span>
@@ -163,7 +163,7 @@ export function WalletAccounts({
         </div>
 
         {unassigned !== 0 && (
-          <p className="mt-3 text-xs text-orange-200">
+          <p className="mt-3 text-xs text-[#B45D0E] dark:text-[#FFDA91]">
             Mutasi tanpa alokasi rekening: {formatRupiah(unassigned)}. Edit transaksi lama untuk
             memilih rekening; total saldo tetap memasukkannya.
           </p>

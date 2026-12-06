@@ -211,8 +211,8 @@ export function InvoiceFormModal({
           <Button
             type="submit"
             form={formId}
-            variant="lime"
-            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+            variant="honey"
+            className="flex-1 sm:flex-initial font-black shadow-honey-glow"
           >
             {invoiceToEdit ? "Simpan Perubahan Faktur" : "Terbitkan Invoice"}
           </Button>
@@ -369,7 +369,7 @@ export function InvoiceFormModal({
                 {items.length} Pos
               </Badge>
             </div>
-            <span className="text-lg font-black tabular-nums text-emerald-700 dark:text-[#D9FF43]">
+            <span className="text-lg font-black tabular-nums text-[#B45D0E] dark:text-[#FFAD18]">
               {formatRupiah(totalAmount)}
             </span>
           </div>

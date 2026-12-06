@@ -178,7 +178,7 @@ export function CashTransactionModal({
         wallet_kind: "asset",
         type: newWalletType,
         initial_balance: Number(newWalletInitialBalance) || 0,
-        color: newWalletType === "cash" ? "#D9FF43" : newWalletType === "bank" ? "#3B82F6" : "#10B981",
+        color: newWalletType === "cash" ? "#FFAD18" : newWalletType === "bank" ? "#F98419" : "#397A54",
       });
 
       await refreshLists(type);
@@ -307,7 +307,7 @@ export function CashTransactionModal({
                 type="button"
                 data-compact-target="true"
                 onClick={() => setShowAddCategoryInput(!showAddCategoryInput)}
-                className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[var(--app-ink-strong)] hover:underline dark:text-[#D9FF43]"
+                className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[#B45D0E] hover:underline dark:text-[#FFAD18]"
               >
                 <Plus className="h-3 w-3" />
                 <span>Kategori Baru</span>
@@ -327,7 +327,7 @@ export function CashTransactionModal({
                 <Button
                   type="button"
                   size="sm"
-                  variant="lime"
+                  variant="honey"
                   data-compact-target="true"
                   onClick={handleCreateNewCategory}
                   className="h-10 px-3 shrink-0"
@@ -369,7 +369,7 @@ export function CashTransactionModal({
                 type="button"
                 data-compact-target="true"
                 onClick={() => setShowAddWalletInput(!showAddWalletInput)}
-                className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[var(--app-ink-strong)] hover:underline dark:text-[#D9FF43]"
+                className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[#B45D0E] hover:underline dark:text-[#FFAD18]"
               >
                 <Plus className="h-3 w-3" />
                 <span>Dompet Baru</span>
@@ -399,7 +399,7 @@ export function CashTransactionModal({
                   <Button
                     type="button"
                     size="sm"
-                    variant="lime"
+                    variant="honey"
                     onClick={handleCreateNewWallet}
                     className="shrink-0 font-black"
                   >

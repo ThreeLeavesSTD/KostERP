@@ -236,8 +236,8 @@ export function RoomModal({ isOpen, onClose, roomToEdit, onSuccess }: RoomModalP
           <Button
             type="submit"
             form={formId}
-            variant="lime"
-            className="flex-1 sm:flex-initial font-black shadow-lime-glow"
+            variant="honey"
+            className="flex-1 sm:flex-initial font-black shadow-honey-glow"
           >
             {roomToEdit ? "Simpan Perubahan" : "Simpan Unit Kamar"}
           </Button>
@@ -348,11 +348,13 @@ export function RoomModal({ isOpen, onClose, roomToEdit, onSuccess }: RoomModalP
                   <img
                     src={selectedCategory.photos[0]}
                     alt={selectedCategory.name}
+                    loading="lazy"
+                    decoding="async"
                     className="h-11 w-11 shrink-0 rounded-[11px] border border-[var(--app-border-soft)] object-cover"
                   />
                 ) : (
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] border border-[var(--app-border)] bg-[var(--app-surface)]">
-                    <Layers className="h-5 w-5 text-emerald-500 dark:text-[#D9FF43]" />
+                    <Layers className="h-5 w-5 text-[#F98419] dark:text-[#FFAD18]" />
                   </div>
                 )}
                 <div className="min-w-0">
@@ -446,7 +448,7 @@ export function RoomModal({ isOpen, onClose, roomToEdit, onSuccess }: RoomModalP
             <div className="space-y-2 rounded-[13px] border border-[var(--app-border)] bg-[var(--app-surface)] p-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-xs font-black text-[#D9FF43]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3A2419] text-xs font-black text-[#FFAD18]">
                     {selectedTenantObj.full_name[0]}
                   </div>
                   <div className="min-w-0">

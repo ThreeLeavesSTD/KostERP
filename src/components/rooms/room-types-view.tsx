@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   Layers,
   Plus,
@@ -16,15 +17,18 @@ import {
 } from "lucide-react";
 import { RoomType, UserRole } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import { formatRupiah } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { RoomTypeModal } from "./room-type-modal";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CommandPopover } from "@/components/ui/command-popover";
 import { triggerHaptic } from "@/lib/fluid-motion";
+
+const RoomTypeModal = dynamic(
+  () => import("./room-type-modal").then((m) => m.RoomTypeModal),
+  { ssr: false }
+);
 
 interface RoomTypesViewProps {
   currentRole?: UserRole;
@@ -32,10 +36,8 @@ interface RoomTypesViewProps {
 }
 
 export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps) {
-  const [roomTypes, setRoomTypes] = useState<RoomType[]>(() => {
-    return typeof window !== "undefined" ? KostStorage.getRoomTypes() : [];
-  });
-  const [isLoading, setIsLoading] = useState(false);
+  const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTypeToEdit, setSelectedTypeToEdit] = useState<RoomType | null>(null);
 
@@ -53,11 +55,15 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
   useEffect(() => {
     loadData();
 
-    const handleStorageChange = () => {
-      setRoomTypes(KostStorage.getRoomTypes());
+    const handleWorkspaceRefresh = () => {
+      loadData();
     };
-    window.addEventListener("kost_storage_change", handleStorageChange);
-    return () => window.removeEventListener("kost_storage_change", handleStorageChange);
+    window.addEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+    window.addEventListener("kost_storage_change", handleWorkspaceRefresh);
+    return () => {
+      window.removeEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+      window.removeEventListener("kost_storage_change", handleWorkspaceRefresh);
+    };
   }, []);
 
   const handleOpenAdd = () => {
@@ -134,8 +140,8 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
               triggerHaptic(6);
               handleOpenAdd();
             }}
-            variant="lime"
-            className="flex-1 sm:flex-none gap-2 text-xs font-black shadow-lime-glow"
+            variant="honey"
+            className="flex-1 sm:flex-none gap-2 text-xs font-black shadow-honey-glow"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Tipe Kamar</span>
@@ -209,21 +215,21 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
         </div>
 
         <div className="app-surface-card p-4">
-          <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[#254600] dark:text-[#D9FF43]">
+          <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[#B45D0E] dark:text-[#FFAD18]">
             Siap Huni
           </p>
-          <p className="text-xl sm:text-2xl font-black tabular-nums text-[#254600] dark:text-[#D9FF43] mt-0.5">
+          <p className="text-xl sm:text-2xl font-black tabular-nums text-[#B45D0E] dark:text-[#FFAD18] mt-0.5">
             {totalAvailable} <span className="text-xs font-semibold opacity-75">Kamar</span>
           </p>
         </div>
 
         <div className="app-surface-card p-4 flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-[#397A54] dark:text-[#7DD3A2]">
             <Globe className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">Sinkronisasi Web</span>
           </div>
           <div className="flex items-center gap-1.5 mt-1">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#397A54] ring-2 ring-[#397A54]/25" />
             <span className="text-xs font-black text-[var(--app-ink-strong)] truncate">
               Publik Aktif
             </span>
@@ -238,7 +244,7 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
         </div>
       ) : roomTypes.length === 0 ? (
         <div className="rounded-[24px] border border-dashed border-[var(--app-border)] p-12 text-center bg-[var(--app-surface)]">
-          <Layers className="mx-auto h-12 w-12 text-[var(--app-ink-subtle)]" />
+          <img src="/mascots/beekost-wave.webp" alt="" aria-hidden="true" className="mx-auto h-16 w-16 object-contain" />
           <h3 className="mt-2 text-sm font-bold text-[var(--app-ink-strong)]">
             Belum Ada Kategori Kamar
           </h3>
@@ -247,9 +253,9 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
           </p>
           <Button
             onClick={handleOpenAdd}
-            variant="lime"
+            variant="honey"
             size="sm"
-            className="mt-4 font-black text-xs shadow-lime-glow"
+            className="mt-4 font-black text-xs shadow-honey-glow"
           >
             + Tambah Tipe Kamar Pertama
           </Button>
@@ -263,7 +269,7 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
             return (
               <div
                 key={rt.id}
-                className="app-surface-card group relative flex flex-col justify-between overflow-hidden rounded-[24px] p-5 hover:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-border))]"
+                className="app-surface-card app-deferred-card group relative flex flex-col justify-between overflow-hidden rounded-[24px] p-4 sm:p-5 hover:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-border))]"
               >
                 <div>
                   {/* Photo Showcase Banner */}
@@ -272,6 +278,8 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
                       <img
                         src={mainPhoto}
                         alt={rt.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
@@ -282,7 +290,7 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
 
                     {/* Photo Count Pill */}
                     {hasPhotos && (
-                      <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/70 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-white shadow-xs whitespace-nowrap">
+                      <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-white shadow-xs whitespace-nowrap">
                         {rt.photos!.length} Foto
                       </span>
                     )}
@@ -291,8 +299,8 @@ export function RoomTypesView({ currentRole, onNavigateTab }: RoomTypesViewProps
                     <span
                       className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${
                         rt.is_active !== false
-                          ? "bg-[#D9FF43] text-[#0A0A0A] shadow-xs"
-                          : "bg-neutral-900/85 text-white"
+                          ? "bg-[#FFAD18] text-[#382317] shadow-xs"
+                          : "bg-[#3A2419]/90 text-[#FFF3E5]"
                       }`}
                     >
                       {rt.is_active !== false ? "Tampil di Web" : "Tersembunyi"}

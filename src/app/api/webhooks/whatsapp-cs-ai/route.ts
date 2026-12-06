@@ -1,56 +1,117 @@
 import { NextResponse } from "next/server";
+import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
+import { isValidUuid, jsonError, jsonOk } from "@/lib/server/http";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   try {
+    const webhookSecret = process.env.N8N_WEBHOOK_SECRET;
+    if (webhookSecret) {
+      const provided = req.headers.get("x-webhook-secret");
+      if (provided !== webhookSecret) {
+        return NextResponse.json(
+          { success: false, error: "Forbidden: Invalid webhook secret" },
+          { status: 403 }
+        );
+      }
+    }
+
     const body = await req.json();
     const {
+      property_id,
+      property_slug,
       sender_phone,
+      tenant_phone,
       sender_name,
+      tenant_name,
       room_number,
       message,
+      raw_chat_message,
       category,
       priority,
       ai_summary,
+      ai_extracted_summary,
       ai_reply,
-    } = body;
+      ai_response_sent,
+    } = body || {};
 
-    if (!message || !room_number) {
+    const textMessage = raw_chat_message || message;
+    if (!textMessage || !room_number) {
       return NextResponse.json(
         {
           success: false,
-          message: "room_number and message are required in WhatsApp CS AI webhook payload",
+          message: "room_number dan message wajib diisi pada payload webhook WhatsApp CS AI.",
         },
         { status: 400 }
       );
     }
 
-    // Response conforming to Supabase webhook payload
-    const ticketId = `comp-${Date.now().toString().slice(-4)}`;
-    const result = {
-      success: true,
-      ticket_id: ticketId,
-      supabase_table: "tenant_complaints",
-      data: {
-        id: ticketId,
-        property_id: "prop-01",
-        room_number: room_number,
-        tenant_name: sender_name || "Penghuni WhatsApp",
-        tenant_phone: sender_phone || "+6281234567890",
-        raw_chat_message: message,
-        ai_extracted_summary: ai_summary || `Keluhan Kamar ${room_number}: ${message.slice(0, 50)}`,
-        ai_response_sent: ai_reply || "Laporan Anda telah berhasil dicatat oleh CS AI ke sistem database Supabase.",
+    const admin = getSupabaseAdmin();
+    let targetPropertyId: string | null = isValidUuid(property_id) ? property_id : null;
+
+    if (!targetPropertyId && typeof property_slug === "string" && property_slug.trim()) {
+      const { data: prop } = await admin
+        .from("properties")
+        .select("id")
+        .eq("public_slug", property_slug.trim().toLowerCase())
+        .maybeSingle();
+      targetPropertyId = prop?.id || null;
+    }
+
+    if (!targetPropertyId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "property_id (UUID) atau property_slug wajib disertakan untuk menentukan Kost Room target.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const { data: room } = await admin
+      .from("rooms")
+      .select("id")
+      .eq("property_id", targetPropertyId)
+      .eq("room_number", String(room_number).trim())
+      .maybeSingle();
+
+    const phone = String(tenant_phone || sender_phone || "").trim();
+    let tenantId: string | null = null;
+    if (phone) {
+      const { data: tenant } = await admin
+        .from("tenants")
+        .select("id")
+        .eq("property_id", targetPropertyId)
+        .eq("phone_number", phone)
+        .maybeSingle();
+      tenantId = tenant?.id || null;
+    }
+
+    const { data: inserted, error } = await admin
+      .from("room_complaints")
+      .insert({
+        property_id: targetPropertyId,
+        room_id: room?.id || null,
+        room_number: String(room_number).trim(),
+        tenant_id: tenantId,
+        tenant_name: String(tenant_name || sender_name || "Penghuni WhatsApp").trim(),
+        tenant_phone: phone || "-",
+        source: "whatsapp_cs_ai",
+        raw_chat_message: String(textMessage),
+        ai_extracted_summary: ai_extracted_summary || ai_summary || `Keluhan Kamar ${room_number}: ${String(textMessage).slice(0, 80)}`,
+        ai_response_sent: ai_response_sent || ai_reply || "Laporan Anda telah dicatat oleh sistem ke database cloud.",
         category: category || "general",
         priority: priority || "medium",
         status: "pending",
-        source: "whatsapp_cs_ai",
-        created_at: new Date().toISOString(),
-      },
-      message: "Webhook processed and saved to Supabase database successfully",
-    };
+      })
+      .select()
+      .single();
 
-    return NextResponse.json(result);
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Internal error processing webhook";
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    if (error) throw error;
+
+    return jsonOk(inserted, 201);
+  } catch (error) {
+    return jsonError(error);
   }
 }

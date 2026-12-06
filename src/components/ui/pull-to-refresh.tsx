@@ -128,8 +128,14 @@ export function PullToRefresh({ onRefresh, disabled = false }: PullToRefreshProp
       }}
     >
       <div className="app-ptr-capsule">
+        <img
+          src="/mascots/beekost-assistant.png"
+          alt=""
+          aria-hidden="true"
+          className="h-6 w-6 shrink-0 object-contain"
+        />
         <RefreshCw
-          className={`h-4 w-4 text-[#65A30D] dark:text-[#D9FF43] ${refreshing ? "animate-spin" : ""}`}
+          className={`h-4 w-4 text-[#B45D0E] dark:text-[#FFAD18] ${refreshing ? "animate-spin" : ""}`}
           style={refreshing ? undefined : { transform: `rotate(${progress * 260}deg)` }}
         />
         <span>

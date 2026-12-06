@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   Users,
   UserPlus,
@@ -18,11 +19,8 @@ import {
 } from "lucide-react";
 import { Tenant, Lease, Room } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import { formatRupiah, formatDateIndo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { TenantFormModal } from "./tenant-form-modal";
-import { LeaseModal } from "./lease-modal";
 import { Modal } from "@/components/ui/modal";
 import { notify } from "@/lib/notify";
 import { TenantMobileList } from "./tenant-mobile-list";
@@ -30,10 +28,19 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CommandPopover } from "@/components/ui/command-popover";
 import { triggerHaptic } from "@/lib/fluid-motion";
 
+const TenantFormModal = dynamic(
+  () => import("./tenant-form-modal").then((m) => m.TenantFormModal),
+  { ssr: false }
+);
+const LeaseModal = dynamic(
+  () => import("./lease-modal").then((m) => m.LeaseModal),
+  { ssr: false }
+);
+
 export function TenantsView() {
-  const [tenants, setTenants] = useState<Tenant[]>(() => KostStorage.getTenants());
-  const [leases, setLeases] = useState<Lease[]>(() => KostStorage.getLeases());
-  const [rooms, setRooms] = useState<Room[]>(() => KostStorage.getRooms());
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [leases, setLeases] = useState<Lease[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"tenants" | "leases">("tenants");
 
@@ -43,7 +50,7 @@ export function TenantsView() {
   const [isLeaseModalOpen, setIsLeaseModalOpen] = useState(false);
   const [previewKtpUrl, setPreviewKtpUrl] = useState<string | null>(null);
 
-  const [isLoading, setIsLoading] = useState(() => KostStorage.getTenants().length === 0);
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadData = async () => {
     try {
@@ -65,13 +72,15 @@ export function TenantsView() {
   useEffect(() => {
     loadData();
 
-    const handleStorageChange = () => {
-      setTenants(KostStorage.getTenants());
-      setLeases(KostStorage.getLeases());
-      setRooms(KostStorage.getRooms());
+    const handleWorkspaceRefresh = () => {
+      loadData();
     };
-    window.addEventListener("kost_storage_change", handleStorageChange);
-    return () => window.removeEventListener("kost_storage_change", handleStorageChange);
+    window.addEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+    window.addEventListener("kost_storage_change", handleWorkspaceRefresh);
+    return () => {
+      window.removeEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+      window.removeEventListener("kost_storage_change", handleWorkspaceRefresh);
+    };
   }, []);
 
   const filteredTenants = tenants.filter((t) => {
@@ -181,8 +190,8 @@ export function TenantsView() {
               setTenantToEdit(null);
               setIsTenantModalOpen(true);
             }}
-            variant="lime"
-            className="flex-1 sm:flex-none gap-2 shadow-lime-glow text-xs font-black"
+            variant="honey"
+            className="flex-1 sm:flex-none gap-2 shadow-honey-glow text-xs font-black"
           >
             <UserPlus className="h-4 w-4" />
             <span>Tambah Penghuni</span>
@@ -285,7 +294,7 @@ export function TenantsView() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 font-bold text-neutral-900 hover:text-neutral-600 dark:text-white dark:hover:text-neutral-300"
                           >
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#D9FF43] text-[10px] text-neutral-900">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FFAD18] text-[10px] text-[#382317]">
                               <Phone className="h-3 w-3" />
                             </span>
                             <span>{t.phone_number}</span>
@@ -332,7 +341,7 @@ export function TenantsView() {
                             const roomNumber = activeLease?.room_number || assignedRoom?.room_number;
                             if (roomNumber) {
                               return (
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] text-white px-3.5 py-1 text-xs font-bold dark:bg-white dark:text-[#0A0A0A] shadow-xs">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3A2419] text-[#FFAD18] px-3.5 py-1 text-xs font-bold dark:bg-[#FFAD18] dark:text-[#382317] shadow-xs">
                                   <DoorClosed className="h-3.5 w-3.5" />
                                   Kamar {roomNumber}
                                 </span>
@@ -394,14 +403,14 @@ export function TenantsView() {
             activeLeases.map((lease) => (
               <div
                 key={lease.id}
-                className="flex flex-col justify-between rounded-3xl border border-white/80 bg-white p-5 shadow-spatial transition-all duration-300 hover:shadow-spatial-lg dark:bg-[#18181B] dark:border-white/10"
+                className="app-deferred-card flex flex-col justify-between rounded-3xl border border-[#EADBC8] bg-[#FFFDF8] p-4 sm:p-5 shadow-spatial transition-[box-shadow,border-color] duration-200 hover:shadow-spatial-lg dark:bg-[#251915] dark:border-[#513C30]"
               >
                 <div>
-                  <div className="flex items-center justify-between border-b border-neutral-100 pb-3 dark:border-white/10">
-                    <span className="text-lg font-black text-neutral-900 dark:text-white">
+                  <div className="flex items-center justify-between border-b border-[#EADBC8]/70 pb-3 dark:border-[#513C30]">
+                    <span className="text-lg font-black text-[#382317] dark:text-[#FFF3E5]">
                       Kamar {lease.room_number}
                     </span>
-                    <span className="rounded-full bg-[#D9FF43] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0A0A0A]">
+                    <span className="rounded-full bg-[#FFAD18] px-2.5 py-0.5 text-[10px] font-extrabold text-[#382317]">
                       Kontrak Aktif
                     </span>
                   </div>
@@ -486,6 +495,8 @@ export function TenantsView() {
             <img
               src={previewKtpUrl}
               alt="Foto KTP"
+              loading="lazy"
+              decoding="async"
               onError={(e) => {
                 e.currentTarget.src =
                   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='250' viewBox='0 0 400 250'%3E%3Crect width='400' height='250' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%2364748b'%3EDokumen KTP Terlampir%3C/text%3E%3C/svg%3E";

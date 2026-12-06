@@ -4,18 +4,14 @@ import React, { useState, useEffect } from "react";
 import { Search, Download } from "lucide-react";
 import { Invoice } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import { formatRupiah, formatDateIndo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { triggerHaptic } from "@/lib/fluid-motion";
-import * as XLSX from "xlsx";
 
 export function OwnerAuditView() {
-  const [invoices, setInvoices] = useState<Invoice[]>(() =>
-    typeof window !== "undefined" ? KostStorage.getInvoices() : []
-  );
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadData = async () => {
     try {
@@ -30,11 +26,15 @@ export function OwnerAuditView() {
 
   useEffect(() => {
     loadData();
-    const handleStorageChange = () => {
-      setInvoices(KostStorage.getInvoices());
+    const handleWorkspaceRefresh = () => {
+      loadData();
     };
-    window.addEventListener("kost_storage_change", handleStorageChange);
-    return () => window.removeEventListener("kost_storage_change", handleStorageChange);
+    window.addEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+    window.addEventListener("kost_storage_change", handleWorkspaceRefresh);
+    return () => {
+      window.removeEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+      window.removeEventListener("kost_storage_change", handleWorkspaceRefresh);
+    };
   }, []);
 
   const paidInvoices = invoices.filter((i) => i.status === "paid");
@@ -50,7 +50,8 @@ export function OwnerAuditView() {
 
   const totalCollected = paidInvoices.reduce((s, i) => s + i.total_amount, 0);
 
-  const handleExportAudit = () => {
+  const handleExportAudit = async () => {
+    const XLSX = await import("xlsx");
     const rows = paidInvoices.map((inv) => {
       const p = inv.payments?.[0];
       return {
@@ -93,26 +94,26 @@ export function OwnerAuditView() {
 
         <Button
           onClick={handleExportAudit}
-          variant="lime"
-          className="w-full sm:w-auto gap-2 shadow-lime-glow text-xs font-black shrink-0"
+          variant="honey"
+          className="w-full sm:w-auto gap-2 shadow-honey-glow text-xs font-black shrink-0"
         >
           <Download className="h-4 w-4" />
           <span>Ekspor Buku Kas (.XLSX)</span>
         </Button>
       </div>
 
-      {/* Cosmic Obsidian Audit Summary */}
-      <div className="obsidian-card p-5 sm:p-6 text-white">
+      {/* Cocoa Audit Summary */}
+      <div className="obsidian-card p-5 sm:p-6 text-[#FFF3E5]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-neutral-400">
+            <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#C8B5A5]">
               Total Kas Masuk Terverifikasi
             </p>
-            <p className="mt-2 text-2xl sm:text-3xl font-black tracking-tight tabular-nums text-[#D9FF43]">
+            <p className="mt-2 text-2xl sm:text-3xl font-black tracking-tight tabular-nums text-[#FFAD18]">
               {formatRupiah(totalCollected)}
             </p>
           </div>
-          <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-4 py-1.5 text-xs font-bold tabular-nums text-white backdrop-blur-md">
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-[#513C30] bg-[#35231C]/80 px-4 py-1.5 text-xs font-bold tabular-nums text-[#FFDA91] backdrop-blur-md">
             {paidInvoices.length} Transaksi Lunas
           </span>
         </div>
@@ -152,7 +153,7 @@ export function OwnerAuditView() {
                         {inv.invoice_number}
                       </p>
                     </div>
-                    <p className="shrink-0 text-sm font-black tabular-nums text-emerald-600 dark:text-[#D9FF43]">
+                    <p className="shrink-0 text-sm font-black tabular-nums text-[#397A54] dark:text-[#FFAD18]">
                       +{formatRupiah(inv.total_amount)}
                     </p>
                   </div>
@@ -234,13 +235,13 @@ export function OwnerAuditView() {
                           Pokok: {formatRupiah(inv.subtotal_rent)}
                         </p>
                         {inv.additional_fees > 0 && (
-                          <p className="text-[var(--app-ink-strong)] dark:text-[#D9FF43] font-bold text-[11px]">
+                          <p className="text-[#B45D0E] dark:text-[#FFAD18] font-bold text-[11px]">
                             + Biaya/Token: {formatRupiah(inv.additional_fees)}
                           </p>
                         )}
                       </td>
 
-                      <td className="px-5 py-4 text-right font-black tabular-nums text-[var(--app-ink-strong)] dark:text-[#D9FF43] text-sm">
+                      <td className="px-5 py-4 text-right font-black tabular-nums text-[#382317] dark:text-[#FFAD18] text-sm">
                         +{formatRupiah(inv.total_amount)}
                       </td>
                     </tr>

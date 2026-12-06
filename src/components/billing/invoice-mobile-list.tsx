@@ -88,7 +88,7 @@ export function InvoiceMobileList({
 
           return (
             <SwipeableRow key={invoice.id} actions={swipeActions}>
-              <article className="min-w-0 p-4">
+              <article className="app-deferred-row min-w-0 p-4">
                 {/* Whole-Row Tap Header to Expand/Collapse */}
                 <button
                   type="button"
@@ -225,8 +225,8 @@ export function InvoiceMobileList({
                       </Button>
                       {!paid ? (
                         <Button
-                          variant="lime"
-                          className="gap-1.5 text-xs font-black shadow-lime-glow"
+                          variant="honey"
+                          className="gap-1.5 text-xs font-black shadow-honey-glow"
                           onClick={() => onVerify(invoice)}
                         >
                           <CheckCircle2 size={14} /> Verifikasi
@@ -257,9 +257,9 @@ export function InvoiceMobileList({
                 {!isExpanded && !paid && (
                   <div className="mt-3 flex items-center gap-2">
                     <Button
-                      variant="lime"
+                      variant="honey"
                       size="sm"
-                      className="flex-1 gap-1.5 text-xs font-black shadow-lime-glow"
+                      className="flex-1 gap-1.5 text-xs font-black shadow-honey-glow"
                       onClick={() => {
                         triggerHaptic(6);
                         onVerify(invoice);

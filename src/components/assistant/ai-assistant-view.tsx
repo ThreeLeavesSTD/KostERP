@@ -55,7 +55,7 @@ export function AIAssistantView({
     {
       id: "msg-welcome",
       sender: "assistant",
-      text: "Halo! Saya **Kost Concierge AI**, asisten cerdas untuk otomasi operasional kost Anda. Terhubung langsung dengan sistem kamar, billing sewa, token listrik, dan n8n AI Agent. Ada yang bisa saya bantu hari ini?",
+      text: "Halo! Saya **BeeKost AI Concierge**, asisten cerdas untuk otomasi operasional kost Anda. Terhubung langsung dengan sistem kamar, billing sewa, token listrik, dan n8n AI Agent. Ada yang bisa saya bantu hari ini?",
       timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
       source: "n8n_webhook",
     },
@@ -103,7 +103,7 @@ export function AIAssistantView({
     }
   }, [initialPrompt]);
 
-  // Hero Quick Start Cards (3 Operational Cards matching Kost ERP Pro branding & features)
+  // Hero Quick Start Cards (3 Operational Cards matching BeeKost branding & features)
   const heroActionCards = [
     {
       title: "Kamar & Okupansi",
@@ -306,22 +306,30 @@ export function AIAssistantView({
   return (
     <div className="w-full flex flex-col items-center gap-5 max-w-4xl lg:max-w-5xl mx-auto">
       {/* 1. Standalone Hero Quick Start Banner (Placed Outside Chat Window) */}
-      <div className="w-full rounded-3xl bg-white dark:bg-[#0A0A0A] border border-neutral-200/90 dark:border-neutral-800 p-5 sm:p-6 shadow-sm text-neutral-900 dark:text-white">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
-              MULAI CEPAT & KONTROL OPERASIONAL
-            </span>
-            <h2 className="text-base sm:text-xl font-black tracking-tight text-neutral-900 dark:text-white mt-0.5">
-              Apa yang ingin Anda kelola hari ini?
-            </h2>
-            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 mt-0.5">
-              Asisten cerdas terhubung ke data kamar, penagihan sewa, distribusi token PLN, dan CS AI WhatsApp.
-            </p>
+      <div className="w-full rounded-3xl bg-[#FFFDF8] dark:bg-[#251915] border border-[#EADBC8] dark:border-[#513C30] p-5 sm:p-6 shadow-spatial text-[#382317] dark:text-[#FFF3E5]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <img
+              src="/mascots/beekost-assistant.png"
+              alt=""
+              aria-hidden="true"
+              className="animate-bee-float h-14 w-14 shrink-0 object-contain"
+            />
+            <div className="min-w-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#8F7968] dark:text-[#C8B5A5]">
+                MULAI CEPAT & KONTROL BEEKOST
+              </span>
+              <h2 className="text-base sm:text-xl font-black tracking-tight text-[#382317] dark:text-[#FFF8F0] mt-0.5">
+                Apa yang ingin Anda kelola hari ini?
+              </h2>
+              <p className="text-xs sm:text-sm text-[#6E533E] dark:text-[#C8B5A5] mt-0.5">
+                Asisten BeeAI terhubung ke data kamar, penagihan sewa, distribusi token PLN, dan CS AI WhatsApp.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-extrabold text-neutral-800 dark:text-[#D9FF43] bg-neutral-100 dark:bg-[#161619] border border-neutral-200 dark:border-neutral-700 px-3.5 py-1.5 rounded-full shrink-0 shadow-xs self-start sm:self-center">
-            <Zap className="h-3.5 w-3.5 fill-current text-[#0A0A0A] dark:text-[#D9FF43]" />
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#382317] dark:text-[#FFDA91] bg-[#FFF0CE] dark:bg-[#35231C] border border-[#E6B85C] dark:border-[#513C30] px-3.5 py-1.5 rounded-full shrink-0 shadow-xs self-start sm:self-center">
+            <Zap className="h-3.5 w-3.5 fill-current text-[#F98419] dark:text-[#FFAD18]" />
             <span>Otomasi n8n AI Real-Time</span>
           </div>
         </div>
@@ -334,20 +342,20 @@ export function AIAssistantView({
               <button
                 key={idx}
                 onClick={() => handleUserSubmit(card.query)}
-                className="group flex flex-col items-start text-left rounded-2xl border border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-[#141417] p-3.5 transition-all hover:border-[#D9FF43] hover:shadow-lime-glow hover:-translate-y-0.5 cursor-pointer shadow-xs"
+                className="group flex flex-col items-start text-left rounded-2xl border border-[#EADBC8] bg-[#FFF8ED] dark:border-[#513C30] dark:bg-[#35231C] p-3.5 transition-all hover:border-[#FFAD18] hover:shadow-honey-glow hover:-translate-y-0.5 cursor-pointer shadow-xs"
               >
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#D9FF43] dark:text-[#0A0A0A] group-hover:scale-105 transition-transform shadow-xs">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-[#382317] group-hover:scale-105 transition-transform shadow-xs">
                     <Icon className="h-3.5 w-3.5" />
                   </div>
-                  <h4 className="text-xs sm:text-sm font-black text-neutral-900 dark:text-white tracking-tight">
+                  <h4 className="text-xs sm:text-sm font-black text-[#382317] dark:text-[#FFF8F0] tracking-tight">
                     {card.title}
                   </h4>
                 </div>
-                <p className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 leading-snug">
+                <p className="text-[11px] font-medium text-[#8F7968] dark:text-[#C8B5A5] leading-snug">
                   {card.desc}
                 </p>
-                <p className="text-[11px] font-bold text-neutral-900 dark:text-[#D9FF43] mt-2">
+                <p className="text-[11px] font-bold text-[#9A5A0A] dark:text-[#FFDA91] mt-2">
                   {card.sample}
                 </p>
               </button>
@@ -357,51 +365,56 @@ export function AIAssistantView({
       </div>
 
       {/* 2. Standalone Dedicated Chat Box Container */}
-      <div className="w-full rounded-3xl bg-white dark:bg-[#0A0A0A] border border-neutral-200/90 dark:border-neutral-800 p-4 sm:p-6 shadow-spatial text-neutral-900 dark:text-white flex flex-col h-[580px] sm:h-[640px] overflow-hidden">
+      <div className="w-full rounded-3xl bg-[#FFFDF8] dark:bg-[#251915] border border-[#EADBC8] dark:border-[#513C30] p-4 sm:p-6 shadow-spatial text-[#382317] dark:text-[#FFF3E5] flex flex-col h-[580px] sm:h-[640px] overflow-hidden">
         
         {/* Header Bar */}
-        <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
+        <div className="flex items-center justify-between pb-4 border-b border-[#EADBC8] dark:border-[#513C30] shrink-0">
           <div className="flex items-center gap-3">
-            {/* Brand Avatar Icon with Lime Accent */}
-            <div className="relative flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#D9FF43] dark:text-[#0A0A0A] shadow-lime-glow">
-              <Sparkles className="h-5 w-5 fill-current" />
+            {/* Brand Mascot Avatar */}
+            <div className="relative flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF0CE] border border-[#E6B85C] dark:bg-[#35231C] dark:border-[#513C30] shadow-xs">
+              <img
+                src="/mascots/beekost-assistant.png"
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8 object-contain"
+              />
               <span
-                className={`absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-white dark:border-[#0A0A0A] ${
+                className={`absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#FFFDF8] dark:border-[#251915] ${
                   connectionStatus === "connected"
-                    ? "bg-emerald-500 animate-pulse"
+                    ? "bg-[#397A54] animate-pulse"
                     : connectionStatus === "checking" || connectionStatus === "warning"
-                    ? "bg-amber-500"
+                    ? "bg-[#FFAD18]"
                     : connectionStatus === "standby"
-                    ? "bg-neutral-400"
-                    : "bg-rose-500"
+                    ? "bg-[#8F7968]"
+                    : "bg-[#B85B48]"
                 }`}
               />
             </div>
 
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-black tracking-tight text-neutral-900 dark:text-white">
-                  Kost Concierge AI
+                <h3 className="text-sm sm:text-base font-black tracking-tight text-[#382317] dark:text-[#FFF8F0]">
+                  BeeKost AI Concierge
                 </h3>
-                <span className="inline-flex items-center rounded-full border border-lime-500/40 bg-[#D9FF43]/20 px-2 py-0.5 text-[10px] font-black text-neutral-900 dark:text-[#D9FF43]">
+                <span className="inline-flex items-center rounded-full border border-[#E6B85C] bg-[#FFF0CE] px-2 py-0.5 text-[10px] font-black text-[#382317] dark:border-[#FFAD18]/40 dark:bg-[#FFAD18]/20 dark:text-[#FFDA91]">
                   AI OPERASIONAL
                 </span>
               </div>
               <p className={`flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider uppercase mt-0.5 ${
                 connectionStatus === "connected"
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-[#397A54] dark:text-[#7CE0A3]"
                   : connectionStatus === "checking"
-                  ? "text-amber-600 dark:text-amber-400"
-                  : "text-neutral-500 dark:text-neutral-400"
+                  ? "text-[#B45D0E] dark:text-[#FFDA91]"
+                  : "text-[#8F7968] dark:text-[#C8B5A5]"
               }`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${
                   connectionStatus === "connected"
-                    ? "bg-emerald-500 animate-pulse"
+                    ? "bg-[#397A54] animate-pulse"
                     : connectionStatus === "checking"
-                    ? "bg-amber-500 animate-pulse"
+                    ? "bg-[#FFAD18] animate-pulse"
                     : connectionStatus === "standby"
-                    ? "bg-neutral-400"
-                    : "bg-rose-500"
+                    ? "bg-[#8F7968]"
+                    : "bg-[#B85B48]"
                 }`} />
                 <span>{
                   connectionStatus === "connected"
@@ -420,8 +433,8 @@ export function AIAssistantView({
 
           {/* Right Header Actions: User Profile Pill, Ping Test & Reset Chat */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-[#141416] px-3.5 py-1.5 text-xs font-bold text-neutral-700 dark:text-neutral-300 shadow-xs">
-              <div className="h-5 w-5 rounded-full bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#D9FF43] dark:text-[#0A0A0A] flex items-center justify-center">
+            <div className="hidden sm:flex items-center gap-2 rounded-full border border-[#EADBC8] bg-[#FFF8ED] dark:border-[#513C30] dark:bg-[#35231C] px-3.5 py-1.5 text-xs font-bold text-[#382317] dark:text-[#FFF3E5] shadow-xs">
+              <div className="h-5 w-5 rounded-full bg-[#FFAD18] text-[#382317] flex items-center justify-center">
                 <User className="h-3 w-3" />
               </div>
               <span className="text-xs font-semibold">{userName}</span>
@@ -429,7 +442,7 @@ export function AIAssistantView({
 
             <button
               onClick={handleTestWebhook}
-              className="rounded-full border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-[#141416] p-2 text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-[#D9FF43] transition-colors"
+              className="rounded-full border border-[#EADBC8] bg-[#FFF8ED] dark:border-[#513C30] dark:bg-[#35231C] p-2 text-[#8F7968] hover:text-[#382317] dark:text-[#C8B5A5] dark:hover:text-[#FFDA91] transition-colors"
               title="Ping Test Webhook n8n"
             >
               <RefreshCw className={`h-4 w-4 ${isTestingWebhook ? "animate-spin" : ""}`} />
@@ -437,7 +450,7 @@ export function AIAssistantView({
 
             <button
               onClick={handleClearChat}
-              className="rounded-full border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-[#141416] p-2 text-neutral-600 hover:text-rose-600 dark:text-neutral-400 dark:hover:text-rose-400 transition-colors"
+              className="rounded-full border border-[#EADBC8] bg-[#FFF8ED] dark:border-[#513C30] dark:bg-[#35231C] p-2 text-[#8F7968] hover:text-[#B85B48] dark:text-[#C8B5A5] dark:hover:text-[#FFB4A3] transition-colors"
               title="Ulangi Percakapan"
             >
               <Trash2 className="h-4 w-4" />
@@ -460,11 +473,11 @@ export function AIAssistantView({
               >
                 {/* Bot Avatar on Left */}
                 {isAssistant && (
-                  <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#1A1A1E] dark:text-[#D9FF43] border border-neutral-200 dark:border-neutral-700 mt-1 shadow-xs">
+                  <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF0CE] border border-[#E6B85C] dark:bg-[#35231C] dark:border-[#513C30] mt-1 shadow-xs">
                     {msg.source === "connection_error" ? (
-                      <WifiOff className="h-4 w-4 text-rose-500" />
+                      <WifiOff className="h-4 w-4 text-[#B85B48]" />
                     ) : (
-                      <Bot className="h-4 w-4" />
+                      <img src="/mascots/beekost-assistant.png" alt="" aria-hidden="true" className="h-6 w-6 object-contain" />
                     )}
                   </div>
                 )}
@@ -475,9 +488,9 @@ export function AIAssistantView({
                     className={`rounded-2xl p-4 text-xs sm:text-sm shadow-xs ${
                       isAssistant
                         ? msg.source === "connection_error"
-                          ? "bg-rose-50 text-rose-950 border border-rose-200 dark:bg-rose-950/20 dark:text-rose-100 dark:border-rose-900/60 rounded-tl-sm"
-                          : "bg-neutral-50 text-neutral-900 border border-neutral-200 dark:bg-[#141417] dark:text-neutral-200 dark:border-neutral-800 rounded-tl-sm"
-                        : "bg-[#0A0A0A] text-white rounded-tr-sm dark:bg-[#202024] dark:border dark:border-neutral-700 self-end"
+                          ? "bg-[#B85B48]/10 text-[#9C493B] border border-[#B85B48]/30 dark:bg-[#B85B48]/20 dark:text-[#FFB4A3] rounded-tl-sm"
+                          : "bg-[#FFF8ED] text-[#382317] border border-[#EADBC8] dark:bg-[#35231C] dark:text-[#FFF3E5] dark:border-[#513C30] rounded-tl-sm"
+                        : "bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-[#382317] border border-[#E6A83A] rounded-tr-sm self-end font-medium"
                     }`}
                   >
                     {isAssistant ? (
@@ -515,9 +528,9 @@ export function AIAssistantView({
 
                             <Button
                               size="sm"
-                              variant="lime"
+                              variant="honey"
                               onClick={() => onNavigateTab && onNavigateTab("rooms")}
-                              className="h-8 gap-1 text-[11px] font-black shadow-lime-glow"
+                              className="h-8 gap-1 text-[11px] font-black shadow-honey-glow"
                             >
                               <span>Check-in ↗</span>
                             </Button>
@@ -580,9 +593,9 @@ export function AIAssistantView({
                       <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex justify-end">
                         <Button
                           size="sm"
-                          variant="lime"
+                          variant="honey"
                           onClick={() => onNavigateTab && onNavigateTab("cashflow")}
-                          className="h-8 text-xs font-black shadow-lime-glow"
+                          className="h-8 text-xs font-black shadow-honey-glow"
                         >
                           <span>Buka Menu Kas Operasional ↗</span>
                         </Button>
@@ -612,8 +625,8 @@ export function AIAssistantView({
                         onClick={() => handleSpeakText(msg.text, msg.id)}
                         className={`flex items-center gap-1 transition-colors cursor-pointer ${
                           speakingId === msg.id
-                            ? "text-neutral-900 dark:text-[#D9FF43] font-bold"
-                            : "hover:text-neutral-900 dark:hover:text-neutral-200"
+                            ? "text-[#B45D0E] dark:text-[#FFAD18] font-bold"
+                            : "hover:text-[#382317] dark:hover:text-[#FFF3E5]"
                         }`}
                         title="Dengarkan teks balasan"
                       >
@@ -630,7 +643,7 @@ export function AIAssistantView({
 
                 {/* User Avatar on Right */}
                 {!isAssistant && (
-                  <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-200 dark:bg-[#202024] text-neutral-700 dark:text-neutral-300 mt-1 text-xs font-bold border border-neutral-300 dark:border-neutral-700">
+                  <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF0CE] dark:bg-[#35231C] text-[#382317] dark:text-[#FFDA91] mt-1 text-xs font-bold border border-[#EADBC8] dark:border-[#513C30]">
                     <User className="h-4 w-4" />
                   </div>
                 )}
@@ -641,14 +654,14 @@ export function AIAssistantView({
           {/* Typing Indicator */}
           {isTyping && (
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#0A0A0A] text-[#D9FF43] dark:bg-[#1A1A1E] dark:text-[#D9FF43]">
-                <Bot className="h-4 w-4" />
+              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF0CE] border border-[#E6B85C] dark:bg-[#35231C] dark:border-[#513C30]">
+                <img src="/mascots/beekost-assistant.png" alt="" aria-hidden="true" className="h-6 w-6 object-contain" />
               </div>
-              <div className="rounded-2xl rounded-tl-sm bg-neutral-50 dark:bg-[#141417] p-3.5 border border-neutral-200 dark:border-neutral-800 text-xs font-semibold text-neutral-500 dark:text-neutral-400 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#0A0A0A] dark:bg-[#D9FF43] animate-bounce" />
-                <span className="h-2 w-2 rounded-full bg-[#0A0A0A] dark:bg-[#D9FF43] animate-bounce [animation-delay:0.2s]" />
-                <span className="h-2 w-2 rounded-full bg-[#0A0A0A] dark:bg-[#D9FF43] animate-bounce [animation-delay:0.4s]" />
-                <span className="ml-1">Sedang memproses instruksi kost...</span>
+              <div className="rounded-2xl rounded-tl-sm bg-[#FFF8ED] dark:bg-[#35231C] p-3.5 border border-[#EADBC8] dark:border-[#513C30] text-xs font-semibold text-[#8F7968] dark:text-[#C8B5A5] flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#F98419] dark:bg-[#FFAD18] animate-bounce" />
+                <span className="h-2 w-2 rounded-full bg-[#F98419] dark:bg-[#FFAD18] animate-bounce [animation-delay:0.2s]" />
+                <span className="h-2 w-2 rounded-full bg-[#F98419] dark:bg-[#FFAD18] animate-bounce [animation-delay:0.4s]" />
+                <span className="ml-1">BeeAI sedang memproses instruksi kost...</span>
               </div>
             </div>
           )}
@@ -656,37 +669,37 @@ export function AIAssistantView({
         </div>
 
         {/* 3. Bottom Pinned Section: Input Bar & Disclaimer */}
-        <div className="shrink-0 pt-3 space-y-2 border-t border-neutral-100 dark:border-neutral-800/80">
+        <div className="shrink-0 pt-3 space-y-2 border-t border-[#EADBC8]/70 dark:border-[#513C30]">
           {/* Modern Input Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleUserSubmit(inputPrompt);
             }}
-            className="flex items-center rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#141417] p-1.5 pl-4 focus-within:border-[#D9FF43] focus-within:ring-2 focus-within:ring-[#D9FF43]/20 shadow-spatial transition-all gap-2"
+            className="flex items-center rounded-full border border-[#EADBC8] dark:border-[#513C30] bg-[#FFF8ED] dark:bg-[#35231C] p-1.5 pl-4 focus-within:border-[#F98419] focus-within:ring-2 focus-within:ring-[#FFAD18]/25 shadow-spatial transition-all gap-2"
           >
             <input
               type="text"
               placeholder="Ketik instruksi operasional, tagihan sewa, token listrik, atau pertanyaan..."
               value={inputPrompt}
               onChange={(e) => setInputPrompt(e.target.value)}
-              className="flex-1 bg-transparent text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 outline-none font-medium"
+              className="flex-1 bg-transparent text-xs sm:text-sm text-[#382317] dark:text-[#FFF3E5] placeholder:text-[#A6907E] dark:placeholder:text-[#C8B5A5]/70 !border-0 !shadow-none !ring-0 outline-none font-medium"
             />
 
-            {/* Send Button with Electric Lime Glow */}
+            {/* Send Button with Honey Gradient */}
             <Button
               type="submit"
               disabled={!inputPrompt.trim() && isTyping}
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-[#D9FF43] hover:bg-[#c8f032] text-[#0A0A0A] p-0 flex items-center justify-center shrink-0 shadow-lime-glow transition-all font-black cursor-pointer border-none"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border border-[#EFA928] bg-gradient-to-r from-[#FFDA91] via-[#FFBD45] to-[#FFA51C] text-[#382317] p-0 flex items-center justify-center shrink-0 shadow-honey-glow transition-all font-black cursor-pointer"
             >
               <Send className="h-4 w-4" />
             </Button>
           </form>
 
           {/* Disclaimer Footer */}
-          <p className="text-[10px] sm:text-[11px] font-medium text-neutral-400 dark:text-neutral-500 text-center flex items-center justify-center gap-1.5 pt-0.5">
+          <p className="text-[10px] sm:text-[11px] font-medium text-[#8F7968] dark:text-[#C8B5A5] text-center flex items-center justify-center gap-1.5 pt-0.5">
             <Info className="h-3 w-3" />
-            <span>Kost Concierge AI terhubung ke database Supabase & webhook n8n. Harap verifikasi transaksi penting.</span>
+            <span>BeeKost AI Concierge terhubung ke database Supabase & webhook n8n. Harap verifikasi transaksi penting.</span>
           </p>
         </div>
       </div>

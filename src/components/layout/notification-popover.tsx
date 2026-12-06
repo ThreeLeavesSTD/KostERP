@@ -182,33 +182,33 @@ export function NotificationPopover({ onNavigateTab }: NotificationPopoverProps)
         title="Pemberitahuan & Notifikasi Sistem"
         className={`relative app-topbar-icon-btn ${
           isOpen
-            ? "!bg-[#0A0A0A] !text-[#D9FF43] !border-[#0A0A0A] dark:!bg-[#D9FF43] dark:!text-[#0A0A0A]"
+            ? "!bg-[#FFAD18] !text-[#382317] !border-[#E6A83A]"
             : ""
         }`}
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D9FF43] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#D9FF43] ring-2 ring-[var(--app-surface)] shadow-lime-glow" />
-          </span>
+          <span
+            aria-hidden="true"
+            className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-[#F98419] ring-2 ring-[var(--app-surface)] shadow-honey-glow"
+          />
         )}
       </button>
 
       {/* Popover Dropdown Menu */}
       {isOpen && (
-        <div className="absolute -right-[48px] z-50 mt-2.5 max-h-[calc(100dvh-10rem)] w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface-translucent)] p-4 backdrop-blur-2xl shadow-spatial-lg animate-in fade-in slide-in-from-top-2 sm:right-0 sm:w-96">
+        <div className="fixed inset-x-3 top-[64px] z-50 max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain rounded-[22px] border border-[var(--app-border)] bg-[var(--app-surface-translucent)] p-4 backdrop-blur-2xl shadow-spatial-lg sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2.5 sm:w-96">
           {/* Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-white/10">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--app-border-soft)]">
             <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#D9FF43] text-[#0A0A0A] text-xs font-black shadow-xs">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#FFDA91] to-[#FFAD18] text-[#382317] text-xs font-black shadow-xs">
                 <Bell className="h-3.5 w-3.5" />
               </div>
-              <h3 className="text-sm font-black text-neutral-900 dark:text-white">
+              <h3 className="text-sm font-black text-[var(--app-ink-strong)]">
                 Notifikasi Sistem
               </h3>
               {unreadCount > 0 && (
-                <Badge variant="lime" className="text-[10px] py-0 px-2 font-black">
+                <Badge variant="honey" className="text-[10px] py-0 px-2 font-black tabular-nums">
                   {unreadCount} Baru
                 </Badge>
               )}
@@ -216,8 +216,10 @@ export function NotificationPopover({ onNavigateTab }: NotificationPopoverProps)
 
             {unreadCount > 0 && (
               <button
+                type="button"
+                data-compact-target="true"
                 onClick={handleMarkAllAsRead}
-                className="text-[11px] font-bold text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
+                className="text-[11px] font-bold text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)] transition-colors"
               >
                 Tandai Dibaca
               </button>
@@ -225,53 +227,36 @@ export function NotificationPopover({ onNavigateTab }: NotificationPopoverProps)
           </div>
 
           {/* Filter Tabs Capsule */}
-          <div className="flex items-center gap-1 my-3 overflow-x-auto pb-1 hide-scrollbar">
-            <button
-              onClick={() => setActiveFilter("all")}
-              className={`rounded-xl px-3 py-1 text-[11px] font-bold transition-all whitespace-nowrap ${
-                activeFilter === "all"
-                  ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
-              }`}
-            >
-              Semua ({notifications.length})
-            </button>
-            <button
-              onClick={() => setActiveFilter("complaint")}
-              className={`rounded-xl px-3 py-1 text-[11px] font-bold transition-all whitespace-nowrap ${
-                activeFilter === "complaint"
-                  ? "bg-rose-600 text-white"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
-              }`}
-            >
-              🚨 Keluhan WA AI
-            </button>
-            <button
-              onClick={() => setActiveFilter("billing")}
-              className={`rounded-xl px-3 py-1 text-[11px] font-bold transition-all whitespace-nowrap ${
-                activeFilter === "billing"
-                  ? "bg-amber-600 text-white"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
-              }`}
-            >
-              🧾 Tagihan
-            </button>
-            <button
-              onClick={() => setActiveFilter("electricity")}
-              className={`rounded-xl px-3 py-1 text-[11px] font-bold transition-all whitespace-nowrap ${
-                activeFilter === "electricity"
-                  ? "bg-emerald-600 text-white"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
-              }`}
-            >
-              ⚡ Token PLN
-            </button>
+          <div className="flex items-center gap-1.5 my-3 overflow-x-auto pb-1 hide-scrollbar">
+            {[
+              { id: "all", label: `Semua (${notifications.length})` },
+              { id: "complaint", label: "Keluhan WA AI" },
+              { id: "billing", label: "Tagihan" },
+              { id: "electricity", label: "Token PLN" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                data-compact-target="true"
+                data-selected={activeFilter === item.id ? "true" : undefined}
+                onClick={() => setActiveFilter(item.id as typeof activeFilter)}
+                className="app-chip !min-h-[32px] !px-3 !text-[11px] shrink-0"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
           {/* Notification List Items */}
           <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
             {filteredNotifications.length === 0 ? (
-              <div className="rounded-2xl bg-neutral-50 p-6 text-center text-xs font-semibold text-neutral-400 dark:bg-neutral-800/40">
+              <div className="rounded-[16px] bg-[var(--app-surface-subtle)] p-6 text-center text-xs font-semibold text-[var(--app-ink-muted)]">
+                <img
+                  src="/mascots/beekost-bell.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="mx-auto mb-2.5 h-20 w-20 object-contain"
+                />
                 Tidak ada notifikasi aktif untuk kategori ini.
               </div>
             ) : (
@@ -282,12 +267,12 @@ export function NotificationPopover({ onNavigateTab }: NotificationPopoverProps)
                   <div
                     key={notif.id}
                     onClick={() => handleItemClick(notif)}
-                    className={`group relative rounded-2xl p-3 border transition-all cursor-pointer ${
+                    className={`group relative rounded-[16px] p-3 border transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer ${
                       notif.isRead
-                        ? "bg-neutral-50/70 border-neutral-100 text-neutral-500 dark:bg-neutral-800/40 dark:border-white/5"
+                        ? "bg-[var(--app-surface-subtle)] border-[var(--app-border-soft)] text-[var(--app-ink-muted)]"
                         : isUrgent
-                        ? "bg-rose-50/80 border-rose-200 text-neutral-900 dark:bg-rose-950/30 dark:border-rose-900/40 dark:text-white"
-                        : "bg-white border-neutral-200 text-neutral-900 shadow-xs dark:bg-neutral-800 dark:border-neutral-700 dark:text-white"
+                        ? "bg-rose-500/10 border-rose-500/25 text-[var(--app-ink-strong)]"
+                        : "bg-[var(--app-surface)] border-[var(--app-border)] text-[var(--app-ink-strong)]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -332,19 +317,19 @@ export function NotificationPopover({ onNavigateTab }: NotificationPopoverProps)
           </div>
 
           {/* Footer Popover Actions */}
-          <div className="mt-3 pt-2.5 border-t border-neutral-100 dark:border-white/10 flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-neutral-400">
-              Kost ERP Notifications
+          <div className="mt-3 pt-2.5 border-t border-[var(--app-border-soft)] flex items-center justify-between text-[11px]">
+            <span className="font-semibold text-[var(--app-ink-muted)]">
+              BeeKost Notifications
             </span>
             <button
               onClick={() => {
                 setIsOpen(false);
                 onNavigateTab("ai-assistant");
               }}
-              className="font-bold text-[#0A0A0A] hover:underline dark:text-[#D9FF43] flex items-center gap-1"
+              className="font-bold text-[#B45D0E] hover:underline dark:text-[#FFAD18] flex items-center gap-1"
             >
               <Sparkles className="h-3 w-3" />
-              <span>Tanya AI Concierge ↗</span>
+              <span>Tanya BeeAI Concierge ↗</span>
             </button>
           </div>
         </div>

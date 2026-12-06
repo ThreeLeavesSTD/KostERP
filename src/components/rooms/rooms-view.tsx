@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   DoorClosed,
   Plus,
@@ -20,15 +21,21 @@ import {
 } from "lucide-react";
 import { Room, RoomStatus, RoomComplaint, RoomType } from "@/types";
 import { KostApiClient } from "@/lib/api-client";
-import { KostStorage } from "@/lib/storage";
 import { formatRupiah, getRoomStatusInfo } from "@/lib/utils";
 import { notify } from "@/lib/notify";
-import { RoomModal } from "./room-modal";
-import { RoomComplaintsModal } from "./room-complaints-modal";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CommandPopover } from "@/components/ui/command-popover";
 import { triggerHaptic } from "@/lib/fluid-motion";
+
+const RoomModal = dynamic(
+  () => import("./room-modal").then((m) => m.RoomModal),
+  { ssr: false }
+);
+const RoomComplaintsModal = dynamic(
+  () => import("./room-complaints-modal").then((m) => m.RoomComplaintsModal),
+  { ssr: false }
+);
 
 interface RoomsViewProps {
   onCreateLeaseForRoom?: (roomId: string) => void;
@@ -41,9 +48,9 @@ export function RoomsView({
   onOpenElectricityForRoom,
   onNavigateTab,
 }: RoomsViewProps) {
-  const [rooms, setRooms] = useState<Room[]>(() => KostStorage.getRooms());
-  const [roomTypes, setRoomTypes] = useState<RoomType[]>(() => KostStorage.getRoomTypes());
-  const [complaints, setComplaints] = useState<RoomComplaint[]>(() => KostStorage.getComplaints());
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
+  const [complaints, setComplaints] = useState<RoomComplaint[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFloor, setSelectedFloor] = useState<number | "all">("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -55,7 +62,7 @@ export function RoomsView({
   const [isComplaintsModalOpen, setIsComplaintsModalOpen] = useState(false);
   const [selectedRoomForComplaints, setSelectedRoomForComplaints] = useState<string | undefined>(undefined);
 
-  const [isLoading, setIsLoading] = useState(() => KostStorage.getRooms().length === 0);
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadData = async () => {
     try {
@@ -77,13 +84,15 @@ export function RoomsView({
   useEffect(() => {
     loadData();
 
-    const handleStorageChange = () => {
-      setRooms(KostStorage.getRooms());
-      setComplaints(KostStorage.getComplaints());
-      setRoomTypes(KostStorage.getRoomTypes());
+    const handleWorkspaceRefresh = () => {
+      loadData();
     };
-    window.addEventListener("kost_storage_change", handleStorageChange);
-    return () => window.removeEventListener("kost_storage_change", handleStorageChange);
+    window.addEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+    window.addEventListener("kost_storage_change", handleWorkspaceRefresh);
+    return () => {
+      window.removeEventListener("kost_workspace_changed", handleWorkspaceRefresh);
+      window.removeEventListener("kost_storage_change", handleWorkspaceRefresh);
+    };
   }, []);
 
   const floors = Array.from(new Set(rooms.map((r) => r.floor))).sort((a, b) => a - b);
@@ -213,9 +222,9 @@ export function RoomsView({
               handleOpenRoomComplaints(undefined);
             }}
             variant="outline"
-            className="hidden sm:inline-flex gap-2 shadow-spatial font-bold text-xs border-emerald-500/30 text-emerald-800 dark:text-emerald-300 bg-[var(--app-surface)]"
+            className="hidden sm:inline-flex gap-2 shadow-spatial font-bold text-xs border-[#397A54]/30 text-[#397A54] dark:text-[#7DD3A2] bg-[var(--app-surface)]"
           >
-            <Bot className="h-4 w-4 text-emerald-600 dark:text-[#D9FF43]" />
+            <Bot className="h-4 w-4 text-[#397A54] dark:text-[#FFAD18]" />
             <span>Tiket WA AI ({activeComplaints.length})</span>
           </Button>
 
@@ -225,8 +234,8 @@ export function RoomsView({
               setRoomToEdit(null);
               setIsModalOpen(true);
             }}
-            variant="lime"
-            className="flex-1 sm:flex-none gap-2 font-black text-xs shadow-lime-glow"
+            variant="honey"
+            className="flex-1 sm:flex-none gap-2 font-black text-xs shadow-honey-glow"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Kamar</span>
@@ -297,7 +306,7 @@ export function RoomsView({
           onClick={() => setSelectedStatus(selectedStatus === "available" ? "all" : "available")}
           className={`flex items-center justify-between rounded-[22px] p-4 text-left transition-all duration-200 border active:scale-[0.97] ${
             selectedStatus === "available"
-              ? "bg-[#D9FF43]/20 border-[#D9FF43] shadow-spatial"
+              ? "bg-[#FFF0CE] dark:bg-[#FFAD18]/20 border-[#FFAD18] shadow-spatial"
               : "bg-[var(--app-surface)] border-[var(--app-border)]"
           }`}
         >
@@ -305,7 +314,7 @@ export function RoomsView({
             <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--app-ink-muted)] truncate">Siap Huni</p>
             <p className="text-xl sm:text-2xl font-black tabular-nums text-[var(--app-ink-strong)] mt-0.5">{availableCount}</p>
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#D9FF43] text-[#0A0A0A] font-black tabular-nums shadow-xs">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] text-[#382317] font-black tabular-nums shadow-xs">
             {availableCount}
           </span>
         </button>
@@ -314,15 +323,15 @@ export function RoomsView({
           onClick={() => setSelectedStatus(selectedStatus === "occupied" ? "all" : "occupied")}
           className={`flex items-center justify-between rounded-[22px] p-4 text-left transition-all duration-200 border active:scale-[0.97] ${
             selectedStatus === "occupied"
-              ? "bg-[#0A0A0A] text-white border-neutral-900 shadow-spatial dark:bg-white dark:text-[#0A0A0A]"
+              ? "bg-[#3A2419] text-[#FFF3E5] border-[#3A2419] shadow-spatial dark:bg-[#FFF0CE] dark:text-[#382317] dark:border-[#FFAD18]"
               : "bg-[var(--app-surface)] border-[var(--app-border)]"
           }`}
         >
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-neutral-400 truncate">Terisi</p>
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--app-muted)] truncate">Terisi</p>
             <p className="text-xl sm:text-2xl font-black tabular-nums mt-0.5">{occupiedCount}</p>
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#0A0A0A] text-white font-black tabular-nums shadow-xs dark:bg-neutral-800 dark:text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#3A2419] text-[#FFAD18] font-black tabular-nums shadow-xs dark:bg-[#35231C] dark:text-[#FFAD18]">
             {occupiedCount}
           </span>
         </button>
@@ -358,7 +367,7 @@ export function RoomsView({
                 Keluhan AI
               </p>
               {activeComplaints.length > 0 && (
-                <span className="h-2 w-2 shrink-0 rounded-full bg-rose-600 animate-ping" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500 ring-2 ring-rose-500/25" />
               )}
             </div>
             <p className="text-xl sm:text-2xl font-black tabular-nums text-rose-700 dark:text-rose-400 mt-0.5">
@@ -398,7 +407,7 @@ export function RoomsView({
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                 selectedFloor === "all"
-                  ? "bg-[#D9FF43] text-[#0A0A0A] shadow-xs"
+                  ? "bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] text-[#382317] shadow-xs"
                   : "text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
               }`}
             >
@@ -415,7 +424,7 @@ export function RoomsView({
                 }}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 tabular-nums ${
                   selectedFloor === fl
-                    ? "bg-[#D9FF43] text-[#0A0A0A] shadow-xs"
+                    ? "bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] text-[#382317] shadow-xs"
                     : "text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
                 }`}
               >
@@ -440,7 +449,7 @@ export function RoomsView({
               }}
               className={`rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all shrink-0 active:scale-95 ${
                 selectedCategory === "all"
-                  ? "bg-[#0A0A0A] text-[#D9FF43] shadow-xs dark:bg-[#D9FF43] dark:text-[#0A0A0A]"
+                  ? "bg-[#3A2419] text-[#FFAD18] shadow-xs dark:bg-[#FFAD18] dark:text-[#382317]"
                   : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
               }`}
             >
@@ -461,7 +470,7 @@ export function RoomsView({
                   }}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all shrink-0 flex items-center gap-1.5 active:scale-95 ${
                     selectedCategory === rt.id
-                      ? "bg-[#0A0A0A] text-[#D9FF43] shadow-xs dark:bg-[#D9FF43] dark:text-[#0A0A0A]"
+                      ? "bg-[#3A2419] text-[#FFAD18] shadow-xs dark:bg-[#FFAD18] dark:text-[#382317]"
                       : "bg-[var(--app-surface-subtle)] text-[var(--app-ink-muted)] hover:text-[var(--app-ink-strong)]"
                   }`}
                 >
@@ -469,7 +478,7 @@ export function RoomsView({
                   <span
                     className={`text-[10px] rounded-full px-1.5 py-0.5 tabular-nums leading-none ${
                       selectedCategory === rt.id
-                        ? "bg-white/15 text-[#D9FF43] dark:bg-[#0A0A0A]/15 dark:text-[#0A0A0A]"
+                        ? "bg-white/15 text-[#FFAD18] dark:bg-[#382317]/15 dark:text-[#382317]"
                         : "bg-black/5 text-[var(--app-ink-muted)] dark:bg-white/10"
                     }`}
                   >
@@ -509,7 +518,7 @@ export function RoomsView({
             return (
               <div
                 key={room.id}
-                className="app-surface-card group relative flex flex-col justify-between overflow-hidden p-5 hover:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-border))]"
+                className="app-surface-card app-deferred-card group relative flex flex-col justify-between overflow-hidden p-4 sm:p-5 hover:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-border))]"
               >
                 {/* Card Top: Room Number, Category Badge & Status Capsule */}
                 <div>
@@ -524,7 +533,7 @@ export function RoomsView({
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#D9FF43]/25 text-[#254600] dark:bg-white/10 dark:text-[#D9FF43] border border-[#D9FF43]/40 dark:border-white/10">
+                        <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF0CE] text-[#B45D0E] dark:bg-[#FFAD18]/15 dark:text-[#FFAD18] border border-[#FFAD18]/35">
                           <Layers className="h-3 w-3 shrink-0" />
                           {displayCategoryName}
                         </span>
@@ -539,15 +548,15 @@ export function RoomsView({
                     <span
                       className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                         isAvailable
-                          ? "bg-[#D9FF43] text-[#0A0A0A]"
+                          ? "bg-[#FFAD18] text-[#382317]"
                           : isOccupied
-                          ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                          ? "bg-[#3A2419] text-[#FFF3E5] dark:bg-[#FFF0CE] dark:text-[#382317]"
                           : "bg-amber-500/20 text-amber-800 dark:text-amber-300"
                       }`}
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
-                          isAvailable ? "bg-[#0A0A0A]" : isOccupied ? "bg-[#D9FF43] dark:bg-[#0A0A0A]" : "bg-amber-500"
+                          isAvailable ? "bg-[#382317]" : isOccupied ? "bg-[#FFAD18] dark:bg-[#382317]" : "bg-amber-500"
                         }`}
                       />
                       {isAvailable ? "Siap Huni" : isOccupied ? "Terisi" : "Perbaikan"}
@@ -570,9 +579,9 @@ export function RoomsView({
                     </p>
                   )}
 
-                  {/* Occupant Frosted Capsule Pod */}
+                  {/* Occupant Recessed Apple Surface Pod */}
                   {isOccupied && room.current_tenant && (
-                    <div className="mt-3.5 rounded-2xl glass-panel p-3 text-xs space-y-1">
+                    <div className="mt-3.5 rounded-[14px] border border-[var(--app-border-soft)] bg-[var(--app-surface-subtle)] p-3 text-xs space-y-1">
                       <div className="flex items-center justify-between gap-1">
                         <div className="flex items-center gap-1.5 font-black text-neutral-900 dark:text-white truncate">
                           <UserCheck className="h-3.5 w-3.5 text-neutral-700 dark:text-neutral-300 shrink-0" />
@@ -708,7 +717,7 @@ export function RoomsView({
                   ) : isOccupied ? (
                     <Button
                       size="sm"
-                      variant="lime"
+                      variant="honey"
                       onClick={() => {
                         triggerHaptic(6);
                         onOpenElectricityForRoom && onOpenElectricityForRoom(room.id);

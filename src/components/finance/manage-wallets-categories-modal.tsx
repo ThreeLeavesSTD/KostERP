@@ -85,7 +85,7 @@ export function ManageWalletsCategoriesModal({
         type: newWalletType,
         account_number: newWalletAccount.trim() || undefined,
         initial_balance: Number(newWalletBalance) || 0,
-        color: newWalletType === "cash" ? "#D9FF43" : newWalletType === "bank" ? "#3B82F6" : "#10B981",
+        color: newWalletType === "cash" ? "#FFAD18" : newWalletType === "bank" ? "#F98419" : "#397A54",
       });
 
       setNewWalletName("");
@@ -224,13 +224,13 @@ export function ManageWalletsCategoriesModal({
     >
       <div className="space-y-4">
         {/* Top 3 Tab Switcher: Wallets, Wallet Categories, Transaction Categories */}
-        <div className="flex items-center gap-1.5 border-b border-neutral-100 dark:border-white/10 pb-3 overflow-x-auto hide-scrollbar">
+        <div className="flex items-center gap-1.5 border-b border-[#EADBC8] dark:border-[#513C30] pb-3 overflow-x-auto hide-scrollbar">
           <button
             onClick={() => setActiveTab("wallets")}
             className={`flex items-center gap-2 rounded-2xl py-2 px-3.5 text-xs font-black transition-all shrink-0 ${
               activeTab === "wallets"
-                ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+                ? "bg-[#3A2419] text-[#FFAD18] dark:bg-[#FFAD18] dark:text-[#382317]"
+                : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
             }`}
           >
             <Wallet className="h-4 w-4" />
@@ -241,8 +241,8 @@ export function ManageWalletsCategoriesModal({
             onClick={() => setActiveTab("wallet-categories")}
             className={`flex items-center gap-2 rounded-2xl py-2 px-3.5 text-xs font-black transition-all shrink-0 ${
               activeTab === "wallet-categories"
-                ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+                ? "bg-[#3A2419] text-[#FFAD18] dark:bg-[#FFAD18] dark:text-[#382317]"
+                : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
             }`}
           >
             <Layers className="h-4 w-4" />
@@ -253,8 +253,8 @@ export function ManageWalletsCategoriesModal({
             onClick={() => setActiveTab("tx-categories")}
             className={`flex items-center gap-2 rounded-2xl py-2 px-3.5 text-xs font-black transition-all shrink-0 ${
               activeTab === "tx-categories"
-                ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+                ? "bg-[#3A2419] text-[#FFAD18] dark:bg-[#FFAD18] dark:text-[#382317]"
+                : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
             }`}
           >
             <Tag className="h-4 w-4" />
@@ -265,9 +265,8 @@ export function ManageWalletsCategoriesModal({
         {/* TAB 1: WALLETS */}
         {activeTab === "wallets" && (
           <div className="space-y-4">
-            {/* Create Wallet Form */}
-            <form onSubmit={handleAddWallet} className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-700 space-y-2.5">
-              <h4 className="text-xs font-black uppercase tracking-wider text-neutral-900 dark:text-white">
+            <form onSubmit={handleAddWallet} className="p-3.5 rounded-2xl bg-[#FFF6E3] dark:bg-[#35231C] border border-[#EADBC8] dark:border-[#513C30] space-y-2.5">
+              <h4 className="text-xs font-black uppercase tracking-wider text-[#382317] dark:text-[#FFF3E5]">
                 + Tambah Akun Dompet / Rekening Kas
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -277,12 +276,12 @@ export function ManageWalletsCategoriesModal({
                   placeholder="Nama Akun (cth: BCA KOST, Mandiri)"
                   value={newWalletName}
                   onChange={(e) => setNewWalletName(e.target.value)}
-                  className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold focus:outline-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="rounded-xl border border-[#EADBC8] bg-[#FFFDF8] px-3 py-2 text-xs font-bold focus:outline-none dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
                 />
                 <select
                   value={newWalletType}
                   onChange={(e) => setNewWalletType(e.target.value as any)}
-                  className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold focus:outline-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="rounded-xl border border-[#EADBC8] bg-[#FFFDF8] px-3 py-2 text-xs font-bold focus:outline-none dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
                 >
                   <option value="bank">🏦 Rekening Bank</option>
                   <option value="ewallet">📱 QRIS / E-Wallet</option>
@@ -293,7 +292,7 @@ export function ManageWalletsCategoriesModal({
                   placeholder="No. Rek (Opsional)"
                   value={newWalletAccount}
                   onChange={(e) => setNewWalletAccount(e.target.value)}
-                  className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium focus:outline-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="rounded-xl border border-[#EADBC8] bg-[#FFFDF8] px-3 py-2 text-xs font-medium focus:outline-none dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
                 />
                 <input
                   type="text"
@@ -305,45 +304,44 @@ export function ManageWalletsCategoriesModal({
                     const sanitized = raw.replace(/^0+(?!$)/, "");
                     setNewWalletBalance(sanitized === "" ? 0 : parseInt(sanitized, 10));
                   }}
-                  className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold focus:outline-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                  className="rounded-xl border border-[#EADBC8] bg-[#FFFDF8] px-3 py-2 text-xs font-bold focus:outline-none dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
                 />
               </div>
               <div className="flex justify-end">
-                <Button type="submit" variant="lime" size="sm" className="font-black text-xs">
+                <Button type="submit" variant="honey" size="sm" className="font-black text-xs">
                   Simpan Dompet Baru
                 </Button>
               </div>
             </form>
 
-            {/* Wallets List */}
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
               {wallets.map((wallet) => (
                 <div
                   key={wallet.id}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-white border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-700"
+                  className="flex items-center justify-between p-3 rounded-2xl bg-[#FFFDF8] border border-[#EADBC8] dark:bg-[#251915] dark:border-[#513C30]"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-100 text-neutral-900 font-bold dark:bg-neutral-800 dark:text-white">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0CE] text-[#382317] font-bold dark:bg-[#35231C] dark:text-[#FFAD18]">
                       {wallet.type === "cash" ? "💵" : wallet.type === "bank" ? "🏦" : "📱"}
                     </div>
                     <div>
-                      <h4 className="text-xs font-black text-neutral-900 dark:text-white">
+                      <h4 className="text-xs font-black text-[#382317] dark:text-[#FFF3E5]">
                         {wallet.name}
                       </h4>
-                      <p className="text-[11px] font-medium text-neutral-400">
+                      <p className="text-[11px] font-medium text-[#8F7968] dark:text-[#C8B5A5]">
                         {wallet.account_number ? `No: ${wallet.account_number}` : "Kas Fisik"} · Saldo: {formatRupiah(wallet.initial_balance)}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[10px] font-bold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                    <span className="rounded-full bg-[#FFF0CE] px-2.5 py-0.5 text-[10px] font-bold text-[#6E4427] dark:bg-[#35231C] dark:text-[#FFDA91]">
                       {wallet.category_name || "BANK"}
                     </span>
 
                     <button
                       onClick={() => handleDeleteWallet(wallet)}
-                      className="p-1.5 rounded-xl text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors"
+                      className="p-1.5 rounded-xl text-[#8F7968] hover:text-[#B85B48] hover:bg-[#B85B48]/10 transition-colors"
                       title="Hapus Dompet"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -355,7 +353,7 @@ export function ManageWalletsCategoriesModal({
           </div>
         )}
 
-        {/* TAB 2: WALLET CATEGORIES (BANK, E-WALLET, KAS TUNAI, DLL) */}
+        {/* TAB 2: WALLET CATEGORIES */}
         {activeTab === "wallet-categories" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -364,8 +362,8 @@ export function ManageWalletsCategoriesModal({
                   onClick={() => setWalletKindType("asset")}
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                     walletKindType === "asset"
-                      ? "bg-[#D9FF43] text-[#0A0A0A] shadow-lime-glow font-black"
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
+                      ? "bg-gradient-to-b from-[#FFDA91] to-[#FFAD18] text-[#382317] shadow-honey-glow font-black"
+                      : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
                   }`}
                 >
                   🏦 Kategori Aset (Bank / E-Wallet / Kas)
@@ -374,8 +372,8 @@ export function ManageWalletsCategoriesModal({
                   onClick={() => setWalletKindType("liability")}
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                     walletKindType === "liability"
-                      ? "bg-rose-600 text-white font-black"
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
+                      ? "bg-[#B85B48] text-[#FFFDF8] font-black"
+                      : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
                   }`}
                 >
                   📉 Kategori Kewajiban (Hutang / Cicilan)
@@ -383,37 +381,35 @@ export function ManageWalletsCategoriesModal({
               </div>
             </div>
 
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-[#8F7968] dark:text-[#C8B5A5]">
               Kategori ini khusus menentukan jenis rekening/dompet keuangan (contoh: <strong>BANK</strong>, <strong>E-Wallet</strong>, <strong>Kas Tunai</strong>).
             </p>
 
-            {/* Create Wallet Category Form */}
-            <form onSubmit={handleAddWalletCategory} className="flex items-center gap-2 p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-700">
+            <form onSubmit={handleAddWalletCategory} className="flex items-center gap-2 p-3 rounded-2xl bg-[#FFF6E3] dark:bg-[#35231C] border border-[#EADBC8] dark:border-[#513C30]">
               <input
                 type="text"
                 required
                 placeholder="Tambah kategori wallet baru (cth: BANK, E-Wallet, Koperasi)..."
                 value={newWalletCatName}
                 onChange={(e) => setNewWalletCatName(e.target.value)}
-                className="flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold focus:outline-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                className="flex-1 rounded-xl border border-[#EADBC8] bg-[#FFFDF8] px-3 py-2 text-xs font-bold focus:outline-none dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
               />
-              <Button type="submit" variant="lime" size="sm" className="font-black text-xs shrink-0">
+              <Button type="submit" variant="honey" size="sm" className="font-black text-xs shrink-0">
                 + Tambah Kategori Wallet
               </Button>
             </form>
 
-            {/* Wallet Category List */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
               {filteredWalletCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-700"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF8] border border-[#EADBC8] dark:bg-[#251915] dark:border-[#513C30]"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-neutral-100 text-xs font-bold dark:bg-neutral-800">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FFF0CE] text-xs font-bold dark:bg-[#35231C]">
                       🏷️
                     </span>
-                    <span className="text-xs font-black text-neutral-900 dark:text-white">
+                    <span className="text-xs font-black text-[#382317] dark:text-[#FFF3E5]">
                       {cat.name}
                     </span>
                   </div>
@@ -421,7 +417,7 @@ export function ManageWalletsCategoriesModal({
                   {!cat.is_default && (
                     <button
                       onClick={() => handleDeleteCategory(cat)}
-                      className="p-1 rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors"
+                      className="p-1 rounded-lg text-[#8F7968] hover:text-[#B85B48] hover:bg-[#B85B48]/10 transition-colors"
                       title="Hapus Kategori Wallet"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -433,17 +429,16 @@ export function ManageWalletsCategoriesModal({
           </div>
         )}
 
-        {/* TAB 3: TRANSACTION CATEGORIES (OPERASIONAL KOST, LISTRIK, SEWA KAMAR, DLL) */}
+        {/* TAB 3: TRANSACTION CATEGORIES */}
         {activeTab === "tx-categories" && (
           <div className="space-y-4">
-            {/* Category Type Switcher */}
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setTxCategoryType("expense")}
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                   txCategoryType === "expense"
-                    ? "bg-rose-600 text-white font-black"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
+                    ? "bg-[#B85B48] text-[#FFFDF8] font-black"
+                    : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
                 }`}
               >
                 💸 Pengeluaran (Operasional Kost, WiFi, Gaji)
@@ -452,45 +447,43 @@ export function ManageWalletsCategoriesModal({
                 onClick={() => setTxCategoryType("income")}
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                   txCategoryType === "income"
-                    ? "bg-emerald-600 text-white font-black"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400"
+                    ? "bg-[#397A54] text-[#FFFDF8] font-black"
+                    : "bg-[#FFF0CE] text-[#6E4427] hover:bg-[#FFE5A3] dark:bg-[#35231C] dark:text-[#C8B5A5]"
                 }`}
               >
                 💰 Pemasukan (Sewa Kamar, Token PLN)
               </button>
             </div>
 
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-[#8F7968] dark:text-[#C8B5A5]">
               Kategori ini digunakan saat mencatat transaksi operasional (contoh: <strong>Operasional Kost</strong>, <strong>Listrik PLN</strong>, <strong>WiFi</strong>, <strong>Sewa Kamar</strong>).
             </p>
 
-            {/* Create Category Form */}
-            <form onSubmit={handleAddTxCategory} className="flex items-center gap-2 p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/80 dark:border-neutral-700">
+            <form onSubmit={handleAddTxCategory} className="flex items-center gap-2 p-3 rounded-2xl bg-[#FFF6E3] dark:bg-[#35231C] border border-[#EADBC8] dark:border-[#513C30]">
               <input
                 type="text"
                 required
                 placeholder={`Nama kategori ${txCategoryType === "expense" ? "pengeluaran (cth: Operasional Kost)" : "pemasukan (cth: Sewa Kamar)"}...`}
                 value={newTxCatName}
                 onChange={(e) => setNewTxCatName(e.target.value)}
-                className="flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold focus:outline-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white"
+                className="flex-1 rounded-xl border border-[#EADBC8] bg-[#FFFDF8] px-3 py-2 text-xs font-bold focus:outline-none dark:bg-[#251915] dark:border-[#513C30] dark:text-[#FFF3E5] text-[#382317]"
               />
-              <Button type="submit" variant="lime" size="sm" className="font-black text-xs shrink-0">
+              <Button type="submit" variant="honey" size="sm" className="font-black text-xs shrink-0">
                 + Tambah Kategori Transaksi
               </Button>
             </form>
 
-            {/* Category List */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
               {filteredTxCategories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-700"
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF8] border border-[#EADBC8] dark:bg-[#251915] dark:border-[#513C30]"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-neutral-100 text-xs font-bold dark:bg-neutral-800">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FFF0CE] text-xs font-bold dark:bg-[#35231C]">
                       {txCategoryType === "expense" ? "💸" : "💰"}
                     </span>
-                    <span className="text-xs font-bold text-neutral-900 dark:text-white">
+                    <span className="text-xs font-bold text-[#382317] dark:text-[#FFF3E5]">
                       {cat.name}
                     </span>
                   </div>
@@ -498,7 +491,7 @@ export function ManageWalletsCategoriesModal({
                   {!cat.is_default && (
                     <button
                       onClick={() => handleDeleteCategory(cat)}
-                      className="p-1 rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors"
+                      className="p-1 rounded-lg text-[#8F7968] hover:text-[#B85B48] hover:bg-[#B85B48]/10 transition-colors"
                       title="Hapus Kategori Transaksi"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -510,7 +503,7 @@ export function ManageWalletsCategoriesModal({
           </div>
         )}
 
-        <div className="flex justify-end pt-3 border-t border-neutral-100 dark:border-white/10">
+        <div className="flex justify-end pt-3 border-t border-[#EADBC8] dark:border-[#513C30]">
           <Button variant="default" size="sm" onClick={onClose} className="text-xs font-bold">
             Selesai
           </Button>
